@@ -15,6 +15,7 @@
 #include <crypto.h>
 #include <sys.h>
 #include <pkg.h>
+#include <deb.h>
 #include <gpu.h>
 #include <module.h>
 #include <uefi.h>
@@ -1210,6 +1211,94 @@ static int c_pkg(struct shell *sh, int argc, char **argv)
     return 1;
 }
 
+/* a deb operation runs on its own thread; the shell shows its progress as it goes */
+struct deb_run {
+    int op;                          /* 0 update, 1 install, 2 remove */
+    char name[64];
+    struct pkg_job job;
+    int rc;
+    volatile bool done;
+};
+
+static int deb_worker(void *arg)
+{
+    struct deb_run *r = arg;
+    if (r->op == 0) r->rc = deb_update(&r->job) >= 0 ? 0 : -1;
+    else if (r->op == 1) r->rc = deb_install(r->name, &r->job);
+    else r->rc = deb_remove(r->name, &r->job);
+    r->done = true;
+    return 0;
+}
+
+static int deb_run_op(struct shell *sh, int op, const char *name)
+{
+    struct deb_run *r = kzalloc(sizeof(*r));
+    if (!r) return 1;
+    r->op = op;
+    if (name) strlcpy(r->name, name, sizeof(r->name));
+    thread_t *t = thread_create("deb", deb_worker, r);
+    int shown = 0, last_pct = -1;
+    char last_stage[120] = "";
+    while (!r->done) {
+        sched_sleep(200);
+        while (shown < r->job.nlog && shown < 16) { pr(sh, "  %s\n", r->job.log[shown]); shown++; }
+        if (r->job.percent != last_pct || strcmp(last_stage, r->job.stage)) {
+            last_pct = r->job.percent;
+            strlcpy(last_stage, r->job.stage, sizeof(last_stage));
+            pr(sh, "[%3d%%] %s\n", last_pct, last_stage);
+        }
+    }
+    (void)t;
+    for (; shown < r->job.nlog && shown < 16; shown++) pr(sh, "  %s\n", r->job.log[shown]);
+    int rc = r->rc;
+    if (rc) pr(sh, C_RED "%s" C_RESET "\n", r->job.error[0] ? r->job.error : "failed");
+    else pr(sh, C_GREEN "done" C_RESET "\n");
+    kfree(r);
+    return rc ? 1 : 0;
+}
+
+static int c_deb(struct shell *sh, int argc, char **argv)
+{
+    const char *cmd = argc > 1 ? argv[1] : "";
+    if (!strcmp(cmd, "update")) return deb_run_op(sh, 0, NULL);
+    if (!strcmp(cmd, "repos")) {
+        const struct deb_repo *r;
+        int n = deb_repos(&r);
+        for (int i = 0; i < n; i++)
+            pr(sh, "%-12s %s %s  %d package(s)%s%s\n", r[i].name, r[i].url, r[i].suite, r[i].count, r[i].error[0] ? "  ERROR: " : "", r[i].error);
+        return 0;
+    }
+    if (!strcmp(cmd, "search") && argc > 2) {
+        struct deb_brief *b = kmalloc(sizeof(*b) * 24);
+        int n = deb_search_packages(argv[2], b, 24);
+        for (int i = 0; i < n; i++)
+            pr(sh, "%s%-26s %-16s %s\n", b[i].installed ? C_GREEN "*" C_RESET : " ", b[i].name, b[i].version, b[i].desc);
+        if (!n) pr(sh, "nothing found (try: deb update)\n");
+        kfree(b);
+        return 0;
+    }
+    if (!strcmp(cmd, "plan") && argc > 2) {
+        struct deb_plan p;
+        bool ok = deb_plan_for(argv[2], &p);
+        pr(sh, "%s: %d package(s), %.1f MB to download, %.1f MB installed%s%s\n", ok ? "ok" : "NOT POSSIBLE", p.n,
+           (double)p.download / 1048576.0, (double)p.installed_kb / 1024.0, p.error[0] ? "  -- " : "", p.error);
+        for (int i = 0; i < p.n && i < 400; i++) pr(sh, "  %s %s  (%s)\n", p.steps[i].name, p.steps[i].version, p.steps[i].repo);
+        deb_plan_free(&p);
+        return ok ? 0 : 1;
+    }
+    if (!strcmp(cmd, "install") && argc > 2) return deb_run_op(sh, 1, argv[2]);
+    if (!strcmp(cmd, "remove") && argc > 2) return deb_run_op(sh, 2, argv[2]);
+    if (!strcmp(cmd, "installed")) {
+        struct deb_brief *b = kmalloc(sizeof(*b) * 128);
+        int n = deb_installed_list(b, 128);
+        for (int i = 0; i < n; i++) pr(sh, "%-30s %s\n", b[i].name, b[i].version);
+        kfree(b);
+        return 0;
+    }
+    err(sh, "deb", "usage: deb update | repos | search <text> | plan <name> | install <name> | remove <name> | installed");
+    return 1;
+}
+
 int sv_dump(char *out, size_t n);
 
 static int c_svps(struct shell *sh, int argc, char **argv)
@@ -1300,6 +1389,7 @@ static const struct cmd commands[] = {
     { "install", c_install, "install ZenithOS to a disk" },
     { "gpu", c_gpu, "graphics adapter, driver and display mode" },
     { "pkg", c_pkg, "install and remove packages (update, search, install ...)" },
+    { "deb", c_deb, "software from Debian-style archives (update, search, plan, install, remove)" },
     { "svps", c_svps, "programs of the System V interface and their threads" },
     { "module", c_module, "list, load and unload kernel modules" },
     { "bootmgr", c_bootmgr, "firmware boot entries (UEFI)" },

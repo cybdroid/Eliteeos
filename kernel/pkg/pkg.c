@@ -286,7 +286,7 @@ static void parse_sources(char *t, bool allow_unsigned, const char *prefix)
                 while (*p && *p != ' ' && *p != '\t' && *p != '\r') p++;
                 if (*p) *p++ = 0;
             }
-            if (nw >= 2) {
+            if (nw >= 2 && strcmp(w[0], "deb")) {                     /* "deb" lines belong to the archive reader (deb.c) */
                 struct pkg_source *s = &sources[nsources++];
                 memset(s, 0, sizeof(*s));
                 snprintf(s->name, sizeof(s->name), "%s%s", prefix, w[0]);
