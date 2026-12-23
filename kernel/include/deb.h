@@ -84,7 +84,8 @@ bool deb_package_info(const char *name, struct deb_brief *out, char *depends, si
 bool deb_plan_for(const char *name, struct deb_plan *plan);
 int  deb_install(const char *name, struct pkg_job *job);               /* with everything it needs; all or nothing */
 int  deb_remove(const char *name, struct pkg_job *job);                /* and what only it needed */
-int  deb_installed_list(struct deb_brief *out, int max);
+int  deb_installed_list(struct deb_brief *out, int max);               /* everything that is installed */
+int  deb_installed_apps(struct deb_brief *out, int max);               /* only what somebody asked for */
 bool deb_is_installed(const char *name);
 
 #endif

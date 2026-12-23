@@ -113,6 +113,7 @@ int      vfs_mount(const char *path, struct fs_mount *m, uint32_t root_ino);
 int      vfs_umount(const char *path);
 int      vfs_mount_generation(void);                   /* changes on every mount/umount */
 struct fs_mount *vfs_mounts(void);
+uint64_t vfs_free_space(const char *path);      /* bytes; 0 if the path is not on a disk */
 struct fs_mount *vfs_mount_of(const char *path);
 int      vfs_sync(void);
 vnode_t *vfs_fs_child(vnode_t *dir, const char *name, int type, size_t size, int64_t mtime, uint32_t ino);

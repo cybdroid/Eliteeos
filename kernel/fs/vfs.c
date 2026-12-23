@@ -323,6 +323,18 @@ void vfs_close(vnode_t *vn)
 }
 
 /* path becomes another name for the directory target (both must exist; path should be empty) */
+/* bytes free where this path is stored; 0 if unknown (not on a disk) */
+uint64_t vfs_free_space(const char *path)
+{
+    uint64_t total = 0, free = 0;
+    mutex_lock(&vfs_mtx);
+    vnode_t *n = walk(path, NULL, NULL);
+    if (n && n->alias) n = n->alias;
+    if (n && n->mnt && n->mnt->ops->statfs) n->mnt->ops->statfs(n->mnt, &total, &free);
+    mutex_unlock(&vfs_mtx);
+    return free;
+}
+
 int vfs_alias(const char *path, const char *target)
 {
     mutex_lock(&vfs_mtx);

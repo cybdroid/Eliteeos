@@ -2,6 +2,7 @@
  * Procedural vector icons: every icon is drawn from primitives at the
  * requested size, so they stay sharp at 16 px and at 64 px.
  */
+#include <image.h>
 #include <wm.h>
 
 static void tile(surface_t *s, int x, int y, int sz, uint32_t c1, uint32_t c2)
@@ -27,8 +28,31 @@ static void gear(surface_t *s, float cx, float cy, float r, color_t c, color_t h
     gfx_circle(s, cx, cy, r * 0.34f, hole);
 }
 
+/* pictures that programs bring along get icon numbers after the drawn ones */
+#define MAX_PICTURES 128
+
+static struct { char path[160]; surface_t *img; } pictures[MAX_PICTURES];
+static int npictures;
+
+int icon_from_file(const char *path)
+{
+    for (int i = 0; i < npictures; i++)
+        if (!strcmp(pictures[i].path, path)) return ICON_COUNT + i;
+    if (npictures == MAX_PICTURES || strlen(path) >= sizeof(pictures[0].path)) return ICON_NONE;
+    surface_t *img = image_load(path);
+    if (!img) return ICON_NONE;
+    strlcpy(pictures[npictures].path, path, sizeof(pictures[0].path));
+    pictures[npictures].img = img;                  /* kept: windows and menus may show it at any time */
+    return ICON_COUNT + npictures++;
+}
+
 void icon_draw(surface_t *s, int icon, int x, int y, int sz)
 {
+    if (icon >= ICON_COUNT && icon < ICON_COUNT + npictures) {
+        surface_t *img = pictures[icon - ICON_COUNT].img;
+        gfx_blit_scaled(s, R(x, y, sz, sz), img, R(0, 0, img->w, img->h));
+        return;
+    }
     float fx = F(x), fy = F(y), fs = F(sz);
     float lw = MAX(1.4f, fs * 0.075f);
 #define P(px, py) fx + fs * (px), fy + fs * (py)

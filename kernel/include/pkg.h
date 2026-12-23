@@ -79,6 +79,7 @@ struct pkg_brief {
     char installed_version[24];
     uint64_t size;
     bool installed, verified, update;
+    bool deb;                   /* from a Debian-style archive (catalog.h) */
 };
 int  pkg_search_brief(const char *query, const char *category, bool installed_only, struct pkg_brief *out, int max);
 int  pkg_categories(char out[][24], int *counts, int max);

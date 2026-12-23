@@ -12,13 +12,19 @@
 #include <sched.h>
 #include <deb.h>
 #include <abi.h>
+#include "deb_apps.h"
+#include "deb_probe.h"
 
 #define MAX_REPOS 8
 #define CACHE_DIR "/var/cache/zenith/deb"
 #define DB_DIR "/var/lib/zenith/deb"
 #define SOURCES_FILE "/etc/zenith/sources.list"
 
-static mutex_t deb_mtx = MUTEX_INIT("deb");
+/* Three locks, taken in this order. An installation holds the first one for minutes; the other two are only
+ * held for moments, so that the store can keep searching meanwhile. */
+static mutex_t deb_mtx = MUTEX_INIT("deb");         /* installing, removing, refreshing the lists */
+static mutex_t idx_mtx = MUTEX_INIT("deb-index");   /* the package lists in memory */
+static mutex_t db_mtx = MUTEX_INIT("deb-db");       /* the list of installed packages */
 static struct deb_repo repos[MAX_REPOS];
 static int nrepos;
 static bool index_ready;
@@ -26,8 +32,9 @@ static bool index_ready;
 struct inst {
     char name[64];
     char version[40];
-    bool autoinst;                  /* installed only because something else needed it */
+    int why;                        /* WHY_*: who wanted it here */
 };
+enum { WHY_USER, WHY_NEEDED, WHY_KEPT };   /* asked for; only needed by another package; part of the setup */
 static struct inst *inst;
 static int ninst, instcap;
 static bool db_loaded;
@@ -126,7 +133,7 @@ int deb_repos(const struct deb_repo **out)
  * the list of installed packages
  * ---------------------------------------------------------------------- */
 
-static void db_load(void)
+static void db_load_locked(void)
 {
     if (db_loaded) return;
     db_loaded = true;
@@ -152,11 +159,18 @@ static void db_load(void)
             struct inst *e = &inst[ninst++];
             strlcpy(e->name, line, sizeof(e->name));
             strlcpy(e->version, f1 + 1, sizeof(e->version));
-            e->autoinst = f2[1] == '1';
+            e->why = f2[1] == '1' ? WHY_NEEDED : f2[1] == '2' ? WHY_KEPT : WHY_USER;
         }
         line = next;
     }
     kfree(t);
+}
+
+static void db_load(void)
+{
+    mutex_lock(&db_mtx);
+    db_load_locked();
+    mutex_unlock(&db_mtx);
 }
 
 static void db_save(void)
@@ -166,7 +180,7 @@ static void db_save(void)
     char *b = kmalloc(cap);
     if (!b) return;
     size_t o = 0;
-    for (int i = 0; i < ninst; i++) o += (size_t)snprintf(b + o, cap - o, "%s\t%s\t%d\n", inst[i].name, inst[i].version, inst[i].autoinst);
+    for (int i = 0; i < ninst; i++) o += (size_t)snprintf(b + o, cap - o, "%s\t%s\t%d\n", inst[i].name, inst[i].version, inst[i].why);
     vfs_write_file(DB_DIR "/status", b, o);
     kfree(b);
 }
@@ -178,32 +192,37 @@ static struct inst *db_find(const char *name)
     return NULL;
 }
 
-static void db_set(const char *name, const char *version, bool autoinst)
+/* db_find and the changes below are for the thread that holds deb_mtx; everybody else takes db_mtx */
+static void db_set(const char *name, const char *version, int why)
 {
     struct inst *e = db_find(name);
+    mutex_lock(&db_mtx);
     if (!e) {
         if (ninst == instcap) {
             int ncap = instcap ? instcap * 2 : 64;
             struct inst *ni = krealloc(inst, (size_t)ncap * sizeof(*ni));
-            if (!ni) return;
+            if (!ni) { mutex_unlock(&db_mtx); return; }
             inst = ni;
             instcap = ncap;
         }
         e = &inst[ninst++];
         memset(e, 0, sizeof(*e));
         strlcpy(e->name, name, sizeof(e->name));
-        e->autoinst = autoinst;
-    } else if (!autoinst) {
-        e->autoinst = false;                                    /* asked for by hand now */
+        e->why = why;
+    } else if (why == WHY_USER || (why == WHY_KEPT && e->why == WHY_NEEDED)) {
+        e->why = why;                                           /* a stronger reason to stay than before */
     }
     strlcpy(e->version, version, sizeof(e->version));
+    mutex_unlock(&db_mtx);
 }
 
 static void db_del(const char *name)
 {
     db_load();
+    mutex_lock(&db_mtx);
     for (int i = 0; i < ninst; i++)
-        if (!strcmp(inst[i].name, name)) { inst[i] = inst[--ninst]; return; }
+        if (!strcmp(inst[i].name, name)) { inst[i] = inst[--ninst]; break; }
+    mutex_unlock(&db_mtx);
 }
 
 /* the names the system provides without a package: the base that a normal installation has already */
@@ -239,15 +258,21 @@ static bool assumed_name(const char *name)
 
 static bool hook_installed(const char *name, char *version, size_t vn)
 {
-    struct inst *e = db_find(name);
-    if (!e) return false;
-    if (version) strlcpy(version, e->version, vn);
-    return true;
+    db_load();
+    mutex_lock(&db_mtx);
+    bool found = false;
+    for (int i = 0; i < ninst && !found; i++) {
+        if (strcmp(inst[i].name, name)) continue;
+        if (version) strlcpy(version, inst[i].version, vn);
+        found = true;
+    }
+    mutex_unlock(&db_mtx);
+    return found;
 }
 
 static const struct deb_hooks hooks = { hook_installed, assumed_name };
 
-bool deb_is_installed(const char *name) { return db_find(name) != NULL; }
+bool deb_is_installed(const char *name) { return hook_installed(name, NULL, 0); }
 
 /* ------------------------------------------------------------------------
  * hashes
@@ -418,9 +443,9 @@ static void load_cached_index(void)
 
 static void ensure_index(void)
 {
-    mutex_lock(&deb_mtx);
+    mutex_lock(&idx_mtx);
     if (!index_ready) load_cached_index();
-    mutex_unlock(&deb_mtx);
+    mutex_unlock(&idx_mtx);
 }
 
 int deb_update(struct pkg_job *job)
@@ -484,7 +509,9 @@ int deb_update(struct pkg_job *job)
         r->ok = got_comps > 0;
         if (!r->ok && !r->error[0]) strlcpy(r->error, "the archive has no package list for this suite and component", sizeof(r->error));
     }
+    mutex_lock(&idx_mtx);
     load_cached_index();
+    mutex_unlock(&idx_mtx);
     int total = deb_index_count();
     for (int i = 0; i < nrepos; i++)
         if (repos[i].ok) pkg_log(job, "%s: %d package(s)", repos[i].name, repos[i].count);
@@ -496,31 +523,32 @@ int deb_update(struct pkg_job *job)
 int deb_search_packages(const char *query, struct deb_brief *out, int max)
 {
     ensure_index();
-    mutex_lock(&deb_mtx);
+    mutex_lock(&idx_mtx);
     int n = deb_index_search(query, out, max, &hooks);
-    mutex_unlock(&deb_mtx);
+    mutex_unlock(&idx_mtx);
     return n;
 }
 
 bool deb_package_info(const char *name, struct deb_brief *out, char *depends, size_t dn)
 {
     ensure_index();
-    mutex_lock(&deb_mtx);
+    mutex_lock(&idx_mtx);
     bool ok = deb_index_lookup(name, out, depends, dn, &hooks);
-    mutex_unlock(&deb_mtx);
+    mutex_unlock(&idx_mtx);
     return ok;
 }
 
 bool deb_plan_for(const char *name, struct deb_plan *plan)
 {
     ensure_index();
-    mutex_lock(&deb_mtx);
+    mutex_lock(&idx_mtx);
     bool ok = deb_resolve(name, &hooks, plan);
-    mutex_unlock(&deb_mtx);
+    mutex_unlock(&idx_mtx);
     return ok;
 }
 
-int deb_index_size(void) { return deb_index_count(); }
+static void ensure_index(void);
+int deb_index_size(void) { ensure_index(); return deb_index_count(); }
 
 /* ------------------------------------------------------------------------
  * unpacking
@@ -930,11 +958,42 @@ static void job_fail(struct pkg_job *job, const char *fmt, ...)
     job->result = -1;
 }
 
+/* everything one installation has put in place, so that all of it can be taken away again */
+struct txn { char (*names)[64]; int n, cap; };
+
+static void txn_add(struct txn *t, const char *name)
+{
+    if (t->n == t->cap) {
+        int cap = t->cap ? t->cap * 2 : 64;
+        char (*g)[64] = kmalloc((size_t)cap * 64);
+        if (!g) return;
+        memcpy(g, t->names, (size_t)t->n * 64);
+        kfree(t->names);
+        t->names = g;
+        t->cap = cap;
+    }
+    strlcpy(t->names[t->n++], name, 64);
+}
+
+static void txn_undo(struct txn *t, int from)
+{
+    for (int i = t->n - 1; i >= from; i--) {
+        deb_apps_unregister(t->names[i]);
+        remove_files(t->names[i]);
+        db_del(t->names[i]);
+    }
+    t->n = from;
+    db_save();
+}
+
 /* install one package and everything it needs; the caller holds the lock and has loaded the database */
-static int install_locked(const char *name, struct pkg_job *job)
+static int install_locked(const char *name, struct pkg_job *job, struct txn *tx, int why)
 {
     struct deb_plan plan;
-    if (!deb_resolve(name, &hooks, &plan)) {
+    mutex_lock(&idx_mtx);
+    bool planned = deb_resolve(name, &hooks, &plan);
+    mutex_unlock(&idx_mtx);
+    if (!planned) {
         job_fail(job, "%s", plan.error);
         pkg_log(job, "%s", plan.error);
         deb_plan_free(&plan);
@@ -943,8 +1002,7 @@ static int install_locked(const char *name, struct pkg_job *job)
     int todo = 0;
     for (int i = 0; i < plan.n; i++) if (!already_here(&plan.steps[i])) todo++;
     pkg_log(job, "%d package(s) to install, %.1f MB to download", todo, (double)plan.download / 1048576.0);
-    char **done = kzalloc((size_t)(plan.n + 1) * sizeof(char *));
-    int ndone = 0, rc = 0;
+    int before = tx->n, rc = 0;
     int step = 0;
     sys_mkdir_p(CACHE_DIR);
     for (int i = 0; i < plan.n && rc == 0; i++) {
@@ -955,7 +1013,9 @@ static int install_locked(const char *name, struct pkg_job *job)
         step++;
         char file[200];
         uint8_t want[32];
+        mutex_lock(&idx_mtx);
         bool have_hash = deb_index_filename(s->index, file, sizeof(file), want);
+        mutex_unlock(&idx_mtx);
         const struct deb_repo *r = NULL;
         for (int k = 0; k < nrepos; k++) if (!strcmp(repos[k].name, s->repo)) r = &repos[k];
         if (!r) { job_fail(job, "the archive of %s is not configured any more", s->name); rc = -1; break; }
@@ -990,25 +1050,16 @@ static int install_locked(const char *name, struct pkg_job *job)
             break;
         }
         vfs_unlink(dest, false);                                        /* the unpacked files are what counts now */
-        bool manual = !strcmp(s->name, name);
-        db_set(s->name, s->version, !manual);
+        db_set(s->name, s->version, !strcmp(s->name, name) ? why : WHY_NEEDED);
         db_save();
-        done[ndone++] = s->name;
+        txn_add(tx, s->name);
         pkg_log(job, "%s %s: %lu file(s)", s->name, s->version, (unsigned long)files);
     }
     if (rc != 0) {
         /* all or nothing: take everything this install put in place away again */
         pkg_log(job, "Undoing the installation ...");
-        for (int i = ndone - 1; i >= 0; i--) {
-            remove_files(done[i]);
-            db_del(done[i]);
-        }
-        db_save();
-    } else {
-        stage(job, 100, "Done");
-        if (job) job->result = 0;
+        txn_undo(tx, before);
     }
-    kfree(done);
     deb_plan_free(&plan);
     return rc;
 }
@@ -1024,12 +1075,64 @@ static const char *companions[][2] = {
     { "libfontconfig1", "fonts-dejavu-core" },                                        /* some font to draw text with */
 };
 
+/* Ubuntu ships some programs only as a stub that asks the "snap" service of that system to fetch the real
+ * thing. Installing the stub would give the user nothing, so say so before downloading anything. */
+static bool needs_snap(const char *name)
+{
+    struct deb_plan plan;
+    bool snap = false;
+    if (deb_plan_for(name, &plan))
+        for (int i = 0; i < plan.n; i++)
+            if (!strcmp(plan.steps[i].name, "snapd")) snap = true;
+    deb_plan_free(&plan);
+    return snap;
+}
+
+/* After unpacking: are all libraries there that the programs need? Packages usually say so themselves; when
+ * one does not, look for the package that ships the missing library and add it. */
+static int check_runs(struct pkg_job *job, struct txn *tx, char *err, size_t errn)
+{
+    struct probe *pr = kmalloc(sizeof(*pr));
+    const char **names = NULL;
+    int rc = 0;
+    if (!pr) return 0;
+    for (int round = 0; round < 4; round++) {
+        kfree(names);
+        names = kmalloc((size_t)(tx->n + 1) * sizeof(*names));
+        if (!names) break;
+        for (int i = 0; i < tx->n; i++) names[i] = tx->names[i];
+        stage(job, 100, "Checking that the program can run");
+        deb_probe(names, tx->n, pr);
+        if (!pr->nmissing) { rc = 0; goto out; }
+        int added = 0;
+        for (int i = 0; i < pr->nmissing; i++) {
+            char cand[4][64];
+            int n = deb_packages_for_library(pr->missing[i], cand, 4);
+            for (int k = 0; k < n; k++) {
+                if (db_find(cand[k]) || !deb_package_info(cand[k], NULL, NULL, 0)) continue;
+                pkg_log(job, "%s is missing, adding %s", pr->missing[i], cand[k]);
+                if (!install_locked(cand[k], job, tx, WHY_KEPT)) added++;
+                if (job) job->error[0] = 0, job->result = 0;
+                break;
+            }
+        }
+        rc = -1;
+        if (!added) break;
+    }
+    if (rc) snprintf(err, errn, "it does not work here: nobody offers %s%s", pr->missing[0], pr->nmissing > 1 ? " and more" : "");
+out:
+    kfree(names);
+    kfree(pr);
+    return rc;
+}
+
 int deb_install(const char *name, struct pkg_job *job)
 {
     ensure_index();
     mutex_lock(&deb_mtx);
     db_load();
     int rc = 0;
+    struct txn base = { 0 }, tx = { 0 };
     if (compat_prepare()) {
         job_fail(job, "cannot set up the folder for programs (" DEB_COMPAT_ROOT ")");
         rc = -1;
@@ -1037,15 +1140,43 @@ int deb_install(const char *name, struct pkg_job *job)
     for (unsigned i = 0; !rc && i < ARRAY_SIZE(base_set); i++) {
         if (db_find(base_set[i])) continue;
         pkg_log(job, "Setting up the base programs (%s)", base_set[i]);
-        rc = install_locked(base_set[i], job);
+        rc = install_locked(base_set[i], job, &base, WHY_KEPT);     /* stays, whatever becomes of the program */
     }
-    if (!rc) rc = install_locked(name, job);
+    if (!rc && needs_snap(name)) {
+        job_fail(job, "this archive only has a placeholder for %s (it wants the \"snap\" service of that system); "
+                      "add a source that ships the program itself", name);
+        rc = -1;
+    }
+    if (!rc) rc = install_locked(name, job, &tx, WHY_USER);
     for (unsigned i = 0; !rc && i < ARRAY_SIZE(companions); i++) {
         if (!db_find(companions[i][0]) || db_find(companions[i][1])) continue;
-        if (install_locked(companions[i][1], job)) pkg_log(job, "%s is not available, continuing without it", companions[i][1]);
+        if (install_locked(companions[i][1], job, &tx, WHY_KEPT)) {
+            pkg_log(job, "%s is not available, continuing without it", companions[i][1]);
+            if (job) job->error[0] = 0, job->result = 0;
+        }
     }
-    if (!rc) run_triggers(job);
+    if (!rc) {
+        char err[160];
+        if (check_runs(job, &tx, err, sizeof(err))) {
+            job_fail(job, "%s", err);
+            pkg_log(job, "%s", err);
+            pkg_log(job, "Undoing the installation ...");
+            txn_undo(&tx, 0);
+            rc = -1;
+        }
+    }
+    if (!rc) {
+        run_triggers(job);
+        for (int i = 0; i < tx.n; i++) deb_apps_register(tx.names[i]);
+        /* asked for by name, even if it had been here as something another program needed */
+        struct inst *e = db_find(name);
+        if (e) { e->why = WHY_USER; db_save(); }
+        stage(job, 100, "Done");
+        if (job) job->result = 0;
+    }
     pending_triggers = 0;
+    kfree(base.names);
+    kfree(tx.names);
     mutex_unlock(&deb_mtx);
     return rc;
 }
@@ -1058,7 +1189,7 @@ static int orphans(char names[][64], int max)
     if (!keep) return 0;
     /* everything reachable from a package somebody asked for stays */
     bool changed = true;
-    for (int i = 0; i < ninst; i++) if (!inst[i].autoinst) keep[i] = 1;
+    for (int i = 0; i < ninst; i++) if (inst[i].why != WHY_NEEDED) keep[i] = 1;
     while (changed) {
         changed = false;
         for (int i = 0; i < ninst; i++) {
@@ -1086,6 +1217,7 @@ int deb_remove(const char *name, struct pkg_job *job)
         return -1;
     }
     stage(job, 10, "Removing %s", name);
+    deb_apps_unregister(name);
     remove_files(name);
     db_del(name);
     int removed = 1;
@@ -1097,6 +1229,7 @@ int deb_remove(const char *name, struct pkg_job *job)
             if (!n) break;
             for (int i = 0; i < n; i++) {
                 stage(job, 50, "Removing %s (no longer needed)", orph[i]);
+                deb_apps_unregister(orph[i]);
                 remove_files(orph[i]);
                 db_del(orph[i]);
                 removed++;
@@ -1112,12 +1245,13 @@ int deb_remove(const char *name, struct pkg_job *job)
     return 0;
 }
 
-int deb_installed_list(struct deb_brief *out, int max)
+static int list_installed(struct deb_brief *out, int max, bool apps_only)
 {
-    mutex_lock(&deb_mtx);
     db_load();
+    mutex_lock(&db_mtx);
     int n = 0;
     for (int i = 0; i < ninst && n < max; i++) {
+        if (apps_only && inst[i].why != WHY_USER) continue;
         memset(&out[n], 0, sizeof(out[n]));
         strlcpy(out[n].name, inst[i].name, sizeof(out[n].name));
         strlcpy(out[n].version, inst[i].version, sizeof(out[n].version));
@@ -1125,6 +1259,9 @@ int deb_installed_list(struct deb_brief *out, int max)
         out[n].installed = true;
         n++;
     }
-    mutex_unlock(&deb_mtx);
+    mutex_unlock(&db_mtx);
     return n;
 }
+
+int deb_installed_list(struct deb_brief *out, int max) { return list_installed(out, max, false); }
+int deb_installed_apps(struct deb_brief *out, int max) { return list_installed(out, max, true); }

@@ -1,10 +1,12 @@
 /*
  * Store: find, install, update and remove software.
  *
- * Everything here comes from the package sources in /etc/zenith/sources.list
- * (see pkg/pkg.c): the list is read when the store opens, a search looks
- * through all of them, and before anything is downloaded the store says
- * whether it will run on this computer and what else it needs.
+ * Everything here comes from the package sources in /etc/zenith/sources.list:
+ * ZenithOS packages and Debian-style program archives (pkg/catalog.c). The
+ * lists are read when the store opens, a search looks through all of them, and
+ * before anything is downloaded the store says what else it needs. After an
+ * installation it checks that the program finds its libraries and takes
+ * everything away again if it cannot.
  */
 #include <wm.h>
 #include <vfs.h>
@@ -12,7 +14,8 @@
 #include <sched.h>
 #include <net.h>
 #include <sys.h>
-#include <pkg.h>
+#include <catalog.h>
+#include <deb.h>
 
 #define MAX_RES 256
 
@@ -23,6 +26,7 @@ struct store {
     char category[24];                  /* "" = everything, "@installed" = what is installed */
     char shown_query[64], shown_category[24];
     int shown_gen;
+    int shown_width;                    /* the search box keeps the focus when the window changes size */
     struct pkg_brief *res;
     int nres;
     int scroll;
@@ -40,6 +44,8 @@ struct store {
     struct pkg_job job;
     volatile int working;
     char work_name[48];
+    struct pkg_brief work;              /* what is being installed or removed */
+    bool work_forced;                   /* a refresh somebody asked for, not the one on opening */
     volatile int generation;            /* bumped whenever the lists or what is installed changed */
     uint64_t done_at;                   /* when the last job finished */
     bool updated_once;
@@ -51,54 +57,66 @@ static int worker(void *arg)
 {
     struct store *st = arg;
     int kind = st->working;
-    char name[48];
-    strlcpy(name, st->work_name, sizeof(name));
-    if (kind == W_UPDATE) pkg_update(&st->job);
-    else if (kind == W_INSTALL) pkg_install(name, &st->job);
-    else if (kind == W_REMOVE) pkg_remove(name, &st->job);
+    struct pkg_brief what = st->work;
+    if (kind == W_UPDATE) catalog_update(&st->job, st->work_forced);
+    else if (kind == W_INSTALL) catalog_install(&what, &st->job);
+    else if (kind == W_REMOVE) catalog_remove(&what, &st->job);
     launchers_reload();
     st->generation++;
     st->job.finished = true;
     return 0;
 }
 
-static void start_work(struct store *st, int kind, const char *name)
+static void start_work(struct store *st, int kind, const struct pkg_brief *what)
 {
     if (st->working && !st->job.finished) return;
     memset(&st->job, 0, sizeof(st->job));
-    strlcpy(st->work_name, name, sizeof(st->work_name));
+    st->done_at = 0;
+    memset(&st->work, 0, sizeof(st->work));
+    if (what) st->work = *what;
+    strlcpy(st->work_name, st->work.name, sizeof(st->work_name));
+    st->work_forced = kind == W_UPDATE && st->updated_once;
     st->working = kind;
-    thread_create("store", worker, st);
+    thread_create_ex("store", worker, st, 0, -1, NULL, 128 * 1024);       /* unpacking archives goes deep */
+}
+
+/* what is known now about the package whose page is open */
+static void refresh_current(struct store *st)
+{
+    struct pkg_brief *all = kmalloc(16 * sizeof(*all));
+    if (!all) return;
+    int n = catalog_search(st->cur.name, "", false, all, 16);
+    for (int i = 0; i < n; i++)
+        if (!strcmp(all[i].name, st->cur.name) && all[i].deb == st->cur.deb) { st->cur = all[i]; break; }
+    catalog_verdict(&st->cur, &st->verdict);
+    kfree(all);
 }
 
 static void refresh(struct store *st)
 {
-    st->nres = pkg_search_brief(st->query, st->category[0] == '@' ? "" : st->category, !strcmp(st->category, "@installed"),
-                                st->res, MAX_RES);
+    st->nres = catalog_search(st->query, st->category[0] == '@' ? "" : st->category, !strcmp(st->category, "@installed"),
+                              st->res, MAX_RES);
     st->ncats = pkg_categories(st->cats, st->ccount, 16);
-    st->total = pkg_count();
+    st->total = catalog_count();
     const struct pkg_source *s;
     int n = pkg_sources(&s);
-    st->sources_n = MIN(n, 8);
+    st->sources_n = MIN(n, 6);
     memcpy(st->srcs, s, sizeof(st->srcs[0]) * (size_t)st->sources_n);
+    const struct deb_repo *r;
+    int nr = deb_repos(&r);
+    for (int i = 0; i < nr && st->sources_n < 8; i++) {
+        struct pkg_source *d = &st->srcs[st->sources_n++];
+        memset(d, 0, sizeof(*d));
+        strlcpy(d->name, r[i].name, sizeof(d->name));
+        strlcpy(d->url, r[i].url, sizeof(d->url));
+        strlcpy(d->error, r[i].error, sizeof(d->error));
+        d->count = r[i].count;
+    }
     strlcpy(st->shown_query, st->query, sizeof(st->shown_query));
     strlcpy(st->shown_category, st->category, sizeof(st->shown_category));
     st->shown_gen = st->generation;
     st->scroll = 0;
-    if (st->detail) {                                       /* an open page follows what was installed or removed */
-        struct pkg_brief *one = kzalloc(4 * sizeof(*one));
-        if (one) {
-            int n = pkg_search_brief(st->cur.name, "", false, one, 4);
-            for (int i = 0; i < n; i++)
-                if (!strcmp(one[i].name, st->cur.name)) { st->cur = one[i]; break; }
-            n = pkg_search_brief(st->cur.name, "", true, one, 4);
-            bool inst = false;
-            for (int i = 0; i < n; i++) if (!strcmp(one[i].name, st->cur.name)) inst = true;
-            st->cur.installed = inst;
-            pkg_verdict_for(st->cur.name, &st->verdict);
-            kfree(one);
-        }
-    }
+    if (st->detail) refresh_current(st);                /* an open page follows what was installed or removed */
 }
 
 static int cat_icon(const char *cat, const char *type)
@@ -118,8 +136,8 @@ static void open_detail(struct store *st, const struct pkg_brief *b)
     st->detail = true;
     st->cur = *b;
     st->have_verdict = false;
-    pkg_full(b->name, &st->full);
-    pkg_verdict_for(b->name, &st->verdict);
+    catalog_full(b, &st->full);
+    catalog_verdict(b, &st->verdict);
     st->have_verdict = true;
 }
 
@@ -131,15 +149,17 @@ static void size_str(uint64_t b, char *out, size_t n)
     else snprintf(out, n, "%lu B", b);
 }
 
-static void open_package(const char *name)
+static void open_package(const struct pkg_brief *b)
 {
-    char prefix[80];
-    snprintf(prefix, sizeof(prefix), "/opt/%s/", name);
+    char prefix[80], id[80];
+    snprintf(prefix, sizeof(prefix), "/opt/%s/", b->name);
+    snprintf(id, sizeof(id), "%s--", b->name);                  /* menu entries of archive packages */
     for (int i = 0; i < launchers_count(); i++) {
         const struct launcher *l = launcher_get(i);
-        if (!strncmp(l->exec, prefix, strlen(prefix))) { launcher_run(l); return; }
+        if (b->deb ? !strncmp(l->id, id, strlen(id)) : !strncmp(l->exec, prefix, strlen(prefix))) { launcher_run(l); return; }
     }
-    wm_notify("Store", "This package has no program to open", ICON_STORE);
+    wm_notify("Store", b->deb ? "This program has no window of its own: start it by name in the terminal"
+                              : "This package has no program to open", ICON_STORE);
 }
 
 static color_t verdict_color(int code)
@@ -178,9 +198,13 @@ static void paint_job(struct store *st, ui_t *u, surface_t *s, rect_t r)
             gfx_text(s, font_ui_md, r.x + 16, ly + 6, tr("Done"), theme.success);
             if (!st->done_at) st->done_at = uptime_ms();
             if (uptime_ms() - st->done_at > 2500) { st->working = W_NONE; st->done_at = 0; }      /* success needs no click */
-            else u->want_repaint = true;
+            u->want_repaint = true;                                                /* also to take the panel down */
         }
-        if (ui_button(u, R(r.x + r.w - 116, r.y + r.h - 46, 100, 34), tr("OK"), BTN_PRIMARY)) { st->working = W_NONE; st->done_at = 0; }
+        if (ui_button(u, R(r.x + r.w - 116, r.y + r.h - 46, 100, 34), tr("OK"), BTN_PRIMARY)) {
+            st->working = W_NONE;
+            st->done_at = 0;
+            u->want_repaint = true;
+        }
     } else {
         u->want_repaint = true;
         if (ui_button(u, R(r.x + r.w - 116, r.y + r.h - 46, 100, 34), tr("Cancel"), BTN_NORMAL)) j->cancel = true;
@@ -205,13 +229,13 @@ static void paint_detail(struct store *st, ui_t *u, surface_t *s, int x, int y, 
     bool busy = st->working && !st->job.finished;
     if (!busy && st->working == W_NONE) {
         if (b->installed && !b->update) {
-            if (ui_button(u, R(x + w - 170 - 130, y + 8, 120, 40), tr("Remove"), BTN_NORMAL)) start_work(st, W_REMOVE, b->name);
-            if (ui_button(u, br, tr("Open"), BTN_PRIMARY)) open_package(b->name);
+            if (ui_button(u, R(x + w - 170 - 130, y + 8, 120, 40), tr("Remove"), BTN_NORMAL)) start_work(st, W_REMOVE, b);
+            if (ui_button(u, br, tr("Open"), BTN_PRIMARY)) open_package(b);
         } else if (b->installed) {
-            if (ui_button(u, R(x + w - 170 - 130, y + 8, 120, 40), tr("Remove"), BTN_NORMAL)) start_work(st, W_REMOVE, b->name);
-            if (ui_button(u, br, tr("Update"), BTN_PRIMARY)) start_work(st, W_INSTALL, b->name);
+            if (ui_button(u, R(x + w - 170 - 130, y + 8, 120, 40), tr("Remove"), BTN_NORMAL)) start_work(st, W_REMOVE, b);
+            if (ui_button(u, br, tr("Update"), BTN_PRIMARY)) start_work(st, W_INSTALL, b);
         } else if (st->have_verdict && (st->verdict.code == PV_OK || st->verdict.code == PV_NEEDS_DEPS)) {
-            if (ui_button(u, br, tr("Install"), BTN_PRIMARY)) start_work(st, W_INSTALL, b->name);
+            if (ui_button(u, br, tr("Install"), BTN_PRIMARY)) start_work(st, W_INSTALL, b);
         } else {
             ui_button(u, br, tr("Install"), BTN_SUBTLE);
         }
@@ -241,7 +265,10 @@ static void paint_detail(struct store *st, ui_t *u, surface_t *s, int x, int y, 
         gfx_text_wrap(s, font_ui, R(x + 70, y + 1, w - 70, 40), deps, theme.text_dim, 2);
         y += 44;
     }
-    if (!st->full.verified && st->have_verdict) {
+    if (b->deb) {
+        gfx_text(s, font_ui, x, y, tr("Checked against the archive's checksums. Its signature is not verified."), theme.text_faint);
+        y += 26;
+    } else if (!st->full.verified && st->have_verdict) {
         gfx_text(s, font_ui, x, y, tr("This source is not signed by a trusted key."), theme.warning);
         y += 26;
     }
@@ -256,29 +283,32 @@ static void paint_list(struct store *st, ui_t *u, surface_t *s, int x, int y, in
     int rowh = 84;
     int viewh = h - y;
     if (!st->nres) {
-        bool searching = st->total != 0;
+        bool searching = st->total != 0 && (st->query[0] || st->category[0]);
+        bool browsing = st->total != 0 && !searching;
         bool reading = st->working == W_UPDATE;
         const struct pkg_source *src;
         int n = pkg_sources(&src);
         bool failed = false;
         for (int i = 0; i < n; i++) if (src[i].error[0]) failed = true;
-        const char *head = searching ? tr("Nothing matches your search")
+        const char *head = browsing ? tr("What are you looking for?")
+                           : searching ? tr("Nothing matches your search")
                            : reading ? tr("Reading the package lists ...")
                            : failed ? tr("The package sources could not be reached")
                                     : tr("No package lists yet");
-        const char *sub = searching ? tr("Try another name, or a part of it.")
+        const char *sub = browsing ? tr("Type the name of a program into the search box above.")
+                          : searching ? tr("Try another name, or a part of it.")
                           : reading ? tr("This takes a moment.")
                           : failed ? tr("Check the network connection and try again.")
                                    : tr("Press Refresh to read the lists from the sources.");
         int cx = x + w / 2, cy = y + MAX(40, viewh / 4);
-        icon_draw(s, searching ? ICON_SEARCH : ICON_STORE, cx - 32, cy - 20, 64);
+        icon_draw(s, searching || browsing ? ICON_SEARCH : ICON_STORE, cx - 32, cy - 20, 64);
         gfx_text_center(s, font_bold_lg, R(x, cy + 54, w, 34), head, theme.text);
         gfx_text_center(s, font_ui_md, R(x, cy + 92, w, 24), sub, theme.text_dim);
         int yy = cy + 130;
-        if (!searching && !reading && ui_button(u, R(cx - 70, yy, 140, 38), tr("Try again"), BTN_PRIMARY) && !st->working)
-            start_work(st, W_UPDATE, "");
+        if (!searching && !browsing && !reading && ui_button(u, R(cx - 70, yy, 140, 38), tr("Try again"), BTN_PRIMARY) && !st->working)
+            start_work(st, W_UPDATE, NULL);
         yy += 62;
-        if (!searching) {
+        if (!searching && !browsing) {
             for (int i = 0; i < n && yy < y + viewh - 20; i++, yy += 22) {
                 char t[200];
                 snprintf(t, sizeof(t), "%s  ·  %s", src[i].name, src[i].error[0] ? src[i].error : src[i].url);
@@ -333,8 +363,8 @@ static void store_paint(app_t *a, surface_t *s)
 
     /* first start: read the lists in the background */
     if (!st->updated_once) {
+        start_work(st, W_UPDATE, NULL);
         st->updated_once = true;
-        start_work(st, W_UPDATE, "");
     }
     if (st->working && st->job.finished && st->working == W_UPDATE) st->working = W_NONE;
     if (strcmp(st->query, st->shown_query) || strcmp(st->category, st->shown_category) || st->shown_gen != st->generation || !st->res)
@@ -344,9 +374,16 @@ static void store_paint(app_t *a, surface_t *s)
     gfx_vgradient(s, 0, 0, W, 64, color_lerp(theme.accent, theme.bg, 60), theme.bg);
     icon_draw(s, ICON_STORE, 20, 12, 40);
     gfx_text(s, font_title, 72, 16, tr("Store"), theme.text);
-    ui_textbox(u, R(210, 14, W - 210 - 70, 36), st->query, sizeof(st->query), tr("Search apps, games and drivers"));
+    rect_t search = R(210, 14, W - 210 - 70, 36);
+    /* typing anywhere means searching */
+    if (u->has_key && !u->key_used && u->key.ch > 32 && !(u->key.mods & MOD_CTRL)) {
+        u->focus = ui_id(search);
+        st->detail = false;
+    }
+    if (st->shown_width != W) { st->shown_width = W; u->focus = ui_id(search); }
+    ui_textbox(u, search, st->query, sizeof(st->query), tr("Search apps, games and drivers"));
     if (ui_icon_button(u, R(W - 52, 14, 36, 36), ICON_RESTART, tr("Refresh the lists")) && !st->working) {
-        start_work(st, W_UPDATE, "");
+        start_work(st, W_UPDATE, NULL);
     }
 
     /* sidebar */

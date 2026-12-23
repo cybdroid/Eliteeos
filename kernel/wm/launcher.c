@@ -6,8 +6,9 @@
  *     name=Terminal
  *     name[de]=Terminal            (optional per-language names)
  *     comment=Command line shell
- *     icon=terminal                (a built-in icon name)
- *     exec=@terminal               (a built-in app) or /apps/foo/bin/foo --arg
+ *     icon=terminal                (a built-in icon name, or the path of a picture)
+ *     exec=@terminal               (a built-in app), /apps/foo/bin/foo --arg, or !command for
+ *                                  a program that runs in a terminal window
  *     category=System
  *
  * The start menu, the desktop and the taskbar are built from these files, so
@@ -18,8 +19,8 @@
 #include <mm.h>
 #include <sched.h>
 #include <sys.h>
-struct abi_proc { int pid; process_t *legacy; struct sv_group *sv; };
-int abi_exec(const char *path, int argc, char **argv, struct tty *tty, const char *cwd, struct abi_proc *out);
+#include <abi.h>
+#include <compat.h>
 
 #define MAX_LAUNCHERS 256
 
@@ -55,7 +56,7 @@ static void load_dir(const char *dir)
                 strlcpy(e->exec, exec, sizeof(e->exec));
                 strlcpy(e->category, conf_get(&c, "category", "Other"), sizeof(e->category));
                 const char *ic = conf_get(&c, "icon", "app");
-                e->icon = icon_by_name(ic);
+                e->icon = ic[0] == '/' ? icon_from_file(ic) : icon_by_name(ic);
                 if (!e->icon) e->icon = ICON_APP;
                 e->builtin = exec[0] == '@';
             }
@@ -86,19 +87,37 @@ const struct launcher *launcher_find(const char *id)
     return NULL;
 }
 
-/* "@terminal" starts a built-in app, anything else is a program path with arguments */
-void launcher_run(const struct launcher *l)
+/* the file behind a program name: the system's own programs first, then what packages installed */
+static bool find_program(const char *name, char *path, size_t n)
 {
-    if (!l) return;
-    if (l->exec[0] == '@') {
-        app_launch(l->exec + 1);
-        return;
+    struct vfs_stat st;
+    if (strchr(name, '/')) {
+        char mapped[VFS_PATH_MAX];
+        if (!vfs_stat(name, &st)) strlcpy(path, name, n);
+        else strlcpy(path, compat_map(name, mapped, sizeof(mapped)), n);
+        return !vfs_stat(path, &st) && st.type == VN_FILE;
     }
-    char buf[sizeof(l->exec)];
-    strlcpy(buf, l->exec, sizeof(buf));
+    static const char *dirs[] = { "/bin", COMPAT_ROOT "/usr/local/bin", COMPAT_ROOT "/usr/bin", COMPAT_ROOT "/usr/sbin",
+                                  COMPAT_ROOT "/usr/games" };
+    for (unsigned i = 0; i < ARRAY_SIZE(dirs); i++) {
+        snprintf(path, n, "%s/%s", dirs[i], name);
+        if (!vfs_stat(path, &st) && st.type == VN_FILE) return true;
+    }
+    return false;
+}
+
+struct start {
+    char cmd[VFS_PATH_MAX + 64];
+    char label[48];
+    int icon;
+};
+
+static int start_thread(void *arg)
+{
+    struct start *st = arg;
     char *argv[16];
     int argc = 0;
-    for (char *p = buf; *p && argc < 15;) {
+    for (char *p = st->cmd; *p && argc < 15;) {
         while (*p == ' ') p++;
         if (!*p) break;
         argv[argc++] = p;
@@ -106,11 +125,44 @@ void launcher_run(const struct launcher *l)
         if (*p) *p++ = 0;
     }
     argv[argc] = NULL;
-    if (!argc) return;
-    struct abi_proc ap;
-    if (abi_exec(argv[0], argc, argv, NULL, session_home(), &ap)) {
-        char msg[96];
-        snprintf(msg, sizeof(msg), "%s could not be started", argv[0]);
-        wm_notify(l->name, msg, l->icon);
+    if (argc) {
+        char path[VFS_PATH_MAX];
+        struct abi_proc ap;
+        if (!find_program(argv[0], path, sizeof(path)) || abi_exec(path, argc, argv, NULL, session_home(), &ap)) {
+            char msg[96];
+            snprintf(msg, sizeof(msg), "%s could not be started", argv[0]);
+            wm_notify(st->label, msg, st->icon);
+        }
+    }
+    kfree(st);
+    return 0;
+}
+
+/*
+ * Start a program with its arguments. The callers are mostly mouse and keyboard handlers of the window
+ * manager, which holds its lock meanwhile, while a starting program may well want a window: so the work
+ * happens in a thread of its own.
+ */
+void program_start(const char *cmd, const char *label, int icon)
+{
+    struct start *st = kzalloc(sizeof(*st));
+    if (!st) return;
+    strlcpy(st->cmd, cmd, sizeof(st->cmd));
+    strlcpy(st->label, label, sizeof(st->label));
+    st->icon = icon;
+    thread_create_ex("start", start_thread, st, 0, -1, NULL, 64 * 1024);
+}
+
+/* "@terminal" starts a built-in app, "!command" runs in a terminal, anything else is a program with arguments */
+void launcher_run(const struct launcher *l)
+{
+    if (!l) return;
+    if (l->exec[0] == '@') {
+        app_launch(l->exec + 1);
+    } else if (l->exec[0] == '!') {
+        int terminal_main(void *arg);
+        thread_create_ex("Terminal", terminal_main, strdup(l->exec + 1), 0, -1, NULL, 128 * 1024);
+    } else {
+        program_start(l->exec, l->name, l->icon);
     }
 }

@@ -149,6 +149,7 @@ enum {
 };
 void icon_draw(surface_t *s, int icon, int x, int y, int size);
 int  icon_by_name(const char *name);               /* ICON_NONE if unknown */
+int  icon_from_file(const char *path);             /* a picture as an icon; ICON_NONE if it cannot be read */
 void logo_draw(surface_t *s, int x, int y, int size, bool swap);
 
 /* ------------------------------------------------------------------------
@@ -226,6 +227,7 @@ const struct app_info *app_find(const char *id);
 void open_path(const char *path);
 
 /* launchers (wm/launcher.c): the .zapp files that make up the start menu */
+void program_start(const char *cmd, const char *label, int icon);      /* a program and its arguments */
 struct launcher {
     char id[32];
     char name[48];
