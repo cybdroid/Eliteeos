@@ -8,7 +8,7 @@
 #include <decomp.h>
 
 #define INBUF 32768
-#define MAX_WINDOW (128u << 20)
+#define MAX_WINDOW (512u << 20)          /* large programs are packed with 256 MiB dictionaries */
 #define MIN_WINDOW (4u << 20)
 
 struct inbuf {
