@@ -1,4 +1,19 @@
-# Package sources, one per line: <name> <url> [unsigned]
-# A source is a folder with Packages, Packages.sig and pkg/*.zpk. Its index has
-# to be signed by one of the keys in /etc/zenith/keys unless it says "unsigned".
+# Package sources, one per line.
+#
+# ZenithOS packages:        <name> <url> [unsigned]
+#   A folder with Packages, Packages.sig and pkg/*.zpk. Its index has to be
+#   signed by one of the keys in /etc/zenith/keys unless it says "unsigned".
+#
+# Program archives (.deb):  deb <name> <url> <suite> <component> ...
+#   Programs built for Linux that ZenithOS runs through its own compatibility
+#   layer. Remove a line and the store no longer offers what is in it.
+#   Downloads are checked against the archive's SHA-256 lists over HTTPS; the
+#   archives' own OpenPGP signatures are not checked yet.
+
 zenith https://raw.githubusercontent.com/cybdroid/Eliteeos/main/store/stable
+
+deb ubuntu  https://archive.ubuntu.com/ubuntu            noble   main universe
+deb mozilla https://packages.mozilla.org/apt             mozilla main
+deb google  https://dl.google.com/linux/chrome/deb       stable  main
+deb edge    https://packages.microsoft.com/repos/edge    stable  main
+deb vscode  https://packages.microsoft.com/repos/code    stable  main

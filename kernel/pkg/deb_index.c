@@ -13,6 +13,7 @@ struct ipkg {
     uint16_t repo;
     uint8_t prio;                   /* 0 required .. 4 extra */
     uint8_t has_sha;
+    uint8_t stub;                   /* only a placeholder that asks the snap service for the program */
 };
 
 static struct ipkg *P;
@@ -197,12 +198,29 @@ static void field_append(char *dst, size_t n, const char *val)
 
 static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 
+/* does a dependency list name the snap service? */
+static bool wants_snap(const char *depends)
+{
+    for (const char *p = depends; *p; p++) {
+        if (strncmp(p, "snapd", 5)) continue;
+        bool starts = p == depends || p[-1] == ' ' || p[-1] == ',' || p[-1] == '|';
+        char after = p[5];
+        if (starts && (!after || after == ' ' || after == ',' || after == '(' || after == '|' || after == ':')) return true;
+    }
+    return false;
+}
+
 static void commit(struct stanza *st, int repo)
 {
     if (!st->name[0] || !st->version[0] || !st->filename[0]) return;
     if (strcmp(st->arch, "amd64") && strcmp(st->arch, "all")) return;
     int idx = find_name(st->name);
-    if (idx >= 0 && deb_ver_cmp(S(P[idx].version), st->version) >= 0) return;      /* we already have this or newer */
+    bool stub = wants_snap(st->depends);
+    if (idx >= 0) {
+        /* between sources the newest version wins, but any real program beats a placeholder */
+        if (stub && !P[idx].stub) return;
+        if (stub == (bool)P[idx].stub && deb_ver_cmp(S(P[idx].version), st->version) >= 0) return;
+    }
     if (idx < 0) {
         if (np == npcap) {
             int ncap = npcap ? npcap * 2 : 4096;
@@ -232,6 +250,7 @@ static void commit(struct stanza *st, int repo)
     p->installed_kb = (uint32_t)atoi(st->instsize);
     p->repo = (uint16_t)repo;
     p->prio = !strcmp(st->priority, "required") ? 0 : !strcmp(st->priority, "important") ? 1 : !strcmp(st->priority, "standard") ? 2 : !strcmp(st->priority, "optional") ? 3 : 4;
+    p->stub = stub;
     p->has_sha = 0;
     if (strlen(st->sha) == 64) {
         bool ok = true;
