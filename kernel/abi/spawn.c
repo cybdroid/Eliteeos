@@ -166,6 +166,7 @@ void proc_winch(int pid)
 void proc_interrupt(int pid)
 {
     process_t *p = proc_find(pid);
+    if (sv_signal_pgrp(pid, SIGINT)) return;                     /* the whole foreground group, as terminals do */
     if (p && p->sv) sv_send_signal(p->sv, NULL, SIGINT);
     else proc_kill(pid);
 }

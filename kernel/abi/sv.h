@@ -198,6 +198,18 @@ long sv_sigpending(uint64_t set, size_t size);
 struct sv_group *sv_find_group(int tgid);
 struct sv_task *sv_find_task(int tid);
 int  sv_group_list(int *ids, int max);
+int  sv_signal_pgrp(int pgrp, int sig);                        /* every program of a process group; how many */
+
+/* ---- terminals as files (task.c) and pseudo terminals (pty.c) ---- */
+struct tty;
+struct tty_priv { struct tty *tty; };
+long sv_tty_ioctl(struct tty *t, unsigned long cmd, uint64_t arg);
+struct sfile *sv_tty_file(struct tty *t, int flags);           /* a new open file on a terminal */
+bool sv_tty_is_pty(const struct tty *t);
+struct sfile *sv_pty_reopen(struct tty *t, int flags);         /* another open file on a pseudo terminal */
+struct sfile *sv_pty_open_master(int flags, int *err);
+struct sfile *sv_pty_open_slave(int index, int flags, int *err);
+void sv_pty_init(void);
 void sv_tick(void);
 void sv_group_put(struct sv_group *g);
 void sv_task_exit_hook(thread_t *th);
@@ -239,6 +251,7 @@ struct shm *sv_memfd_shm(struct sfile *f);          /* NULL if f is something el
 void wayland_start(int uid);
 char *wl_keymap_text(size_t *len);                  /* kmalloc'd XKB keymap of the current layout */
 uint32_t sfile_poll(struct sfile *f, uint32_t events);
+int  sv_open_terminal(struct sv_group *g, const char *path, int flags, struct sfile **out);   /* /dev/ptmx, pts, tty */
 int  sv_proc_path(struct sv_group *g, const char *path, struct sfile **out);   /* /proc, /dev, /sys style files */
 
 /* futex.c */

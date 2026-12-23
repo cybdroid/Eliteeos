@@ -40,6 +40,17 @@ void proc_unregister(process_t *p);
  * lookup
  * ---------------------------------------------------------------------- */
 
+int sv_signal_pgrp(int pgrp, int sig)
+{
+    int ids[128];
+    int n = sv_group_list(ids, 128), hit = 0;
+    for (int i = 0; i < n; i++) {
+        struct sv_group *g = sv_find_group(ids[i]);
+        if (g && g->pgid == pgrp) { if (sig) sv_send_signal(g, NULL, sig); hit++; }
+    }
+    return hit;
+}
+
 struct sv_group *sv_find_group(int tgid)
 {
     struct sv_group *r = NULL;
@@ -194,8 +205,6 @@ static void start_regs(struct regs *r, uint64_t entry, uint64_t sp)
     r->rflags = 0x202;
 }
 
-static struct sfile *tty_file(struct tty *tty, bool write_end);
-
 /* output of a program that has no terminal: lines of the system log */
 static long log_write(struct sfile *f, const void *buf, size_t n, uint64_t *off)
 {
@@ -268,7 +277,7 @@ struct sv_group *sv_spawn(const char *path, char **argv, char **envp, struct tty
     strlcpy(p->cwd, g->cwd, sizeof(p->cwd));
     if (tty) tty_get(tty);
     for (int fd = 0; fd < 3; fd++) {
-        struct sfile *f = tty ? tty_file(tty, fd != 0) : NULL;
+        struct sfile *f = tty ? sv_tty_file(tty, SF_RDWR) : NULL;
         if (!f) f = sfile_new(fd == 0 ? &null_ops : &log_ops, SF_RDWR);       /* no terminal: input is empty, output goes to the system log */
         if (f && !tty && fd) f->priv = g;
         sv_fd_alloc(g, f, fd, false);
@@ -663,7 +672,6 @@ int sv_wait_kernel(struct sv_group *g)
  * a tty as a file
  * ---------------------------------------------------------------------- */
 
-struct tty_priv { struct tty *tty; };
 struct k_termios { uint32_t iflag, oflag, cflag, lflag; uint8_t line; uint8_t cc[19]; };
 
 static long tty_f_read(struct sfile *f, void *buf, size_t n, uint64_t *off)
@@ -701,10 +709,31 @@ static long tty_f_write(struct sfile *f, const void *buf, size_t n, uint64_t *of
     return (long)n;
 }
 
-static long tty_f_ioctl(struct sfile *f, unsigned long cmd, uint64_t arg)
+/* a program makes this terminal the one that belongs to it (and to its session) */
+static void take_tty(struct tty *t)
 {
-    struct tty *t = ((struct tty_priv *)f->priv)->tty;
+    struct sv_group *g = sv_curgrp();
+    if (g->tty == t) return;
+    tty_get(t);
+    if (g->tty) tty_put(g->tty);
+    g->tty = t;
+    if (g->proc) g->proc->tty = t;
+    t->fg_pid = g->pgid;
+}
+
+long sv_tty_ioctl(struct tty *t, unsigned long cmd, uint64_t arg)
+{
     switch (cmd) {
+    case 0x540E: take_tty(t); return 0;                    /* TIOCSCTTY */
+    case 0x5422: {                                         /* TIOCNOTTY */
+        struct sv_group *g = sv_curgrp();
+        if (g->tty == t) { g->tty = NULL; if (g->proc) g->proc->tty = NULL; tty_put(t); }
+        return 0;
+    }
+    case 0x5429: {                                         /* TIOCGSID */
+        int sid = sv_curgrp()->sid;
+        return copy_to_user(arg, &sid, 4) ? -ERR_FAULT : 0;
+    }
     case 0x5413: {                                         /* TIOCGWINSZ */
         uint16_t ws[4] = { (uint16_t)(t->rows ? t->rows : 24), (uint16_t)(t->cols ? t->cols : 80), 0, 0 };
         return copy_to_user(arg, ws, sizeof(ws)) ? -ERR_FAULT : 0;
@@ -728,10 +757,23 @@ static long tty_f_ioctl(struct sfile *f, unsigned long cmd, uint64_t arg)
         int avail = (int)(t->rhead - t->rtail);
         return copy_to_user(arg, &avail, sizeof(avail)) ? -ERR_FAULT : 0;
     }
-    case 0x540F: return t->fg_pid;                         /* TIOCGPGRP */
-    case 0x5410: return 0;                                 /* TIOCSPGRP */
+    case 0x540F: {                                         /* TIOCGPGRP */
+        int pg = t->fg_pid ? t->fg_pid : sv_curgrp()->pgid;
+        return copy_to_user(arg, &pg, 4) ? -ERR_FAULT : 0;
+    }
+    case 0x5410: {                                         /* TIOCSPGRP */
+        int pg;
+        if (copy_from_user(&pg, arg, 4)) return -ERR_FAULT;
+        t->fg_pid = pg;
+        return 0;
+    }
     default: return -ERR_NOTTY;
     }
+}
+
+static long tty_f_ioctl(struct sfile *f, unsigned long cmd, uint64_t arg)
+{
+    return sv_tty_ioctl(((struct tty_priv *)f->priv)->tty, cmd, arg);
 }
 
 static uint32_t tty_f_poll(struct sfile *f, uint32_t ev)
@@ -755,10 +797,10 @@ const struct sfile_ops tty_ops = {
     .read = tty_f_read, .write = tty_f_write, .ioctl = tty_f_ioctl, .poll = tty_f_poll, .close = tty_f_close, .name = "tty",
 };
 
-static struct sfile *tty_file(struct tty *tty, bool write_end)
+struct sfile *sv_tty_file(struct tty *tty, int flags)
 {
-    UNUSED(write_end);
-    struct sfile *f = sfile_new(&tty_ops, SF_RDWR);
+    if (sv_tty_is_pty(tty)) return sv_pty_reopen(tty, flags);
+    struct sfile *f = sfile_new(&tty_ops, flags);
     if (!f) return NULL;
     struct tty_priv *p = kzalloc(sizeof(*p));
     p->tty = tty;

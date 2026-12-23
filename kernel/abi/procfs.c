@@ -511,6 +511,36 @@ static struct sfile *etc_generated(const char *path, int *err)
  * the hook the file calls use
  * ---------------------------------------------------------------------- */
 
+/* Terminals are made or looked up at the moment of opening (stat() only sees their device nodes).
+ * Returns like sv_proc_path. */
+int sv_open_terminal(struct sv_group *g, const char *path, int flags, struct sfile **out)
+{
+    *out = NULL;
+    int err = 0;
+    if (!strcmp(path, "/dev/ptmx") || !strcmp(path, "/dev/pts/ptmx")) {
+        struct sfile *f = sv_pty_open_master(flags, &err);
+        if (!f) return err;
+        *out = f;
+        return 0;
+    }
+    if (!strncmp(path, "/dev/pts/", 9) && path[9] >= '0' && path[9] <= '9') {
+        struct sfile *f = sv_pty_open_slave(atoi(path + 9), flags, &err);
+        if (!f) return err;
+        /* the first terminal a session leader opens becomes the session's terminal */
+        if (!g->tty && g->sid == g->tgid && !(flags & 0400)) sv_tty_ioctl(((struct tty_priv *)f->priv)->tty, 0x540E, 0);
+        *out = f;
+        return 0;
+    }
+    if (!strcmp(path, "/dev/tty")) {
+        if (!g->tty) return -ERR_NXIO;
+        struct sfile *f = sv_tty_file(g->tty, flags);
+        if (!f) return -ERR_NOMEM;
+        *out = f;
+        return 0;
+    }
+    return 1;
+}
+
 /* 0: handled (*out is the file), 1: a normal path, <0: an error for a special path */
 int sv_proc_path(struct sv_group *g, const char *path, struct sfile **out)
 {
@@ -569,4 +599,5 @@ void sv_abi_init(void)
     vfs_register_dev("/dev/urandom", dev_rand_read, dev_sink_write, NULL);
     vfs_register_dev("/dev/tty", dev_null_read, dev_sink_write, NULL);
     vfs_register_dev("/dev/console", dev_null_read, dev_sink_write, NULL);
+    sv_pty_init();
 }

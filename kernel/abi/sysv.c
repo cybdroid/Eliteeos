@@ -10,6 +10,7 @@
 #include <mm.h>
 #include <dev.h>
 #include <sys.h>
+#include <tty.h>
 #include <umm.h>
 #include <crypto.h>
 #include <net.h>
@@ -340,6 +341,7 @@ static long s_setsid(struct regs *r)
     UNUSED(r);
     struct sv_group *g = sv_curgrp();
     g->sid = g->pgid = g->tgid;
+    if (g->tty) { tty_put(g->tty); g->tty = NULL; if (g->proc) g->proc->tty = NULL; }    /* a new session has no terminal yet */
     return g->sid;
 }
 
@@ -627,14 +629,7 @@ static long s_kill(struct regs *r)
     if (sig < 0 || sig > NSIG) return -ERR_INVAL;
     if (pid > 0) return sv_kill_group(pid, sig);
     if (pid == 0 || pid < -1) {                                          /* a process group */
-        int pg = pid == 0 ? sv_curgrp()->pgid : -pid;
-        int ids[128];
-        int n = sv_group_list(ids, 128), hit = 0;
-        for (int i = 0; i < n; i++) {
-            struct sv_group *g = sv_find_group(ids[i]);
-            if (g && g->pgid == pg) { if (sig) sv_send_signal(g, NULL, sig); hit++; }
-        }
-        return hit ? 0 : -ERR_SRCH;
+        return sv_signal_pgrp(pid == 0 ? sv_curgrp()->pgid : -pid, sig) ? 0 : -ERR_SRCH;
     }
     return -ERR_PERM;
 }

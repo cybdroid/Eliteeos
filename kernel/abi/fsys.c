@@ -80,13 +80,7 @@ static uint32_t vnode_mode(vnode_t *vn)
     case VN_LINK: return S_IFLNK | 0777;
     default: break;
     }
-    if (vn->size >= 4 && vn->data) {
-        if (!memcmp(vn->data, "\x7F" "ELF", 4) || (vn->data[0] == '#' && vn->data[1] == '!')) return S_IFREG | 0755;
-    } else if (vn->size >= 4 && vn->mnt) {
-        uint8_t h[4];
-        if (vfs_read(vn, 0, h, 4) == 4 && (!memcmp(h, "\x7F" "ELF", 4) || (h[0] == '#' && h[1] == '!'))) return S_IFREG | 0755;
-    }
-    return S_IFREG | 0644;
+    return vfs_is_program(vn) ? S_IFREG | 0755 : S_IFREG | 0644;
 }
 
 static long vn_read(struct sfile *f, void *buf, size_t n, uint64_t *off)
@@ -224,7 +218,8 @@ int sv_open_path(struct sv_group *g, const char *path, int flags, int mode, stru
     UNUSED(mode);
     *out = NULL;
     struct sfile *special = NULL;
-    int sp = sv_proc_path(g, path, &special);
+    int sp = sv_open_terminal(g, path, flags, &special);
+    if (sp == 1) sp = sv_proc_path(g, path, &special);
     if (sp == 0) { *out = special; return 0; }
     if (sp < 0) return sp;
 

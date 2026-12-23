@@ -82,6 +82,55 @@ static int ensure_loaded(vnode_t *n)
 
 static bool is_mount_root(vnode_t *n) { return n->mnt && n->mnt->root == n; }
 
+static uint32_t seconds(void) { return (uint32_t)(uptime_ms() / 1000); }
+
+/* ------------------------------------------------------------------------
+ * Contents of files on disks stay in memory after use. Beyond a share of the
+ * memory, those nobody has open and that are written back are let go again;
+ * they are simply read once more when needed.
+ * ---------------------------------------------------------------------- */
+
+static bool droppable(vnode_t *n)
+{
+    return n->mnt && n->type == VN_FILE && n->loaded && n->data && !n->dirty && !n->refs;
+}
+
+static void drop_data(vnode_t *n)
+{
+    kfree(n->data);
+    n->data = NULL;
+    n->cap = 0;
+    n->loaded = false;
+}
+
+static size_t held_bytes(vnode_t *n)
+{
+    size_t t = n->type == VN_FILE && n->loaded && n->data ? n->cap : 0;
+    for (vnode_t *c = n->child; c; c = c->sibling)
+        if (c->mnt == n->mnt) t += held_bytes(c);
+    return t;
+}
+
+static void let_go(vnode_t *n, uint32_t idle, size_t *held, size_t budget)
+{
+    if (*held <= budget) return;
+    if (droppable(n) && n->cap >= 16 * 1024 && seconds() - n->used >= idle) {
+        *held -= MIN(*held, n->cap);
+        drop_data(n);
+    }
+    for (vnode_t *c = n->child; c; c = c->sibling)
+        if (c->mnt == n->mnt) let_go(c, idle, held, budget);
+}
+
+static void trim_locked(void)
+{
+    size_t budget = MAX((size_t)64 << 20, (size_t)(pmm_total_pages() * PAGE_SIZE / 8));
+    size_t held = 0;
+    for (struct fs_mount *m = mounts; m; m = m->next) held += held_bytes(m->root);
+    for (int pass = 0; pass < 2 && held > budget; pass++)          /* first what has not been used for a while */
+        for (struct fs_mount *m = mounts; m; m = m->next) let_go(m->root, pass ? 0 : 30, &held, budget);
+}
+
 static vnode_t *child_named(vnode_t *dir, const char *name, size_t len)
 {
     for (vnode_t *c = dir->child; c; c = c->sibling)
@@ -322,6 +371,22 @@ void vfs_close(vnode_t *vn)
     mutex_unlock(&vfs_mtx);
 }
 
+bool vfs_is_program(vnode_t *vn)
+{
+    mutex_lock(&vfs_mtx);
+    if (!vn->exec_kind && vn->type == VN_FILE) {
+        bool was_there = !vn->mnt || vn->loaded;
+        if (vn->size >= 4 && !ensure_loaded(vn) && vn->data)
+            vn->exec_kind = !memcmp(vn->data, "\x7F" "ELF", 4) || (vn->data[0] == '#' && vn->data[1] == '!') ? 1 : 2;
+        else
+            vn->exec_kind = 2;
+        if (!was_there && droppable(vn)) drop_data(vn);
+    }
+    bool yes = vn->exec_kind == 1;
+    mutex_unlock(&vfs_mtx);
+    return yes;
+}
+
 /* path becomes another name for the directory target (both must exist; path should be empty) */
 /* bytes free where this path is stored; 0 if unknown (not on a disk) */
 uint64_t vfs_free_space(const char *path)
@@ -453,6 +518,7 @@ long vfs_read(vnode_t *n, uint64_t off, void *buf, size_t len)
     if (n->type == VN_DIR) return E_ISDIR;
     mutex_lock(&vfs_mtx);
     long r = ensure_loaded(n);
+    n->used = seconds();
     if (r) { mutex_unlock(&vfs_mtx); return r; }
     if (off < n->size) {
         size_t c = MIN(len, n->size - off);
@@ -475,6 +541,8 @@ long vfs_write(vnode_t *n, uint64_t off, const void *buf, size_t len)
         memcpy(n->data + off, buf, len);
         if (off + len > n->size) n->size = off + len;
         n->mtime = now();
+        n->used = seconds();
+        n->exec_kind = 0;
         if (n->mnt) n->dirty = true;
         r = (long)len;
     }
@@ -494,6 +562,8 @@ int vfs_truncate(vnode_t *n, size_t size)
         if (size > n->size) memset(n->data + n->size, 0, size - n->size);
         n->size = size;
         n->mtime = now();
+        n->used = seconds();
+        n->exec_kind = 0;
         if (n->mnt) n->dirty = true;
     }
     mutex_unlock(&vfs_mtx);
@@ -802,6 +872,7 @@ int vfs_sync(void)
         int e = m->ops->sync(m);
         if (e) r = e;
     }
+    trim_locked();
     mutex_unlock(&vfs_mtx);
     return r;
 }
