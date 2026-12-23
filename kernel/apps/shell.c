@@ -16,6 +16,7 @@
 #include <sys.h>
 #include <pkg.h>
 #include <deb.h>
+#include <compat.h>
 #include <gpu.h>
 #include <module.h>
 #include <uefi.h>
@@ -1612,13 +1613,24 @@ static int c_net(struct shell *sh, int argc, char **argv)
 
 static bool find_program(struct shell *sh, const char *name, char *path)
 {
+    struct vfs_stat st;
     if (strchr(name, '/')) {
         resolve(sh, name, path);
-    } else {
-        snprintf(path, VFS_PATH_MAX, "/bin/%s", name);
+        if (!vfs_stat(path, &st)) return st.type == VN_FILE;
+        char mapped[VFS_PATH_MAX];
+        const char *real = compat_map(path, mapped, sizeof(mapped));
+        if (real == path) return false;
+        strlcpy(path, real, VFS_PATH_MAX);
+        return !vfs_stat(path, &st) && st.type == VN_FILE;
     }
-    struct vfs_stat st;
-    return !vfs_stat(path, &st) && st.type == VN_FILE;
+    /* the system's own programs first, then what packages installed */
+    static const char *dirs[] = { "/bin", COMPAT_ROOT "/usr/local/bin", COMPAT_ROOT "/usr/bin", COMPAT_ROOT "/usr/sbin",
+                                  COMPAT_ROOT "/usr/games" };
+    for (unsigned i = 0; i < ARRAY_SIZE(dirs); i++) {
+        snprintf(path, VFS_PATH_MAX, "%s/%s", dirs[i], name);
+        if (!vfs_stat(path, &st) && st.type == VN_FILE) return true;
+    }
+    return false;
 }
 
 static int run_argv(struct shell *sh, int argc, char **argv)
@@ -1631,11 +1643,15 @@ static int run_argv(struct shell *sh, int argc, char **argv)
         struct abi_proc ap;
         if (abi_exec(path, argc, argv, sh->tty, sh->cwd, &ap)) { err(sh, argv[0], "cannot execute"); return 127; }
         int pid = ap.pid;
+        tty_mode_reset(sh->tty);
         sh->tty->raw = false;
         sh->tty->fg_pid = pid;
         int code = abi_wait(&ap);
         sh->tty->fg_pid = 0;
         sh->tty->raw = true;
+        /* whatever the program left behind (second screen, colours, hidden cursor, scroll region) is undone */
+        pr(sh, "\x1b[?1049l\x1b" "7\x1b[r\x1b" "8\x1b[?25h\x1b[0m\x1b(B");             /* setting the region moves the cursor: keep it */
+        tty_mode_reset(sh->tty);
         if (code == -9) pr(sh, C_YEL "\n[killed]" C_RESET "\n");
         else if (code < -1000) pr(sh, C_RED "\n[crashed: %s]" C_RESET "\n", code == -1014 ? "page fault" : "fault");
         return code;
@@ -1644,7 +1660,7 @@ static int run_argv(struct shell *sh, int argc, char **argv)
         app_launch(argv[0]);
         return 0;
     }
-    pr(sh, C_RED "zsh: command not found: %s" C_RESET "  " C_DIM "(try 'help')" C_RESET "\n", argv[0]);
+    pr(sh, C_RED "%s: command not found" C_RESET "  " C_DIM "(try 'help')" C_RESET "\n", argv[0]);
     return 127;
 }
 
@@ -1670,12 +1686,40 @@ static int tokenize(char *line, char **argv)
     return argc;
 }
 
-static void execute(struct shell *sh, char *line)
+/* the next character of set that is not quoted or escaped */
+static char *find_unquoted(char *s, const char *set)
 {
-    /* redirection:  cmd > file   /  cmd >> file */
+    char q = 0;
+    for (char *p = s; *p; p++) {
+        if (!q && *p == '\\' && p[1]) { p++; continue; }
+        if (q) { if (*p == q) q = 0; continue; }
+        if (*p == '"' || *p == '\'') { q = *p; continue; }
+        if (strchr(set, *p)) return p;
+    }
+    return NULL;
+}
+
+/* pipes, "<" and redirected output of programs are the work of a real POSIX shell, when one is installed */
+static bool hand_to_bash(struct shell *sh, const char *line)
+{
+    char bash[VFS_PATH_MAX];
+    if (!find_program(sh, "bash", bash)) return false;
+    char a0[] = "bash", a1[] = "-c";
+    char *copy = strdup(line);
+    char *argv[4] = { a0, a1, copy, NULL };
+    sh->last_status = run_argv(sh, 3, argv);
+    kfree(copy);
+    return true;
+}
+
+/* one command with its redirection:  cmd > file   /  cmd >> file */
+static void execute_simple(struct shell *sh, char *line)
+{
+    char *whole = strdup(line);
+    bool pipes = find_unquoted(line, "|<") != NULL;
     char *redir = NULL;
     bool append = false;
-    char *gt = strchr(line, '>');
+    char *gt = find_unquoted(line, ">");
     if (gt) {
         append = gt[1] == '>';
         *gt = 0;
@@ -1686,12 +1730,26 @@ static void execute(struct shell *sh, char *line)
     }
     char *argv[MAXARGS];
     int argc = tokenize(line, argv);
-    if (!argc) return;
+    if (!argc) { kfree(whole); return; }
+    bool builtin = app_find(argv[0]) != NULL;
+    for (unsigned i = 0; i < ARRAY_SIZE(commands); i++) if (!strcmp(commands[i].name, argv[0])) builtin = true;
     sh->tty->interrupt = false;
+    if (pipes || (redir && !builtin)) {
+        if (!hand_to_bash(sh, whole)) {
+            pr(sh, C_RED "pipes and redirecting a program need a POSIX shell" C_RESET "  " C_DIM "(deb install bash)" C_RESET "\n");
+            sh->last_status = 2;
+        }
+        kfree(whole);
+        return;
+    }
+    kfree(whole);
     if (redir && *redir) {
         sh->rbuf = kmalloc(256);
         sh->rcap = 256;
         sh->rlen = 0;
+        /* quotes around the file name are not part of it */
+        size_t l = strlen(redir);
+        if (l > 1 && (redir[0] == '"' || redir[0] == '\'') && redir[l - 1] == redir[0]) { redir[l - 1] = 0; redir++; }
     }
     sh->last_status = run_argv(sh, argc, argv);
     if (sh->rbuf) {
@@ -1707,6 +1765,31 @@ static void execute(struct shell *sh, char *line)
             vfs_write_file(p, buf, len);
         }
         kfree(buf);
+    }
+}
+
+/* a line may hold several commands:  a; b   a && b   a || b */
+static void execute(struct shell *sh, char *line)
+{
+    bool run = true;
+    char *p = line;
+    while (p) {
+        char *next = NULL;
+        int op = ';';
+        /* a single "&" or "|" belongs to the command */
+        for (char *q = find_unquoted(p, ";&|"); q; q = find_unquoted(q, ";&|")) {
+            if (*q == ';' || q[1] == q[0]) {
+                op = *q;
+                next = q + (*q == ';' ? 1 : 2);
+                *q = 0;
+                break;
+            }
+            q++;
+        }
+        if (run) execute_simple(sh, p);
+        if (sh->quit || sh->tty->interrupt) break;
+        run = op == ';' || (op == '&' ? sh->last_status == 0 : sh->last_status != 0);
+        p = next;
     }
 }
 

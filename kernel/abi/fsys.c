@@ -10,6 +10,7 @@
 #include <sys.h>
 #include <umm.h>
 #include <abierr.h>
+#include <compat.h>
 #include "sv.h"
 #include "svcalls.h"
 
@@ -61,6 +62,9 @@ static int at_path(int dirfd, uint64_t upath, char *out, bool *empty)
         base = dirpath;
     }
     if (!vfs_resolve(base, in, out, VFS_PATH_MAX)) return -ERR_NAMETOOLONG;
+    char mapped[VFS_PATH_MAX];
+    const char *real = compat_map(out, mapped, sizeof(mapped));
+    if (real != out) strlcpy(out, real, VFS_PATH_MAX);
     return 0;
 }
 
@@ -465,6 +469,19 @@ static void fill_kstat(struct kstat *k, const struct vfs_stat *st, uint32_t mode
 }
 
 /* stat the thing a path names; the special files (/proc, sockets in /run ...) have their own answers */
+/* every open file can be asked what it is: terminals and the like that keep no record of their own are
+ * character devices, everything else behaves like a pipe */
+static int file_stat(struct sfile *f, struct vfs_stat *st, uint32_t *mode, uint64_t *ino)
+{
+    if (f->ops->stat) return f->ops->stat(f, st, mode, ino);
+    memset(st, 0, sizeof(*st));
+    st->type = VN_DEV;
+    bool device = f->ops == &tty_ops || f->ops == &null_ops;
+    *mode = device ? S_IFCHR | 0620 : S_IFIFO | 0600;
+    *ino = ((uintptr_t)f >> 4) & 0xFFFFFFF;
+    return 0;
+}
+
 static int stat_path(const char *path, struct vfs_stat *st, uint32_t *mode, uint64_t *ino, bool nofollow)
 {
     struct sv_group *g = sv_curgrp();
@@ -506,7 +523,7 @@ static long do_stat(int dirfd, uint64_t upath, uint64_t ubuf, int flags)
     if (empty && (flags & AT_EMPTY_PATH)) {                               /* fstat through newfstatat */
         struct sfile *f = sv_fd_get(sv_curgrp(), dirfd);
         if (!f) return -ERR_BADF;
-        rc = f->ops->stat ? f->ops->stat(f, &st, &mode, &ino) : -ERR_BADF;
+        rc = file_stat(f, &st, &mode, &ino);
         sfile_put(f);
     } else {
         if (empty) return -ERR_NOENT;
@@ -527,7 +544,7 @@ SC(s_fstat)
     struct vfs_stat st;
     uint32_t mode;
     uint64_t ino;
-    int rc = f->ops->stat ? f->ops->stat(f, &st, &mode, &ino) : -ERR_BADF;
+    int rc = file_stat(f, &st, &mode, &ino);
     sfile_put(f);
     if (rc) return rc;
     return stat_to_user(r->rsi, &st, mode, ino);
@@ -548,7 +565,7 @@ SC(s_statx)
     if (empty && (flags & AT_EMPTY_PATH)) {
         struct sfile *f = sv_fd_get(sv_curgrp(), dirfd);
         if (!f) return -ERR_BADF;
-        rc = f->ops->stat ? f->ops->stat(f, &st, &mode, &ino) : -ERR_BADF;
+        rc = file_stat(f, &st, &mode, &ino);
         sfile_put(f);
     } else {
         rc = empty ? -ERR_NOENT : stat_path(path, &st, &mode, &ino, (flags & AT_SYMLINK_NOFOLLOW) != 0);
@@ -572,7 +589,7 @@ SC(s_statx)
     memcpy(sx + 112, &t, 16);                                  /* mtime */
     *(uint32_t *)(sx + 136) = 0;                               /* dev major */
     *(uint32_t *)(sx + 140) = 1;
-    return copy_to_user(r->r10, sx, sizeof(sx)) ? -ERR_FAULT : 0;
+    return copy_to_user(r->r8, sx, sizeof(sx)) ? -ERR_FAULT : 0;    /* r10 is the mask of wanted fields */
 }
 
 SC(s_statfs)
@@ -658,9 +675,12 @@ SC(s_getdents) { UNUSED(r); return -ERR_NOSYS; }
 SC(s_getcwd)
 {
     struct sv_group *g = sv_curgrp();
-    size_t l = strlen(g->cwd) + 1;
+    /* a program in the compatibility root sees itself at the top of the file system */
+    const char *cwd = g->cwd;
+    if (!strncmp(cwd, COMPAT_ROOT "/", sizeof(COMPAT_ROOT))) cwd += sizeof(COMPAT_ROOT) - 1;
+    size_t l = strlen(cwd) + 1;
     if (r->rsi < l) return -ERR_RANGE;
-    if (copy_to_user(r->rdi, g->cwd, l)) return -ERR_FAULT;
+    if (copy_to_user(r->rdi, cwd, l)) return -ERR_FAULT;
     return (long)l;
 }
 
@@ -713,7 +733,7 @@ static long do_unlink(int dirfd, uint64_t upath, bool dir)
     char path[VFS_PATH_MAX];
     int rc = at_path(dirfd, upath, path, NULL);
     if (rc) return rc;
-    vnode_t *vn = vfs_lookup(path);
+    vnode_t *vn = vfs_lookup_nofollow(path);               /* removing a link removes the link, not what it names */
     if (!vn) return -ERR_NOENT;
     if (dir && vn->type != VN_DIR) return -ERR_NOTDIR;
     if (!dir && vn->type == VN_DIR) return -ERR_ISDIR;
@@ -731,8 +751,8 @@ static long do_rename(int d1, uint64_t p1, int d2, uint64_t p2)
     if (rc) return rc;
     rc = at_path(d2, p2, b, NULL);
     if (rc) return rc;
-    if (!vfs_lookup(a)) return -ERR_NOENT;
-    vnode_t *dst = vfs_lookup(b);
+    if (!vfs_lookup_nofollow(a)) return -ERR_NOENT;
+    vnode_t *dst = vfs_lookup_nofollow(b);
     if (dst && dst->type != VN_DIR) vfs_unlink(b, false);          /* rename replaces an existing file */
     return vfs_rename(a, b);
 }

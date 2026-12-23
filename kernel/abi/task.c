@@ -12,6 +12,7 @@
 #include <sys.h>
 #include <umm.h>
 #include <abierr.h>
+#include <compat.h>
 #include "sv.h"
 
 spinlock_t sv_lock = SPINLOCK_INIT("sv");
@@ -406,8 +407,10 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
     UNUSED(fresh);
     struct sv_task *me = sv_cur();
     struct sv_group *g = me->g;
-    char *shebang_argv[4] = { 0 };
     char interp_arg0[VFS_PATH_MAX];
+    /* the new argument list outlives the loop that reads the "#!" lines, so what it points to is kept here */
+    char scripts[4][VFS_PATH_MAX], sh_args[4][128], current[VFS_PATH_MAX];
+    strlcpy(current, path, sizeof(current));
     char **av = argv;
     char realpath[VFS_PATH_MAX];
     strlcpy(realpath, path, sizeof(realpath));
@@ -418,6 +421,9 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
     /* scripts: "#!interpreter [argument]" */
     char **newav = NULL;
     for (int depth = 0; depth < 4; depth++) {
+        char mapped[VFS_PATH_MAX];
+        const char *real = compat_map(realpath, mapped, sizeof(mapped));
+        if (real != realpath) strlcpy(realpath, real, sizeof(realpath));
         vnode_t *vn = vfs_open(realpath, false);
         if (!vn) { if (err) snprintf(err, errn, "%s: no such file", realpath); kfree(newav); return -ERR_NOENT; }
         if (vn->type != VN_FILE) { vfs_close(vn); kfree(newav); return -ERR_ACCES; }
@@ -440,18 +446,17 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
         int k = 0;
         strlcpy(interp_arg0, interp, sizeof(interp_arg0));
         nv[k++] = interp_arg0;
-        if (arg) nv[k++] = arg;
-        nv[k++] = (char *)realpath;
+        if (arg) { strlcpy(sh_args[depth], arg, sizeof(sh_args[depth])); nv[k++] = sh_args[depth]; }
+        strlcpy(scripts[depth], current, sizeof(scripts[depth]));
+        nv[k++] = scripts[depth];
         for (int i = 1; i < argc; i++) nv[k++] = av[i];
         nv[k] = NULL;
         kfree(newav);
         newav = nv;
         av = nv;
         argc = k;
-        char tmp[VFS_PATH_MAX];
-        strlcpy(tmp, interp, sizeof(tmp));
-        strlcpy(realpath, tmp, sizeof(realpath));
-        (void)shebang_argv;
+        strlcpy(current, interp, sizeof(current));
+        strlcpy(realpath, interp, sizeof(realpath));
     }
 
     struct mm *nm = mm_new();
@@ -659,6 +664,7 @@ int sv_wait_kernel(struct sv_group *g)
  * ---------------------------------------------------------------------- */
 
 struct tty_priv { struct tty *tty; };
+struct k_termios { uint32_t iflag, oflag, cflag, lflag; uint8_t line; uint8_t cc[19]; };
 
 static long tty_f_read(struct sfile *f, void *buf, size_t n, uint64_t *off)
 {
@@ -689,17 +695,9 @@ static long tty_f_write(struct sfile *f, const void *buf, size_t n, uint64_t *of
     struct tty *t = ((struct tty_priv *)f->priv)->tty;
     if (echo_mode < 0) echo_mode = (int)conf_int(&sysconf, "abi_echo", 0);
     if (echo_mode) echo_serial(buf, n);
-    /* the terminal wants LF as CR LF */
-    const char *s = buf;
-    size_t start = 0;
-    for (size_t i = 0; i < n; i++) {
-        if (s[i] == '\n') {
-            tty_write(t, s + start, i - start);
-            tty_write(t, "\r\n", 2);
-            start = i + 1;
-        }
-    }
-    if (start < n) tty_write(t, s + start, n - start);
+    /* a new line also returns to the left edge, unless the program does its own output processing */
+    if ((t->oflag & (TTY_OPOST | TTY_ONLCR)) == (TTY_OPOST | TTY_ONLCR)) tty_write(t, buf, n);
+    else tty_write_raw(t, buf, n);
     return (long)n;
 }
 
@@ -711,13 +709,25 @@ static long tty_f_ioctl(struct sfile *f, unsigned long cmd, uint64_t arg)
         uint16_t ws[4] = { (uint16_t)(t->rows ? t->rows : 24), (uint16_t)(t->cols ? t->cols : 80), 0, 0 };
         return copy_to_user(arg, ws, sizeof(ws)) ? -ERR_FAULT : 0;
     }
-    case 0x5401: {                                         /* TCGETS: a plain terminal in canonical mode */
-        uint32_t tio[9];
-        memset(tio, 0, sizeof(tio));
-        tio[0] = 0x2D02; tio[1] = 5; tio[2] = 0xBF; tio[3] = 0x8A3B;
-        return copy_to_user(arg, tio, 36) ? -ERR_FAULT : 0;
+    case 0x5401: {                                         /* TCGETS */
+        struct k_termios k = { t->iflag, t->oflag, t->cflag, t->lflag, 0, { 0 } };
+        memcpy(k.cc, t->cc, sizeof(k.cc));
+        return copy_to_user(arg, &k, sizeof(k)) ? -ERR_FAULT : 0;
     }
-    case 0x5402: case 0x5403: case 0x5404: return 0;       /* TCSETS* */
+    case 0x5402: case 0x5403: case 0x5404: {               /* TCSETS, TCSETSW, TCSETSF */
+        struct k_termios k;
+        if (copy_from_user(&k, arg, sizeof(k))) return -ERR_FAULT;
+        spin_lock(&t->lock);
+        t->iflag = k.iflag; t->oflag = k.oflag; t->cflag = k.cflag; t->lflag = k.lflag;
+        memcpy(t->cc, k.cc, sizeof(k.cc));
+        if (cmd == 0x5404) t->rtail = t->rhead;            /* TCSETSF drops what was typed ahead */
+        spin_unlock(&t->lock);
+        return 0;
+    }
+    case 0x541B: {                                         /* FIONREAD */
+        int avail = (int)(t->rhead - t->rtail);
+        return copy_to_user(arg, &avail, sizeof(avail)) ? -ERR_FAULT : 0;
+    }
     case 0x540F: return t->fg_pid;                         /* TIOCGPGRP */
     case 0x5410: return 0;                                 /* TIOCSPGRP */
     default: return -ERR_NOTTY;

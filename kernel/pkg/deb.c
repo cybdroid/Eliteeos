@@ -209,12 +209,11 @@ static void db_del(const char *name)
 static bool assumed_name(const char *name)
 {
     static const char *base[] = {
-        "dpkg", "debconf", "debconf-2.0", "debianutils", "base-files", "base-passwd", "bash", "dash", "coreutils", "perl-base", "perl", "tar",
-        "sed", "grep", "gawk", "mawk", "findutils", "diffutils", "gzip", "bzip2", "xz-utils", "util-linux", "login", "passwd", "adduser",
+        "dpkg", "debconf", "debconf-2.0", "base-files", "base-passwd", "perl-base", "perl", "tar",
+        "findutils", "diffutils", "gzip", "bzip2", "xz-utils", "util-linux", "login", "passwd", "adduser",
         "init-system-helpers", "lsb-base", "lsb-release", "sensible-utils", "ucf", "systemd", "systemd-sysv", "udev", "libsystemd0",
         "dbus", "dbus-bin", "dbus-daemon", "dbus-session-bus-common", "dbus-system-bus-common", "dbus-user-session", "dbus-x11", "ca-certificates", "ifupdown", "netbase",
-        "tzdata", "sysvinit-utils", "mount", "procps", "hostname", "ncurses-base", "ncurses-bin", "readline-common", "libc-bin",
-        "multiarch-support", "xdg-user-dirs", "shared-mime-info-dummy", "python3-minimal-dummy", NULL };
+        "tzdata", "sysvinit-utils", "mount", "procps", "hostname", "multiarch-support", "xdg-user-dirs", NULL };
     for (int i = 0; base[i]; i++) if (!strcmp(name, base[i])) return true;
     /* the user can add more in /etc/zenith/compat.assume, one name per line */
     static char *extra;
@@ -880,17 +879,14 @@ static void job_fail(struct pkg_job *job, const char *fmt, ...)
     job->result = -1;
 }
 
-int deb_install(const char *name, struct pkg_job *job)
+/* install one package and everything it needs; the caller holds the lock and has loaded the database */
+static int install_locked(const char *name, struct pkg_job *job)
 {
-    ensure_index();
-    mutex_lock(&deb_mtx);
-    db_load();
     struct deb_plan plan;
     if (!deb_resolve(name, &hooks, &plan)) {
         job_fail(job, "%s", plan.error);
         pkg_log(job, "%s", plan.error);
         deb_plan_free(&plan);
-        mutex_unlock(&deb_mtx);
         return -1;
     }
     int todo = 0;
@@ -963,6 +959,29 @@ int deb_install(const char *name, struct pkg_job *job)
     }
     kfree(done);
     deb_plan_free(&plan);
+    return rc;
+}
+
+/* What every program from these archives takes for granted: the C library, a POSIX shell and the basic
+ * commands. The archives mark them "essential", so packages do not list them as dependencies. */
+static const char *base_set[] = { "libc6", "libc-bin", "dash", "bash", "coreutils", "sed", "grep", "debianutils", "ncurses-base" };
+
+int deb_install(const char *name, struct pkg_job *job)
+{
+    ensure_index();
+    mutex_lock(&deb_mtx);
+    db_load();
+    int rc = 0;
+    if (compat_prepare()) {
+        job_fail(job, "cannot set up the folder for programs (" DEB_COMPAT_ROOT ")");
+        rc = -1;
+    }
+    for (unsigned i = 0; !rc && i < ARRAY_SIZE(base_set); i++) {
+        if (db_find(base_set[i])) continue;
+        pkg_log(job, "Setting up the base programs (%s)", base_set[i]);
+        rc = install_locked(base_set[i], job);
+    }
+    if (!rc) rc = install_locked(name, job);
     mutex_unlock(&deb_mtx);
     return rc;
 }

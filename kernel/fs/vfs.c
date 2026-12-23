@@ -5,6 +5,7 @@
  * and written back by a background syncer.
  */
 #include <vfs.h>
+#include <compat.h>
 #include <mm.h>
 #include <dev.h>
 #include <sched.h>
@@ -188,6 +189,21 @@ static vnode_t *walk_x(const char *path, vnode_t **parent_out, const char **last
                 strlcat(tmp, p, sizeof(tmp));                                           /* what follows the link */
                 char *out = link_buf[depth & 1];
                 if (!vfs_resolve("/", tmp, out, sizeof(link_buf[0]))) { cur = NULL; parent = NULL; last = NULL; break; }
+                /* an absolute link below the compatibility root means a file of that root; if the root has no
+                 * such file the system's own one is meant */
+                size_t rl = sizeof(COMPAT_ROOT) - 1, ol = strlen(out);
+                if (target[0] != '/' || strncmp(path, COMPAT_ROOT "/", rl + 1) || compat_is_private(out) || ol + rl >= sizeof(link_buf[0]))
+                    return walk_x(out, parent_out, last_out, follow_last, depth + 1);
+                memmove(out + rl, out, ol + 1);
+                memcpy(out, COMPAT_ROOT, rl);
+                vnode_t *hit = walk_x(out, parent_out, last_out, follow_last, depth + 1);
+                if (hit) return hit;
+                vfs_resolve("/", tmp, out, sizeof(link_buf[0]));
+                hit = walk_x(out, parent_out, last_out, follow_last, depth + 1);
+                if (hit) return hit;
+                vfs_resolve("/", tmp, out, sizeof(link_buf[0]));                        /* missing in both: create in the root */
+                memmove(out + rl, out, strlen(out) + 1);
+                memcpy(out, COMPAT_ROOT, rl);
                 return walk_x(out, parent_out, last_out, follow_last, depth + 1);
             }
         }
@@ -755,7 +771,7 @@ vnode_t *vfs_fs_child(vnode_t *dir, const char *name, int type, size_t size, int
     if (!n) return NULL;
     n->mnt = dir->mnt;
     n->ino = ino;
-    n->size = type == VN_FILE ? size : 0;
+    n->size = type == VN_DIR ? 0 : size;            /* a link's contents are its target */
     n->mtime = mtime;
     n->loaded = false;
     int64_t keep = dir->mtime;

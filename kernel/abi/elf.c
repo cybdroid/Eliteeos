@@ -12,6 +12,7 @@
 #include <umm.h>
 #include <abierr.h>
 #include <vfs.h>
+#include <compat.h>
 #include <crypto.h>
 #include "sv.h"
 
@@ -158,7 +159,8 @@ int sv_load_elf(struct mm *m, struct sfile *unused, const char *path, struct sv_
 {
     UNUSED(unused);
     memset(out, 0, sizeof(*out));
-    vnode_t *vn = vfs_open(path, false);
+    char mapped[VFS_PATH_MAX];
+    vnode_t *vn = vfs_open(compat_map(path, mapped, sizeof(mapped)), false);
     if (!vn || vn->type != VN_FILE) {
         if (vn) vfs_close(vn);
         errf(err, errn, "cannot open %s", path);
@@ -199,7 +201,8 @@ int sv_load_elf(struct mm *m, struct sfile *unused, const char *path, struct sv_
     if (!out->phdr) { errf(err, errn, "the program headers of %s are not mapped", path); r = -ERR_NOEXEC; goto done; }
 
     if (out->has_interp) {
-        vnode_t *iv = vfs_open(out->interp, false);
+        char imapped[VFS_PATH_MAX];
+        vnode_t *iv = vfs_open(compat_map(out->interp, imapped, sizeof(imapped)), false);
         if (!iv || iv->type != VN_FILE) {
             if (iv) vfs_close(iv);
             errf(err, errn, "the program interpreter %s is missing", out->interp);

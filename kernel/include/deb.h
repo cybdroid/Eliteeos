@@ -13,9 +13,10 @@
  */
 #include <kernel.h>
 #include <pkg.h>
+#include <compat.h>
 #include <decomp.h>
 
-#define DEB_COMPAT_ROOT "/opt/compat"
+#define DEB_COMPAT_ROOT COMPAT_ROOT
 
 struct deb_repo {
     char name[24];

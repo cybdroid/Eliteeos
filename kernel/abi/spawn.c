@@ -4,6 +4,7 @@
  * interface. A program says it is a ZenithOS one with a ".zenith.abi" section.
  */
 #include <kernel.h>
+#include <compat.h>
 #include <mm.h>
 #include <sched.h>
 #include <sys.h>
@@ -70,7 +71,7 @@ static char **default_env(void)
     const char *user = session.active ? session.user : "user";
     const char *home = session.active ? session.home : "/tmp";
     /* every installed package's bin folder is on the path */
-    char path[400] = "/usr/local/bin:/usr/bin:/bin";
+    char path[400] = "/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games";
     struct vfs_dirent de;
     for (int i = 0; vfs_readdir("/opt", i, &de) == 0; i++) {
         char d[VFS_PATH_MAX];
@@ -84,8 +85,11 @@ static char **default_env(void)
     e[n++] = strdup("SHELL=/bin/sh");
     e[n++] = strdup("TERM=xterm-256color");
     snprintf(b, sizeof(b), "HOSTNAME=%s", sys_hostname()); e[n++] = strdup(b);
+    /* a locale the C library cannot load makes programs complain; without compiled locales "C.UTF-8" always works */
     const char *lang = i18n_current();
-    snprintf(b, sizeof(b), "LANG=%s_%s.UTF-8", lang, !strcmp(lang, "en") ? "US" : !strcmp(lang, "de") ? "DE" : !strcmp(lang, "fr") ? "FR" : !strcmp(lang, "es") ? "ES" : "US");
+    if (vfs_lookup(COMPAT_ROOT "/usr/lib/locale/locale-archive"))
+        snprintf(b, sizeof(b), "LANG=%s_%s.UTF-8", lang, !strcmp(lang, "de") ? "DE" : !strcmp(lang, "fr") ? "FR" : !strcmp(lang, "es") ? "ES" : "US");
+    else snprintf(b, sizeof(b), "LANG=C.UTF-8");
     e[n++] = strdup(b);
     snprintf(b, sizeof(b), "TZ=%s", tz_name()); e[n++] = strdup(b);
     snprintf(b, sizeof(b), "XDG_RUNTIME_DIR=/run/user/%d", session.active ? session.uid : 1000); e[n++] = strdup(b);
@@ -146,6 +150,13 @@ int abi_wait(struct abi_proc *p)
         }
     }
     return (st >> 8) & 0xFF;
+}
+
+/* the terminal changed its size: programs that draw on the whole screen want to know */
+void proc_winch(int pid)
+{
+    process_t *p = proc_find(pid);
+    if (p && p->sv) sv_send_signal(p->sv, NULL, SIGWINCH);
 }
 
 void proc_interrupt(int pid)
