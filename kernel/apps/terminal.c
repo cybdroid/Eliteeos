@@ -10,8 +10,8 @@
 #include <tty.h>
 #include <sched.h>
 #include <mm.h>
+#include <abi.h>
 
-void proc_winch(int pid);
 
 #define TCOLS 200
 #define TLINES 1200

@@ -1049,6 +1049,9 @@ static long memfd_mmap(struct sfile *f, struct mm *m, uint64_t addr, uint64_t le
 
 static void memfd_close(struct sfile *f) { shm_put(f->priv); }
 
+static const struct sfile_ops memfd_ops;
+struct shm *sv_memfd_shm(struct sfile *f) { return f->ops == &memfd_ops ? f->priv : NULL; }
+
 static const struct sfile_ops memfd_ops = {
     .read = memfd_read, .write = memfd_write, .seek = memfd_seek, .truncate = memfd_truncate, .stat = memfd_stat,
     .mmap = memfd_mmap, .close = memfd_close, .poll = vn_poll, .name = "memfd",

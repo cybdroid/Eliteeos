@@ -633,7 +633,9 @@ static bool resolve_pkg(struct rctx *rc, int idx);
 static bool resolve_deps(struct rctx *rc, int idx)
 {
     const char *p = S(P[idx].depends);
-    struct dep_alt alts[16];
+    /* dependency chains are long (a desktop program easily goes 40 packages deep): keep this off the stack */
+    struct dep_alt *alts = kmalloc(16 * sizeof(struct dep_alt));
+    if (!alts) return false;
     bool all_ok = true;
     for (;;) {
         int na = 0;
@@ -676,6 +678,7 @@ static bool resolve_deps(struct rctx *rc, int idx)
         }
         if (end) break;
     }
+    kfree(alts);
     return all_ok;
 }
 

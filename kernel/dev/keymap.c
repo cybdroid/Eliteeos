@@ -241,6 +241,15 @@ uint32_t keymap_char(int key, bool shift)
     return cp & DEAD_BIT ? 0 : cp;
 }
 
+uint32_t keymap_level(int key, int level)
+{
+    if (key <= 0 || key >= KEY_MAX || level < 0 || level > 3) return 0;
+    if (!km.map[0][KEY_Q] && !km.map[0][KEY_A]) load_fallback();
+    return km.map[level][key];
+}
+
+bool keymap_has_altgr(void) { return km.altgr; }
+
 uint32_t keymap_translate(int key, int mods)
 {
     if (key <= 0 || key >= KEY_MAX) return 0;

@@ -1907,3 +1907,88 @@ static long iface_ioctl(unsigned long cmd, uint64_t arg)
     }
     return copy_to_user(arg, ifr, sizeof(ifr)) ? -ERR_FAULT : 0;
 }
+
+/* ------------------------------------------------------------------------
+ * unix stream sockets for the kernel's own servers (the display server). Everything here returns at once.
+ * ---------------------------------------------------------------------- */
+
+static struct sfile *kernel_file(struct usock *u)
+{
+    struct sfile *f = sfile_new(&sock_ops, 2 | O_NONBLOCK);
+    if (!f) return NULL;
+    f->priv = u;
+    strlcpy(f->path, "socket:[kernel]", sizeof(f->path));
+    return f;
+}
+
+struct sfile *sk_kernel_listen(const char *path)
+{
+    hook_net();
+    struct usock *u = sk_new(K_UNIX, SOCK_STREAM, 0);
+    if (!u) return NULL;
+    struct sfile *f = kernel_file(u);
+    if (!f) { sk_discard(u); return NULL; }
+    vfs_unlink(path, false);                                 /* left over from before */
+    vnode_t *vn = vfs_open(path, true);
+    if (!vn) { sfile_put(f); return NULL; }
+    vfs_close(vn);
+    spin_lock(&sk_lock);
+    size_t n = MIN(strlen(path), (size_t)UNIX_PATH - 1);
+    memcpy(u->uname.path, path, n);
+    u->uname.len = (uint8_t)(n + 1);
+    u->bound = true;
+    u->state = SS_LISTEN;
+    u->backlog = 32;
+    spin_unlock(&sk_lock);
+    return f;
+}
+
+struct sfile *sk_kernel_accept(struct sfile *listener)
+{
+    struct usock *l = file_sock(listener), *s = NULL;
+    spin_lock(&sk_lock);
+    if (l->acc_head) {
+        s = l->acc_head;
+        l->acc_head = s->acc_next;
+        if (!l->acc_head) l->acc_tail = NULL;
+        s->acc_next = NULL;
+        l->nacc--;
+    }
+    spin_unlock(&sk_lock);
+    if (!s) return NULL;
+    sv_poll_wake();
+    struct sfile *f = kernel_file(s);
+    return f;
+}
+
+int sk_kernel_peer_pid(struct sfile *f) { return file_sock(f)->peer_pid; }
+
+long sk_kernel_recv(struct sfile *f, void *buf, size_t n, struct sfile **fds, int maxfds, int *nfds)
+{
+    struct scm *s = NULL;
+    *nfds = 0;
+    if (!n) return -ERR_AGAIN;
+    long r = ring_recv(f, f->priv, buf, n, MSG_DONTWAIT, &s);
+    if (s) {
+        for (int i = 0; i < s->nfds && *nfds < maxfds; i++) fds[(*nfds)++] = sfile_get(s->f[i]);
+        scm_free(s);
+    }
+    return r;
+}
+
+/* the descriptors keep the caller's references; the message takes its own */
+long sk_kernel_send(struct sfile *f, const void *buf, size_t n, struct sfile **fds, int nfds)
+{
+    struct scm *s = NULL;
+    if (nfds) {
+        s = kzalloc(sizeof(*s));
+        if (!s) return -ERR_NOMEM;
+        s->f = kzalloc(sizeof(*s->f) * (size_t)nfds);
+        if (!s->f) { kfree(s); return -ERR_NOMEM; }
+        for (int i = 0; i < nfds; i++) s->f[i] = sfile_get(fds[i]);
+        s->nfds = nfds;
+    }
+    long r = ring_send(f, f->priv, buf, n, MSG_DONTWAIT | MSG_NOSIGNAL, &s);
+    scm_free(s);                                             /* still ours only if nothing was sent */
+    return r;
+}

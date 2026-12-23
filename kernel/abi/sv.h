@@ -223,6 +223,21 @@ void sv_ensure_timer_thread(void);
 void sv_poll_wake(void);                                       /* something became readable/writable somewhere */
 uint64_t sv_poll_gen(void);
 long sv_poll_wait_gen(uint64_t gen, uint64_t timeout_ms);
+
+/* sockets for the kernel's own servers (sock.c); none of these waits */
+struct sfile *sk_kernel_listen(const char *path);
+struct sfile *sk_kernel_accept(struct sfile *listener);
+long sk_kernel_recv(struct sfile *f, void *buf, size_t n, struct sfile **fds, int maxfds, int *nfds);
+long sk_kernel_send(struct sfile *f, const void *buf, size_t n, struct sfile **fds, int nfds);
+int  sk_kernel_peer_pid(struct sfile *f);
+
+/* memfd (fsys.c) */
+struct sfile *sv_memfd_new(const char *name, uint32_t flags);
+struct shm *sv_memfd_shm(struct sfile *f);          /* NULL if f is something else */
+
+/* the display server (wayland.c) and its keyboard description (xkb.c) */
+void wayland_start(int uid);
+char *wl_keymap_text(size_t *len);                  /* kmalloc'd XKB keymap of the current layout */
 uint32_t sfile_poll(struct sfile *f, uint32_t events);
 int  sv_proc_path(struct sv_group *g, const char *path, struct sfile **out);   /* /proc, /dev, /sys style files */
 

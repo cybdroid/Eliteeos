@@ -622,6 +622,34 @@ void wm_toggle_maximize(window_t *w)
     wm_dirty_window(w);
 }
 
+/* a program drawing its own frame asks to be dragged by it */
+void wm_begin_move(window_t *w)
+{
+    mutex_lock(&wm_mtx);
+    if (mbuttons & BTN_LEFT) {
+        drag_mode = 1;
+        drag_win = w;
+        drag_ox = wm_mx - w->x;
+        drag_oy = wm_my - w->y;
+    }
+    mutex_unlock(&wm_mtx);
+}
+
+void wm_begin_resize(window_t *w, int edges)
+{
+    mutex_lock(&wm_mtx);
+    if ((mbuttons & BTN_LEFT) && edges && (w->flags & WF_RESIZABLE)) {
+        drag_mode = 2;
+        drag_win = w;
+        drag_edges = edges;
+        drag_ox = wm_mx;
+        drag_oy = wm_my;
+        drag_w0 = w->cw;
+        drag_h0 = w->ch;
+    }
+    mutex_unlock(&wm_mtx);
+}
+
 void wm_request_close(window_t *w)
 {
     struct gui_event ev = { 0 };

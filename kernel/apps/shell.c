@@ -20,9 +20,7 @@
 #include <gpu.h>
 #include <module.h>
 #include <uefi.h>
-struct abi_proc { int pid; process_t *legacy; struct sv_group *sv; };
-int abi_exec(const char *path, int argc, char **argv, struct tty *tty, const char *cwd, struct abi_proc *out);
-int abi_wait(struct abi_proc *p);
+#include <abi.h>
 
 #define HIST 64
 #define MAXARGS 32
@@ -1237,7 +1235,7 @@ static int deb_run_op(struct shell *sh, int op, const char *name)
     if (!r) return 1;
     r->op = op;
     if (name) strlcpy(r->name, name, sizeof(r->name));
-    thread_t *t = thread_create("deb", deb_worker, r);
+    thread_t *t = thread_create_ex("deb", deb_worker, r, 0, -1, NULL, 128 * 1024);
     int shown = 0, last_pct = -1;
     char last_stage[120] = "";
     while (!r->done) {

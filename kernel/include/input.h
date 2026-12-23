@@ -55,5 +55,9 @@ void *input_chan(void);
 /* keymaps: layouts are files, see sys.h (keymap_set, keymap_layouts ...) */
 uint32_t keymap_translate(int key, int mods);
 uint32_t keymap_char(int key, bool shift);
+/* the layout's table itself: level 0 plain, 1 shift, 2 AltGr, 3 AltGr+shift; dead keys carry KEYMAP_DEAD */
+#define KEYMAP_DEAD 0x80000000u
+uint32_t keymap_level(int key, int level);
+bool keymap_has_altgr(void);
 
 #endif

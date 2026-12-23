@@ -11,6 +11,7 @@
 #include <sys.h>
 #include <sched.h>
 #include <deb.h>
+#include <abi.h>
 
 #define MAX_REPOS 8
 #define CACHE_DIR "/var/cache/zenith/deb"
@@ -209,11 +210,11 @@ static void db_del(const char *name)
 static bool assumed_name(const char *name)
 {
     static const char *base[] = {
-        "dpkg", "debconf", "debconf-2.0", "base-files", "base-passwd", "perl-base", "perl", "tar",
-        "findutils", "diffutils", "gzip", "bzip2", "xz-utils", "util-linux", "login", "passwd", "adduser",
-        "init-system-helpers", "lsb-base", "lsb-release", "sensible-utils", "ucf", "systemd", "systemd-sysv", "udev", "libsystemd0",
-        "dbus", "dbus-bin", "dbus-daemon", "dbus-session-bus-common", "dbus-system-bus-common", "dbus-user-session", "dbus-x11", "ca-certificates", "ifupdown", "netbase",
-        "tzdata", "sysvinit-utils", "mount", "procps", "hostname", "multiarch-support", "xdg-user-dirs", NULL };
+        /* what manages the system itself; programs that only want to run do not need it here */
+        "dpkg", "debconf", "debconf-2.0", "base-files", "base-passwd", "login", "passwd", "adduser", "init-system-helpers",
+        "lsb-base", "lsb-release", "ucf", "systemd", "systemd-sysv", "udev", "dbus", "dbus-bin", "dbus-daemon",
+        "dbus-session-bus-common", "dbus-system-bus-common", "dbus-user-session", "dbus-x11", "ifupdown", "tzdata",
+        "sysvinit-utils", "mount", "multiarch-support", NULL };
     for (int i = 0; base[i]; i++) if (!strcmp(name, base[i])) return true;
     /* the user can add more in /etc/zenith/compat.assume, one name per line */
     static char *extra;
@@ -525,6 +526,8 @@ int deb_index_size(void) { return deb_index_count(); }
  * unpacking
  * ---------------------------------------------------------------------- */
 
+static void note_triggers(const char *rel);
+
 struct extract {
     struct decoder *dec;
     vnode_t *list;                   /* the file list of the package, appended to */
@@ -689,6 +692,7 @@ static bool extract_tar(struct extract *x, struct pkg_job *job)
             continue;
         }
         const char *rel = path + strlen(DEB_COMPAT_ROOT) + 1;
+        note_triggers(rel);
         if (excluded && type != '5') {
             if (!skip_bytes(x->dec, padded)) goto short_read;
             continue;
@@ -811,6 +815,53 @@ out:
     decoder_close(dec);
     vfs_close(vn);
     return ok;
+}
+
+/* ------------------------------------------------------------------------
+ * work that has to follow an installation: caches that programs expect to find, made with the tools the
+ * packages bring themselves (what maintainer scripts would do; those are not run)
+ * ---------------------------------------------------------------------- */
+
+static const struct {
+    const char *files;          /* installing a file below this ... */
+    const char *tool[2];        /* ... calls for this program (where it may be) */
+    const char *arg;
+} triggers[] = {
+    { "/glib-2.0/schemas/", { "/usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas", "/usr/bin/glib-compile-schemas" },
+      "/usr/share/glib-2.0/schemas" },
+    { "/gdk-pixbuf-2.0/", { "/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders", NULL }, "--update-cache" },
+    { "share/mime/", { "/usr/bin/update-mime-database", NULL }, "/usr/share/mime" },
+    { "share/fonts/", { "/usr/bin/fc-cache", NULL }, "-s" },
+};
+
+static uint32_t pending_triggers;
+
+static void note_triggers(const char *rel)
+{
+    for (unsigned i = 0; i < ARRAY_SIZE(triggers); i++)
+        if (strstr(rel, triggers[i].files)) pending_triggers |= 1u << i;
+}
+
+static void run_triggers(struct pkg_job *job)
+{
+    for (unsigned i = 0; i < ARRAY_SIZE(triggers); i++) {
+        if (!(pending_triggers & (1u << i))) continue;
+        for (int k = 0; k < 2 && triggers[i].tool[k]; k++) {
+            char path[VFS_PATH_MAX], arg[128];
+            snprintf(path, sizeof(path), DEB_COMPAT_ROOT "%s", triggers[i].tool[k]);
+            if (!vfs_lookup(path)) continue;
+            strlcpy(arg, triggers[i].arg, sizeof(arg));
+            char *argv[] = { path, arg, NULL };
+            struct abi_proc ap;
+            stage(job, 100, "Setting up (%s)", strrchr(path, '/') + 1);
+            if (!abi_exec(path, 2, argv, NULL, "/", &ap)) {
+                int code = abi_wait(&ap);
+                if (code) klog("deb: %s ended with %d", path, code);
+            }
+            break;
+        }
+    }
+    pending_triggers = 0;
 }
 
 /* ------------------------------------------------------------------------
@@ -964,7 +1015,14 @@ static int install_locked(const char *name, struct pkg_job *job)
 
 /* What every program from these archives takes for granted: the C library, a POSIX shell and the basic
  * commands. The archives mark them "essential", so packages do not list them as dependencies. */
-static const char *base_set[] = { "libc6", "libc-bin", "dash", "bash", "coreutils", "sed", "grep", "debianutils", "ncurses-base" };
+static const char *base_set[] = { "libc6", "libc-bin", "dash", "bash", "coreutils", "sed", "grep", "debianutils",
+                                  "findutils", "tar", "gzip", "ncurses-base" };
+
+/* What archives only "recommend" but programs visibly miss without: installed along with the first */
+static const char *companions[][2] = {
+    { "libgtk-3-0t64", "librsvg2-common" }, { "libgtk-4-1", "librsvg2-common" },       /* icons drawn from SVG */
+    { "libfontconfig1", "fonts-dejavu-core" },                                        /* some font to draw text with */
+};
 
 int deb_install(const char *name, struct pkg_job *job)
 {
@@ -982,6 +1040,12 @@ int deb_install(const char *name, struct pkg_job *job)
         rc = install_locked(base_set[i], job);
     }
     if (!rc) rc = install_locked(name, job);
+    for (unsigned i = 0; !rc && i < ARRAY_SIZE(companions); i++) {
+        if (!db_find(companions[i][0]) || db_find(companions[i][1])) continue;
+        if (install_locked(companions[i][1], job)) pkg_log(job, "%s is not available, continuing without it", companions[i][1]);
+    }
+    if (!rc) run_triggers(job);
+    pending_triggers = 0;
     mutex_unlock(&deb_mtx);
     return rc;
 }

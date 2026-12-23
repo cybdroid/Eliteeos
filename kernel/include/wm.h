@@ -115,6 +115,10 @@ void wm_set_timer(window_t *w, uint64_t ms);
 void wm_set_min_size(window_t *w, int mw, int mh);
 void wm_focus(window_t *w);
 void wm_request_resize(window_t *w, int cw, int ch);
+void wm_begin_move(window_t *w);                   /* drag it (while the left button is down) */
+void wm_begin_resize(window_t *w, int edges);      /* edges: 1 right, 2 bottom */
+void wm_minimize(window_t *w);
+void wm_toggle_maximize(window_t *w);
 int  wm_screen_w(void);
 int  wm_screen_h(void);
 void wm_notify(const char *title, const char *body, int icon);

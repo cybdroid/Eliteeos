@@ -10,13 +10,9 @@
 #include <sys.h>
 #include <tty.h>
 #include <abierr.h>
+#include <abi.h>
 #include "sv.h"
 
-struct abi_proc {
-    int pid;
-    process_t *legacy;
-    struct sv_group *sv;
-};
 
 typedef struct {
     uint8_t e_ident[16];
@@ -65,7 +61,7 @@ bool abi_is_native(const char *path)
 /* the environment a program starts with, made from the session and the system settings */
 static char **default_env(void)
 {
-    char **e = kzalloc(sizeof(char *) * 20);
+    char **e = kzalloc(sizeof(char *) * 32);
     int n = 0;
     char b[512];
     const char *user = session.active ? session.user : "user";
@@ -96,6 +92,13 @@ static char **default_env(void)
     snprintf(b, sizeof(b), "XDG_DATA_DIRS=/usr/share:/opt/share"); e[n++] = strdup(b);
     snprintf(b, sizeof(b), "XDG_CONFIG_HOME=%s/.config", home); e[n++] = strdup(b);
     e[n++] = strdup("LC_COLLATE=C");
+    /* graphical programs talk to the display server with the Wayland protocol */
+    e[n++] = strdup("WAYLAND_DISPLAY=wayland-0");
+    e[n++] = strdup("XDG_SESSION_TYPE=wayland");
+    e[n++] = strdup("GDK_BACKEND=wayland");
+    e[n++] = strdup("QT_QPA_PLATFORM=wayland");
+    e[n++] = strdup("SDL_VIDEODRIVER=wayland");
+    e[n++] = strdup("MOZ_ENABLE_WAYLAND=1");
     return e;
 }
 
@@ -117,6 +120,7 @@ int abi_exec(const char *path, int argc, char **argv, struct tty *tty, const cha
         out->pid = p->pid;
         return 0;
     }
+    wayland_start(session.active ? session.uid : 1000);
     char *av[34];
     int n = 0;
     for (; n < argc && n < 32; n++) av[n] = argv[n];
