@@ -781,8 +781,8 @@ static void build_table(void)
     T(N_utimensat, s_nop0); T(N_utimes, s_nop0); T(N_utime, s_nop0); T(N_futimesat, s_nop0);
     T(N_dup3, s_dup3); T(N_pipe, s_pipe); T(N_pipe2, s_pipe2); T(N_statx, s_statx); T(N_statfs, s_statfs);
     T(N_fstatfs, s_fstatfs); T(N_fadvise64, s_nop0); T(N_fallocate, s_fallocate); T(N_sendfile, s_sendfile);
-    T(N_close_range, s_close_range); T(N_copy_file_range, s_copy_file_range); T(N_symlink, s_enosys);
-    T(N_link, s_enosys); T(N_symlinkat, s_enosys); T(N_linkat, s_enosys); T(N_sync, s_nop0); T(N_syncfs, s_nop0);
+    T(N_close_range, s_close_range); T(N_copy_file_range, s_copy_file_range); T(N_symlink, s_symlink);
+    T(N_link, s_enosys); T(N_symlinkat, s_symlinkat); T(N_linkat, s_enosys); T(N_sync, s_nop0); T(N_syncfs, s_nop0);
     T(N_preadv, s_preadv); T(N_pwritev, s_pwritev); T(N_preadv2, s_preadv); T(N_pwritev2, s_pwritev);
     T(N_memfd_create, s_memfd_create); T(N_readahead, s_nop0); T(N_sync_file_range, s_nop0);
     T(N_getxattr, s_enodata); T(N_lgetxattr, s_enodata); T(N_fgetxattr, s_enodata); T(N_listxattr, s_nop0);

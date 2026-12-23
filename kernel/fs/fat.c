@@ -384,7 +384,7 @@ static int load_dir(struct fat *f, vnode_t *d)
         }
         if (e[0] == '.' && (e[1] == ' ' || e[1] == '.')) { have_lfn = false; continue; }
 
-        char name[64];
+        char name[128];
         size_t o = 0;
         if (have_lfn && sfn_checksum(e) == lfn_sum) {
             for (int k = 0; k < lfn_count * 13 && lfn[k] && lfn[k] != 0xFFFF; k++) {
@@ -415,7 +415,7 @@ static int load_dir(struct fat *f, vnode_t *d)
         if (!o) continue;
         uint32_t cl = ((uint32_t)*(uint16_t *)(e + 20) << 16) | *(uint16_t *)(e + 26);
         int64_t mtime = fat_to_epoch(*(uint16_t *)(e + 24), *(uint16_t *)(e + 22));
-        vfs_fs_child(d, name, (attr & 0x10) ? VN_DIR : VN_FILE, *(uint32_t *)(e + 28), mtime, cl);
+        vfs_fs_child(d, name, (attr & 0x10) ? VN_DIR : (attr & 0x04) ? VN_LINK : VN_FILE, *(uint32_t *)(e + 28), mtime, cl);       /* a link is a file marked "system" */
     }
     kfree(buf);
     return 0;
@@ -489,7 +489,7 @@ static int write_dir(struct fat *f, vnode_t *d)
         put_short(buf + o, dotdot, 0x10, 0, up, 0, d->mtime); o += 32;
     }
     for (vnode_t *c = d->child; c; c = c->sibling) {
-        if (c->type != VN_FILE && c->type != VN_DIR) continue;
+        if (c->type != VN_FILE && c->type != VN_DIR && c->type != VN_LINK) continue;
         uint8_t sfn[11], nt = 0;
         bool exact = exact_sfn(c->name, sfn, &nt);
         if (exact)
@@ -505,7 +505,7 @@ static int write_dir(struct fat *f, vnode_t *d)
             o += (size_t)put_long(buf + o, c->name, sfn) * 32;
         }
         memcpy(taken[ntaken++], sfn, 11);
-        put_short(buf + o, sfn, c->type == VN_DIR ? 0x10 : 0x20, nt, c->ino,
+        put_short(buf + o, sfn, c->type == VN_DIR ? 0x10 : c->type == VN_LINK ? 0x24 : 0x20, nt, c->ino,
                   c->type == VN_DIR ? 0 : (uint32_t)c->size, c->mtime);
         o += 32;
     }
@@ -546,7 +546,7 @@ static int sync_node(struct fat *f, vnode_t *n)
             if (!e) n->dirty = false;
             else r = e;
         }
-    } else if (n->type == VN_FILE && n->dirty) {
+    } else if ((n->type == VN_FILE || n->type == VN_LINK) && n->dirty) {
         int e = write_chain(f, &n->ino, n->data, n->size, 0);
         if (!e) n->dirty = false;
         else r = e;

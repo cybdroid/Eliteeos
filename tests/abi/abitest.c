@@ -489,6 +489,61 @@ int main(int argc, char **argv)
     }
 net_done:;
 
+    /* symbolic links, in memory and on the FAT disk */
+    {
+        const char *roots[] = { "/tmp", "/disk" };
+        for (int ri = 0; ri < 2; ri++) {
+            char base[64], a[96], b[96], c[96], d[96];
+            snprintf(base, sizeof(base), "%s/lnk_test", roots[ri]);
+            snprintf(a, sizeof(a), "%s/target.txt", base);
+            snprintf(b, sizeof(b), "%s/to_file", base);
+            snprintf(c, sizeof(c), "%s/dir/inner", base);
+            snprintf(d, sizeof(d), "%s/to_dir", base);
+            char msg[64];
+            mkdir(base, 0755);
+            char sub[96]; snprintf(sub, sizeof(sub), "%s/dir", base); mkdir(sub, 0755);
+            int fd = open(a, O_CREAT | O_TRUNC | O_WRONLY, 0644);
+            write(fd, "through the link", 16); close(fd);
+            unlink(b); unlink(d);
+            snprintf(msg, sizeof(msg), "symlink to a file (%s)", roots[ri]);
+            CHECK(symlink("target.txt", b) == 0, msg);
+            char buf[128] = { 0 };
+            ssize_t n = readlink(b, buf, sizeof(buf));
+            CHECK(n == 10 && !strncmp(buf, "target.txt", 10), "readlink returns the target");
+            struct stat st, lst;
+            CHECK(stat(b, &st) == 0 && S_ISREG(st.st_mode) && st.st_size == 16, "stat follows the link");
+            CHECK(lstat(b, &lst) == 0 && S_ISLNK(lst.st_mode), "lstat sees the link");
+            fd = open(b, O_RDONLY);
+            memset(buf, 0, sizeof(buf));
+            CHECK(fd >= 0 && read(fd, buf, 16) == 16 && !memcmp(buf, "through the link", 16), "open follows the link");
+            close(fd);
+            CHECK(symlink("dir", d) == 0, "symlink to a directory");
+            char via[128]; snprintf(via, sizeof(via), "%s/to_dir/new.txt", base);
+            fd = open(via, O_CREAT | O_WRONLY, 0644);
+            CHECK(fd >= 0, "create a file through a directory link");
+            close(fd);
+            char real[128]; snprintf(real, sizeof(real), "%s/dir/new.txt", base);
+            CHECK(access(real, F_OK) == 0, "it appears in the real directory");
+            char up[96]; snprintf(up, sizeof(up), "%s/dir/up_link", base);
+            unlink(up);
+            symlink("../target.txt", up);
+            fd = open(up, O_RDONLY);
+            CHECK(fd >= 0 && read(fd, buf, 4) == 4, "a relative link with ..");
+            close(fd);
+            char l1[96], l2[96]; snprintf(l1, sizeof(l1), "%s/loop1", base); snprintf(l2, sizeof(l2), "%s/loop2", base);
+            unlink(l1); unlink(l2);
+            symlink("loop2", l1); symlink("loop1", l2);
+            CHECK(open(l1, O_RDONLY) < 0 && errno == ELOOP, "a loop of links gives ELOOP");
+            DIR *dp = opendir(base); int saw = 0; struct dirent *de;
+            while (dp && (de = readdir(dp))) if (!strcmp(de->d_name, "to_file") && de->d_type == DT_LNK) saw = 1;
+            if (dp) closedir(dp);
+            CHECK(saw, "readdir reports DT_LNK");
+            unlink(b);
+            CHECK(lstat(b, &lst) < 0 && stat(a, &st) == 0, "unlink removes the link, not the target");
+            symlink("target.txt", b);                                   /* stays behind for the next boot */
+        }
+    }
+
     printf("abitest done, %d failure(s)\n", fails);
     return fails ? 1 : 0;
 }

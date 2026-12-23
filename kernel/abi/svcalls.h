@@ -14,7 +14,7 @@ SC(s_truncate); SC(s_ftruncate); SC(s_getdents); SC(s_getdents64); SC(s_getcwd);
 SC(s_rename); SC(s_mkdir); SC(s_rmdir); SC(s_creat); SC(s_unlink); SC(s_readlink); SC(s_openat); SC(s_mkdirat);
 SC(s_newfstatat); SC(s_unlinkat); SC(s_renameat); SC(s_renameat2); SC(s_readlinkat); SC(s_faccessat); SC(s_statx);
 SC(s_statfs); SC(s_fstatfs); SC(s_fallocate); SC(s_sendfile); SC(s_close_range); SC(s_copy_file_range);
-SC(s_preadv); SC(s_pwritev); SC(s_memfd_create); SC(s_enodata); SC(s_pipe); SC(s_pipe2);
+SC(s_preadv); SC(s_pwritev); SC(s_symlink); SC(s_symlinkat); SC(s_memfd_create); SC(s_enodata); SC(s_pipe); SC(s_pipe2);
 /* poll.c */
 SC(s_poll); SC(s_ppoll); SC(s_select); SC(s_pselect6); SC(s_epoll_create); SC(s_epoll_create1); SC(s_epoll_ctl);
 SC(s_epoll_wait); SC(s_epoll_pwait); SC(s_epoll_pwait2); SC(s_eventfd); SC(s_eventfd2); SC(s_timerfd_create);

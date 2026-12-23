@@ -73,6 +73,7 @@ static uint32_t vnode_mode(vnode_t *vn)
     switch (vn->type) {
     case VN_DIR: return S_IFDIR | 0755;
     case VN_DEV: return S_IFCHR | 0666;
+    case VN_LINK: return S_IFLNK | 0777;
     default: break;
     }
     if (vn->size >= 4 && vn->data) {
@@ -155,7 +156,7 @@ static long dir_getdents(struct sfile *f, uint8_t *buf, size_t n)
 {
     size_t o = 0;
     for (;;) {
-        char name[64];
+        char name[128];
         int type;
         uint32_t idx = f->dirpos;
         if (idx == 0) { strlcpy(name, ".", sizeof(name)); type = 4; }
@@ -164,7 +165,7 @@ static long dir_getdents(struct sfile *f, uint8_t *buf, size_t n)
             struct vfs_dirent de;
             if (vfs_readdir(f->path, (int)idx - 2, &de) != 0) break;
             strlcpy(name, de.name, sizeof(name));
-            type = de.type == VN_DIR ? 4 : de.type == VN_DEV ? 2 : 8;
+            type = de.type == VN_DIR ? 4 : de.type == VN_DEV ? 2 : de.type == VN_LINK ? 10 : 8;
         }
         size_t nl = strlen(name);
         size_t reclen = ALIGN_UP(19 + nl + 1, 8);
@@ -223,9 +224,11 @@ int sv_open_path(struct sv_group *g, const char *path, int flags, int mode, stru
     if (sp == 0) { *out = special; return 0; }
     if (sp < 0) return sp;
 
-    vnode_t *vn = vfs_lookup(path) ? vfs_open(path, false) : NULL;
+    int lerr = 0;
+    vnode_t *vn = vfs_lookup_ex(path, true, &lerr) ? vfs_open(path, false) : NULL;
     bool created = false;
     if (!vn) {
+        if (lerr == E_LOOP) return -ERR_LOOP;
         if (!(flags & O_CREAT)) return -ERR_NOENT;
         vn = vfs_open(path, true);
         if (!vn) return -ERR_NOENT;
@@ -462,7 +465,7 @@ static void fill_kstat(struct kstat *k, const struct vfs_stat *st, uint32_t mode
 }
 
 /* stat the thing a path names; the special files (/proc, sockets in /run ...) have their own answers */
-static int stat_path(const char *path, struct vfs_stat *st, uint32_t *mode, uint64_t *ino)
+static int stat_path(const char *path, struct vfs_stat *st, uint32_t *mode, uint64_t *ino, bool nofollow)
 {
     struct sv_group *g = sv_curgrp();
     struct sfile *sp = NULL;
@@ -473,8 +476,9 @@ static int stat_path(const char *path, struct vfs_stat *st, uint32_t *mode, uint
         return r2;
     }
     if (rc < 0) return rc;
-    vnode_t *vn = vfs_lookup(path);
-    if (!vn) return -ERR_NOENT;
+    int lerr;
+    vnode_t *vn = vfs_lookup_ex(path, !nofollow, &lerr);
+    if (!vn) return lerr == E_LOOP ? -ERR_LOOP : -ERR_NOENT;
     st->type = vn->type;
     st->size = vn->size;
     st->mtime = vn->mtime;
@@ -506,7 +510,7 @@ static long do_stat(int dirfd, uint64_t upath, uint64_t ubuf, int flags)
         sfile_put(f);
     } else {
         if (empty) return -ERR_NOENT;
-        rc = stat_path(path, &st, &mode, &ino);
+        rc = stat_path(path, &st, &mode, &ino, (flags & AT_SYMLINK_NOFOLLOW) != 0);
     }
     if (rc) return rc;
     return stat_to_user(ubuf, &st, mode, ino);
@@ -547,7 +551,7 @@ SC(s_statx)
         rc = f->ops->stat ? f->ops->stat(f, &st, &mode, &ino) : -ERR_BADF;
         sfile_put(f);
     } else {
-        rc = empty ? -ERR_NOENT : stat_path(path, &st, &mode, &ino);
+        rc = empty ? -ERR_NOENT : stat_path(path, &st, &mode, &ino, (flags & AT_SYMLINK_NOFOLLOW) != 0);
     }
     if (rc) return rc;
     uint8_t sx[256];
@@ -617,7 +621,7 @@ static long do_access(int dirfd, uint64_t upath, int mode)
     struct vfs_stat st;
     uint32_t m;
     uint64_t ino;
-    rc = stat_path(path, &st, &m, &ino);
+    rc = stat_path(path, &st, &m, &ino, false);
     if (rc) return rc;
     if ((mode & 1) && !(m & 0111)) return -ERR_ACCES;            /* X_OK */
     return 0;
@@ -674,7 +678,7 @@ SC(s_chdir)
     struct vfs_stat st;
     uint32_t m;
     uint64_t ino;
-    rc = stat_path(path, &st, &m, &ino);
+    rc = stat_path(path, &st, &m, &ino, false);
     if (rc) return rc;
     if ((m & S_IFMT) != S_IFDIR) return -ERR_NOTDIR;
     set_cwd(sv_curgrp(), path);
@@ -753,11 +757,34 @@ static long do_readlink(int dirfd, uint64_t upath, uint64_t ubuf, size_t n)
         strlcpy(tmp, f->path[0] ? f->path : "pipe:[1]", sizeof(tmp));
         sfile_put(f);
         target = tmp;
-    } else if (!vfs_lookup(path) && strncmp(path, "/proc", 5)) return -ERR_NOENT;
+    } else if (strncmp(path, "/proc", 5)) {
+        char buf[VFS_PATH_MAX];
+        int n2 = vfs_readlink(path, buf, sizeof(buf));
+        if (n2 == E_NOENT) return -ERR_NOENT;
+        if (n2 < 0) return -ERR_INVAL;
+        size_t l2 = MIN((size_t)n2, n);
+        return copy_to_user(ubuf, buf, l2) ? -ERR_FAULT : (long)l2;
+    }
     if (!target) return -ERR_INVAL;
     size_t l = MIN(strlen(target), n);
     return copy_to_user(ubuf, target, l) ? -ERR_FAULT : (long)l;
 }
+
+static long do_symlink(uint64_t utarget, int dirfd, uint64_t ulink)
+{
+    char target[VFS_PATH_MAX], path[VFS_PATH_MAX];
+    long n = strncpy_from_user(target, utarget, sizeof(target));
+    if (n < 0) return n;
+    if (!n) return -ERR_NOENT;
+    int rc = at_path(dirfd, ulink, path, NULL);
+    if (rc) return rc;
+    if (vfs_lookup_nofollow(path)) return -ERR_EXIST;
+    rc = vfs_symlink(target, path);
+    return rc == 0 ? 0 : rc == E_NOENT ? -ERR_NOENT : rc == E_EXIST ? -ERR_EXIST : -ERR_NOMEM;
+}
+
+SC(s_symlink) { return do_symlink(r->rdi, AT_FDCWD, r->rsi); }
+SC(s_symlinkat) { return do_symlink(r->rdi, (int)r->rsi, r->rdx); }
 
 SC(s_readlink) { return do_readlink(AT_FDCWD, r->rdi, r->rsi, r->rdx); }
 SC(s_readlinkat) { return do_readlink((int)r->rdi, r->rsi, r->rdx, r->r10); }

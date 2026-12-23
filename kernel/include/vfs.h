@@ -15,7 +15,7 @@ void mutex_lock(mutex_t *m);
 void mutex_unlock(mutex_t *m);
 bool mutex_trylock(mutex_t *m);
 
-enum { VN_FILE = 1, VN_DIR = 2, VN_DEV = 3 };
+enum { VN_FILE = 1, VN_DIR = 2, VN_DEV = 3, VN_LINK = 4 };       /* a link keeps its target as its (text) contents */
 
 typedef struct vnode vnode_t;
 struct fs_mount;
@@ -24,7 +24,7 @@ typedef long (*dev_read_fn)(vnode_t *vn, void *buf, size_t len, uint64_t off);
 typedef long (*dev_write_fn)(vnode_t *vn, const void *buf, size_t len, uint64_t off);
 
 struct vnode {
-    char name[64];
+    char name[128];
     int type;
     uint8_t *data;
     size_t size, cap;
@@ -70,18 +70,23 @@ struct vfs_stat {
 };
 
 struct vfs_dirent {
-    char name[64];
+    char name[128];
     int type;
     size_t size;
     int64_t mtime;
 };
 
-#define VFS_PATH_MAX 256
+#define VFS_PATH_MAX 512
 
 void     vfs_init(void);
 void     vfs_load_tar(const void *data, size_t size);
 bool     vfs_resolve(const char *cwd, const char *path, char *out, size_t outsz);
-vnode_t *vfs_lookup(const char *path);
+vnode_t *vfs_lookup(const char *path);                   /* follows a link at the end of the path */
+vnode_t *vfs_lookup_ex(const char *path, bool follow, int *err);      /* err: E_LOOP when links lead in a circle */
+vnode_t *vfs_lookup_nofollow(const char *path);         /* a link at the end of the path is itself the result */
+int      vfs_symlink(const char *target, const char *path);
+int      vfs_readlink(const char *path, char *buf, size_t n);   /* length of the target, or an error */
+int      vfs_lstat(const char *path, struct vfs_stat *st);
 vnode_t *vfs_open(const char *path, bool create);        /* takes a reference */
 void     vfs_close(vnode_t *vn);
 vnode_t *vfs_ref(vnode_t *vn);                           /* one more reference */
@@ -117,6 +122,7 @@ void     vfs_dirname(const char *path, char *out, size_t sz);
 
 /* errors (negative return values) */
 #define E_NOENT  -2
+#define E_LOOP   -40
 #define E_IO     -5
 #define E_NOMEM  -12
 #define E_EXIST  -17

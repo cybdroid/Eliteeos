@@ -131,7 +131,14 @@ bool vfs_resolve(const char *cwd, const char *path, char *out, size_t outsz)
     return true;
 }
 
-static vnode_t *walk(const char *path, vnode_t **parent_out, const char **last_out)
+#define LINK_DEPTH 32
+
+/* a link met on the way is replaced by its target and the walk starts over: the paths live here (vfs_mtx is held
+ * by everyone who walks, so one buffer pair is enough, and `last` stays valid for the caller) */
+static char link_buf[2][VFS_PATH_MAX * 2];
+static bool walk_looped;
+
+static vnode_t *walk_x(const char *path, vnode_t **parent_out, const char **last_out, bool follow_last, int depth)
 {
     if (!path || path[0] != '/') return NULL;
     vnode_t *cur = root;
@@ -156,10 +163,48 @@ static vnode_t *walk(const char *path, vnode_t **parent_out, const char **last_o
             if (*p) parent = NULL;
             break;
         }
+        if (cur->type == VN_LINK) {
+            const char *q = p;
+            while (*q == '/') q++;
+            if (*q || follow_last) {
+                if (depth >= LINK_DEPTH) { walk_looped = true; cur = NULL; parent = NULL; last = NULL; break; }      /* too many links in a row */
+                ensure_loaded(cur);
+                char target[VFS_PATH_MAX];
+                size_t tl = cur->data ? MIN(cur->size, sizeof(target) - 1) : 0;
+                if (tl) memcpy(target, cur->data, tl);
+                target[tl] = 0;
+                char tmp[VFS_PATH_MAX * 2 + 8];
+                size_t dl = (size_t)(s - path);                                         /* the folder holding the link */
+                while (dl > 1 && path[dl - 1] == '/') dl--;
+                if (target[0] == '/') {
+                    strlcpy(tmp, target, sizeof(tmp));
+                } else {
+                    memcpy(tmp, path, MIN(dl, sizeof(tmp) - 1));
+                    tmp[MIN(dl, sizeof(tmp) - 1)] = 0;
+                    strlcat(tmp, "/", sizeof(tmp));
+                    strlcat(tmp, target, sizeof(tmp));
+                }
+                strlcat(tmp, "/", sizeof(tmp));
+                strlcat(tmp, p, sizeof(tmp));                                           /* what follows the link */
+                char *out = link_buf[depth & 1];
+                if (!vfs_resolve("/", tmp, out, sizeof(link_buf[0]))) { cur = NULL; parent = NULL; last = NULL; break; }
+                return walk_x(out, parent_out, last_out, follow_last, depth + 1);
+            }
+        }
     }
     if (parent_out) *parent_out = parent;
     if (last_out) *last_out = last;
     return cur;
+}
+
+static vnode_t *walk(const char *path, vnode_t **parent_out, const char **last_out)
+{
+    return walk_x(path, parent_out, last_out, true, 0);
+}
+
+static vnode_t *walk_nofollow(const char *path, vnode_t **parent_out, const char **last_out)
+{
+    return walk_x(path, parent_out, last_out, false, 0);
 }
 
 const char *vfs_basename(const char *path)
@@ -189,16 +234,34 @@ vnode_t *vfs_lookup(const char *path)
     return n;
 }
 
+vnode_t *vfs_lookup_ex(const char *path, bool follow, int *err)
+{
+    mutex_lock(&vfs_mtx);
+    walk_looped = false;
+    vnode_t *n = walk_x(path, NULL, NULL, follow, 0);
+    if (err) *err = n ? 0 : walk_looped ? E_LOOP : E_NOENT;
+    mutex_unlock(&vfs_mtx);
+    return n;
+}
+
+vnode_t *vfs_lookup_nofollow(const char *path)
+{
+    mutex_lock(&vfs_mtx);
+    vnode_t *n = walk_nofollow(path, NULL, NULL);
+    mutex_unlock(&vfs_mtx);
+    return n;
+}
+
 static vnode_t *create_locked(const char *path, int type, int *err)
 {
     vnode_t *parent;
     const char *last;
-    vnode_t *n = walk(path, &parent, &last);
+    vnode_t *n = type == VN_LINK ? walk_nofollow(path, &parent, &last) : walk(path, &parent, &last);
     if (n) { *err = E_EXIST; return n; }
     if (!parent || parent->type != VN_DIR || !last) { *err = E_NOENT; return NULL; }
-    char name[64];
+    char name[128];
     size_t len = 0;
-    while (last[len] && last[len] != '/' && len < 63) { name[len] = last[len]; len++; }
+    while (last[len] && last[len] != '/' && len < 127) { name[len] = last[len]; len++; }
     name[len] = 0;
     n = node_new(name, type);
     if (!n) { *err = E_NOMEM; return NULL; }
@@ -294,7 +357,7 @@ static void attach_storage(vnode_t *n, struct fs_mount *m)
 int vfs_unlink(const char *path, bool recursive)
 {
     mutex_lock(&vfs_mtx);
-    vnode_t *n = walk(path, NULL, NULL);
+    vnode_t *n = walk_nofollow(path, NULL, NULL);
     int r = 0;
     if (!n) r = E_NOENT;
     else if (n == root || is_mount_root(n)) r = E_INVAL;
@@ -313,10 +376,10 @@ int vfs_rename(const char *from, const char *to)
 {
     mutex_lock(&vfs_mtx);
     int r = 0;
-    vnode_t *n = walk(from, NULL, NULL);
+    vnode_t *n = walk_nofollow(from, NULL, NULL);
     vnode_t *parent;
     const char *last;
-    vnode_t *dst = walk(to, &parent, &last);
+    vnode_t *dst = walk_nofollow(to, &parent, &last);
     if (!n) r = E_NOENT;
     else if (n == root || is_mount_root(n)) r = E_INVAL;
     else if (dst) r = E_EXIST;
@@ -335,7 +398,7 @@ int vfs_rename(const char *from, const char *to)
             }
             node_detach(n);
             size_t len = 0;
-            while (last[len] && last[len] != '/' && len < 63) { n->name[len] = last[len]; len++; }
+            while (last[len] && last[len] != '/' && len < 127) { n->name[len] = last[len]; len++; }
             n->name[len] = 0;
             node_attach(parent, n);
         }
@@ -420,6 +483,60 @@ int vfs_stat(const char *path, struct vfs_stat *st)
     }
     mutex_unlock(&vfs_mtx);
     return n ? 0 : E_NOENT;
+}
+
+int vfs_lstat(const char *path, struct vfs_stat *st)
+{
+    mutex_lock(&vfs_mtx);
+    vnode_t *n = walk_nofollow(path, NULL, NULL);
+    if (n) {
+        st->type = n->type;
+        st->size = n->size;
+        st->mtime = n->mtime;
+    }
+    mutex_unlock(&vfs_mtx);
+    return n ? 0 : E_NOENT;
+}
+
+int vfs_symlink(const char *target, const char *path)
+{
+    size_t tl = strlen(target);
+    if (!tl || tl >= VFS_PATH_MAX) return E_INVAL;
+    mutex_lock(&vfs_mtx);
+    int err;
+    vnode_t *n = create_locked(path, VN_LINK, &err);
+    if (!err && n) {
+        n->data = kmalloc(tl + 1);
+        if (!n->data) {
+            node_detach(n);
+            node_free(n);
+            err = E_NOMEM;
+        } else {
+            memcpy(n->data, target, tl + 1);
+            n->size = tl;
+            n->cap = tl + 1;
+            if (n->mnt) n->dirty = true;
+        }
+    }
+    mutex_unlock(&vfs_mtx);
+    return err;
+}
+
+int vfs_readlink(const char *path, char *buf, size_t n)
+{
+    mutex_lock(&vfs_mtx);
+    vnode_t *l = walk_nofollow(path, NULL, NULL);
+    int r;
+    if (!l) r = E_NOENT;
+    else if (l->type != VN_LINK) r = E_INVAL;
+    else if (ensure_loaded(l)) r = E_IO;
+    else {
+        size_t c = l->data ? MIN(l->size, n) : 0;
+        if (c) memcpy(buf, l->data, c);
+        r = (int)c;
+    }
+    mutex_unlock(&vfs_mtx);
+    return r;
 }
 
 int vfs_readdir(const char *path, int index, struct vfs_dirent *out)
