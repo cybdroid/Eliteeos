@@ -256,17 +256,34 @@ static void paint_list(struct store *st, ui_t *u, surface_t *s, int x, int y, in
     int rowh = 84;
     int viewh = h - y;
     if (!st->nres) {
-        const char *msg = st->total ? tr("Nothing matches. Try another search.")
-                          : st->working == W_UPDATE ? tr("Reading the package lists ...")
-                          : tr("No package lists yet. Check the network and press Refresh.");
-        gfx_text(s, font_ui_lg, x, y + 30, msg, theme.text_dim);
+        bool searching = st->total != 0;
+        bool reading = st->working == W_UPDATE;
         const struct pkg_source *src;
         int n = pkg_sources(&src);
-        int yy = y + 70;
-        for (int i = 0; i < n; i++, yy += 24) {
-            char t[200];
-            snprintf(t, sizeof(t), "%s  %s%s%s", src[i].name, src[i].url, src[i].error[0] ? "  -  " : "", src[i].error);
-            gfx_text_ellipsis(s, font_ui, x, yy, w, t, src[i].error[0] ? theme.warning : theme.text_faint);
+        bool failed = false;
+        for (int i = 0; i < n; i++) if (src[i].error[0]) failed = true;
+        const char *head = searching ? tr("Nothing matches your search")
+                           : reading ? tr("Reading the package lists ...")
+                           : failed ? tr("The package sources could not be reached")
+                                    : tr("No package lists yet");
+        const char *sub = searching ? tr("Try another name, or a part of it.")
+                          : reading ? tr("This takes a moment.")
+                          : failed ? tr("Check the network connection and try again.")
+                                   : tr("Press Refresh to read the lists from the sources.");
+        int cx = x + w / 2, cy = y + MAX(40, viewh / 4);
+        icon_draw(s, searching ? ICON_SEARCH : ICON_STORE, cx - 32, cy - 20, 64);
+        gfx_text_center(s, font_bold_lg, R(x, cy + 54, w, 34), head, theme.text);
+        gfx_text_center(s, font_ui_md, R(x, cy + 92, w, 24), sub, theme.text_dim);
+        int yy = cy + 130;
+        if (!searching && !reading && ui_button(u, R(cx - 70, yy, 140, 38), tr("Try again"), BTN_PRIMARY) && !st->working)
+            start_work(st, W_UPDATE, "");
+        yy += 62;
+        if (!searching) {
+            for (int i = 0; i < n && yy < y + viewh - 20; i++, yy += 22) {
+                char t[200];
+                snprintf(t, sizeof(t), "%s  ·  %s", src[i].name, src[i].error[0] ? src[i].error : src[i].url);
+                gfx_text_ellipsis(s, font_ui, x + 20, yy, w - 40, t, src[i].error[0] ? theme.warning : theme.text_faint);
+            }
         }
         return;
     }

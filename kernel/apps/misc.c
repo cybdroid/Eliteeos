@@ -331,17 +331,19 @@ static void net_paint(app_t *a, surface_t *s)
     gfx_clear(s, theme.bg);
     struct net_info ni;
     bool have = net_get_info(&ni);
-    icon_draw(s, ICON_NETWORK, 24, 20, 40);
-    gfx_text(s, font_title, 80, 22, have ? ni.driver : "No network adapter", theme.text);
+    icon_draw(s, ICON_ETHERNET, 24, 20, 40);
+    gfx_text(s, font_title, 80, 22, have ? ni.driver : tr("No network adapter"), theme.text);
     if (have) {
-        char ip[20], b[128];
+        char ip[20], b[160];
         ip_to_str(ni.ip, ip);
-        snprintf(b, sizeof(b), "%s  ·  %s  ·  rx %lu / tx %lu packets", ni.link ? "Link up" : "Link down",
-                 ni.ip ? ip : "no address", ni.rx_packets, ni.tx_packets);
+        snprintf(b, sizeof(b), "%s  ·  %s  ·  %s %lu / %s %lu", ni.link ? tr("Link up") : tr("Link down"),
+                 ni.ip ? ip : tr("no address"), tr("received"), ni.rx_packets, tr("sent"), ni.tx_packets);
         gfx_text(s, font_ui, 80, 48, b, theme.text_dim);
+    } else {
+        gfx_text(s, font_ui, 80, 48, tr("No driver found a network card in this computer."), theme.text_dim);
     }
     int y = 90;
-    if (ui_button(u, R(24, y, 150, 38), "DHCP", BTN_PRIMARY) && !n->busy && have) {
+    if (ui_button(u, R(24, y, 150, 38), tr("Get address"), BTN_PRIMARY) && !n->busy && have) {
         n->busy = true;
         n->host[0] = 0;
         thread_create("netapp", net_worker, n);
@@ -353,7 +355,7 @@ static void net_paint(app_t *a, surface_t *s)
         host_init = true;
     }
     ui_textbox(u, R(190, y, W - 330, 38), host, sizeof(host), tr("host to ping"));
-    if (ui_button(u, R(W - 124, y, 100, 38), "Ping", BTN_NORMAL) && !n->busy && have) {
+    if (ui_button(u, R(W - 124, y, 100, 38), tr("Ping"), BTN_NORMAL) && !n->busy && have) {
         n->busy = true;
         strlcpy(n->host, host, sizeof(n->host));
         thread_create("netapp", net_worker, n);
@@ -361,7 +363,10 @@ static void net_paint(app_t *a, surface_t *s)
     y += 56;
     gfx_round_rect(s, 24, y, W - 48, s->h - y - 20, 10, HEX(0x0F1120));
     for (int i = 0; i < n->nlog; i++) gfx_text(s, font_mono, 36, y + 12 + i * 18, n->log[i], theme.text);
-    if (n->busy) gfx_text_right(s, font_ui, W - 36, y + 12, "working...", theme.accent2);
+    if (!n->nlog && !n->busy)
+        gfx_text_center(s, font_ui, R(24, y, W - 48, s->h - y - 20), have ? tr("Get an address from the router or ping a host: the result appears here.")
+                                                                        : tr("Connect a network card to get started."), theme.text_faint);
+    if (n->busy) gfx_text_right(s, font_ui, W - 36, y + 12, tr("working ..."), theme.accent2);
 }
 
 static int net_event(app_t *a, struct gui_event *ev)

@@ -405,6 +405,38 @@ static void load_desktop_icons(void)
     }
 }
 
+/* an icon caption: centred, on one line if it fits, otherwise broken at a space onto a second line (the second one
+ * is shortened with an ellipsis if it still does not fit) */
+static void draw_caption(surface_t *s, int cx, int y, int max_w, const char *label, color_t col, color_t shadow)
+{
+    char first[64], second[64];
+    strlcpy(first, label, sizeof(first));
+    second[0] = 0;
+    if (font_text_width(font_ui, label) > max_w) {
+        int best = -1;
+        for (int i = 0; first[i]; i++) {
+            if (first[i] != ' ') continue;
+            char save = first[i];
+            first[i] = 0;
+            bool fits = font_text_width(font_ui, first) <= max_w;
+            first[i] = save;
+            if (fits) best = i;
+        }
+        if (best > 0) {
+            strlcpy(second, first + best + 1, sizeof(second));
+            first[best] = 0;
+        }
+    }
+    int lines = second[0] ? 2 : 1;
+    for (int l = 0; l < lines; l++) {
+        const char *t = l ? second : first;
+        int tw = MIN(font_text_width(font_ui, t), max_w);
+        int tx = cx - tw / 2, ty = y + l * 15;
+        if (shadow) gfx_text_ellipsis(s, font_ui, tx + 1, ty + 1, max_w, t, shadow);
+        gfx_text_ellipsis(s, font_ui, tx, ty, max_w, t, col);
+    }
+}
+
 static void draw_dicons(surface_t *s, rect_t clip)
 {
     for (int i = 0; i < ndicons; i++) {
@@ -412,12 +444,9 @@ static void draw_dicons(surface_t *s, rect_t clip)
         if (!rect_overlaps(d->r, clip)) continue;
         if (i == dicon_sel) gfx_round_rect(s, d->r.x, d->r.y, d->r.w, d->r.h, 10, ALPHA(0xFFFFFF, 40));
         icon_draw(s, d->icon, d->r.x + (d->r.w - 48) / 2, d->r.y + 8, 48);
-        int tw = font_text_width(font_ui, d->label);
-        int tx = d->r.x + (d->r.w - MIN(tw, d->r.w - 4)) / 2;
         surface_t sub = *s;
         sub.clip = rect_intersect(clip, R(d->r.x + 2, d->r.y, d->r.w - 4, d->r.h));
-        gfx_text_ellipsis(&sub, font_ui, tx + 1, d->r.y + 63, d->r.w - 4, d->label, ALPHA(0, 180));
-        gfx_text_ellipsis(&sub, font_ui, tx, d->r.y + 62, d->r.w - 4, d->label, HEX(0xF4F5FF));
+        draw_caption(&sub, d->r.x + d->r.w / 2, d->r.y + 62, d->r.w - 4, d->label, HEX(0xF4F5FF), ALPHA(0, 180));
     }
 }
 
@@ -800,9 +829,7 @@ static void draw_start_menu(surface_t *s, rect_t clip)
             icon_draw(s, l->icon, t.x + (t.w - 40) / 2, t.y + 10, 40);
             surface_t sub = *s;
             sub.clip = rect_intersect(s->clip, R(t.x + 4, t.y, t.w - 8, t.h));
-            const char *nm = tr(l->name);
-            int tw = font_text_width(font_ui, nm);
-            gfx_text_ellipsis(&sub, font_ui, t.x + MAX(6, (t.w - tw) / 2), t.y + 58, t.w - 12, nm, theme.text);
+            draw_caption(&sub, t.x + t.w / 2, t.y + 56, t.w - 12, tr(l->name), theme.text, 0);
         }
         int rows = (sm_ntiles + 5) / 6;
         if (rows > SM_ROWS) {
@@ -1133,6 +1160,7 @@ void desktop_draw_overlay(surface_t *s, rect_t clip)
     }
     draw_taskbar(s, clip);
     draw_start_menu(s, clip);
+    tray_panel_draw(s, clip);
     draw_ctx(s, clip);
     draw_alt_tab(s, clip);
     draw_toasts(s, clip);
@@ -1172,6 +1200,7 @@ bool desktop_mouse_overlay(int x, int y, int buttons, int pressed, int released,
             return true;
         }
     }
+    if (tray_panel_active() && tray_panel_mouse(x, y, buttons, pressed, released, wheel)) return true;
     if (ctx_open) {
         int old = ctx_hover;
         ctx_hover = -1;
@@ -1256,7 +1285,8 @@ bool desktop_mouse_overlay(int x, int y, int buttons, int pressed, int released,
             for (window_t *w = wm_list; w; w = w->next)
                 if (!(w->flags & WF_NO_TASKBAR)) wm_minimize(w);
         } else if (rect_has(tray_clock_r, x, y)) {
-            app_launch("clock");
+            sm_set(false);
+            tray_panel_toggle(TP_CAL, tray_clock_r);
         } else if (rect_has(tray_cpu_r, x, y)) {
             app_launch("sysmon");
         } else if (rect_has(tray_kbd_r, x, y)) {
@@ -1266,10 +1296,11 @@ bool desktop_mouse_overlay(int x, int y, int buttons, int pressed, int released,
             desktop_notify(tr("Keyboard layout"), keymap_long(), ICON_SETTINGS);
             wm_dirty(tr);
         } else if (rect_has(tray_net_r, x, y)) {
-            app_launch("netinfo");
+            sm_set(false);
+            tray_panel_toggle(TP_QUICK, tray_net_r);
         } else if (rect_has(tray_snd_r, x, y)) {
-            audio_set_muted(!audio_muted());
-            osd_show();
+            sm_set(false);
+            tray_panel_toggle(TP_QUICK, tray_snd_r);
         }
     }
     if ((pressed & BTN_MIDDLE) && tb_hover >= 0 && tb[tb_hover].app) launcher_run(tb[tb_hover].app);
@@ -1309,6 +1340,7 @@ bool desktop_key(int key, uint32_t ch, int mods, bool pressed)
         wm_dirty(R(ctx_r.x - 20, ctx_r.y - 20, ctx_r.w + 40, ctx_r.h + 44));
         return true;
     }
+    if (tray_panel_active() && tray_panel_key(key, pressed)) return true;
     if (!sm_open) return false;
     if (!pressed) return true;
     rect_t m = sm_rect();
@@ -1365,6 +1397,7 @@ static void update_clock(void)
 bool desktop_tick(uint64_t now)
 {
     bool login_anim = login_tick();
+    tray_panel_tick(now);
     static int seen_mounts = -1;
     if (seen_mounts != vfs_mount_generation()) {
         seen_mounts = vfs_mount_generation();

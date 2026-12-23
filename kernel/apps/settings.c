@@ -67,7 +67,7 @@ static int page_personal(struct settings *st, ui_t *u, surface_t *s, int x, int 
     y += 64;
     int tw = 150, th = 94;
     for (int i = 0; i < wallpaper_count; i++) {
-        rect_t r = R(x + (i % 3) * (tw + 16), y + (i / 3) * (th + 36), tw, th);
+        rect_t r = R(x + (i % 4) * (tw + 16), y + (i / 4) * (th + 36), tw, th);
         if (!st->thumbs[i]) {
             st->thumbs[i] = surface_new(tw, th);
             wallpaper_thumb(st->thumbs[i], i);
@@ -559,7 +559,7 @@ static void settings_paint(app_t *a, surface_t *s)
     gfx_fill(s, 0, 0, sbw, H, theme.panel);
     gfx_fill(s, sbw, 0, 1, H, ALPHA(0xFFFFFF, 12));
     static const struct { const char *n; int icon; } pages[P_COUNT] = {
-        { N_("Personalization"), ICON_PAINT }, { N_("Language & region"), ICON_CLOCK }, { N_("Users"), ICON_USER },
+        { N_("Personalization"), ICON_PAINT }, { N_("Language & region"), ICON_BROWSER }, { N_("Users"), ICON_USER },
         { N_("Network"), ICON_NETWORK }, { N_("Display"), ICON_MONITOR }, { N_("Sound"), ICON_SOUND },
         { N_("Apps"), ICON_STORE }, { N_("System"), ICON_INFO },
     };

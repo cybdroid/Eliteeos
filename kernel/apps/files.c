@@ -397,7 +397,7 @@ static void files_paint(app_t *a, surface_t *s)
             human(f->ent[f->sel].size, sz, sizeof(sz));
             snprintf(st, sizeof(st), "\"%s\" selected  ·  %s", f->ent[f->sel].name,
                      f->ent[f->sel].type == VN_DIR ? "folder" : sz);
-        } else snprintf(st, sizeof(st), "%d item%s", f->n, f->n == 1 ? "" : "s");
+        } else snprintf(st, sizeof(st), trn(f->n, "%d item", "%d items"), f->n);
         gfx_text(s, font_ui, sbw + 16, H - 24, st, theme.text_faint);
     }
 

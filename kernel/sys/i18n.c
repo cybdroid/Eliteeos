@@ -110,6 +110,11 @@ bool i18n_set(const char *id)
 
 const char *i18n_current(void) { return lang; }
 
+const char *i18n_trn(long n, const char *one, const char *many)
+{
+    return i18n_tr(n == 1 ? one : many);
+}
+
 const char *i18n_tr(const char *msgid)
 {
     if (!table || !msgid || !*msgid) return msgid;

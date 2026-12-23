@@ -114,7 +114,9 @@ struct lang_info {
 bool        i18n_set(const char *id);
 const char *i18n_current(void);
 const char *i18n_tr(const char *msgid);
-#define tr(s) i18n_tr(s)                /* function-like: local variables named tr are unaffected */
+const char *i18n_trn(long n, const char *one, const char *many);   /* the form for a count: "%d line" / "%d lines" */
+#define tr(s) i18n_tr(s)
+#define trn(n, one, many) i18n_trn((n), (one), (many))                /* function-like: local variables named tr are unaffected */
 int         i18n_languages(struct lang_info *out, int max);
 void        format_date(const struct datetime *dt, char *out, size_t n);   /* in the language's order */
 #define _(s) i18n_tr(s)

@@ -633,6 +633,8 @@ void wm_request_close(window_t *w)
  * public window API
  * ---------------------------------------------------------------------- */
 
+#define WIN_MARGIN 12
+
 static int cascade;
 
 window_t *wm_create(const char *title, int cw, int ch, int flags)
@@ -641,8 +643,9 @@ window_t *wm_create(const char *title, int cw, int ch, int flags)
     if (!w) return NULL;
     strlcpy(w->title, title, sizeof(w->title));
     w->flags = flags;
-    cw = MIN(cw, SW);
-    ch = MIN(ch, SH - desktop_taskbar_h() - ((flags & WF_NO_DECOR) ? 0 : TITLE_H));
+    /* a window never reaches the screen edges or the taskbar: it keeps a margin all round */
+    cw = MIN(cw, SW - 2 * WIN_MARGIN);
+    ch = MIN(ch, SH - desktop_taskbar_h() - ((flags & WF_NO_DECOR) ? 0 : TITLE_H) - 2 * WIN_MARGIN);
     w->cw = w->req_w = cw;
     w->ch = w->req_h = ch;
     w->min_w = 200;
@@ -677,8 +680,8 @@ window_t *wm_create(const char *title, int cw, int ch, int flags)
         w->y = (avail_h - fh) / 2 - 80 + cascade * 28;
         cascade = (cascade + 1) % 8;
     }
-    w->x = CLAMP(w->x, 0, MAX(0, SW - cw));
-    w->y = CLAMP(w->y, 0, MAX(0, avail_h - fh));
+    w->x = CLAMP(w->x, WIN_MARGIN, MAX(WIN_MARGIN, SW - cw - WIN_MARGIN));
+    w->y = CLAMP(w->y, WIN_MARGIN, MAX(WIN_MARGIN, avail_h - fh - WIN_MARGIN));
     list_push_top(w);
     wm_focus_locked(w);
     wm_dirty_window(w);

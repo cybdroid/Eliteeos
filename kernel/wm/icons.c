@@ -280,11 +280,21 @@ void icon_draw(surface_t *s, int icon, int x, int y, int sz)
     case ICON_SOUND: {
         color_t c = sz >= 28 ? W : 0xFFE9EBF8u;
         if (sz >= 28) tile(s, x, y, sz, 0x34D399, 0x0EA5E9);
-        gfx_fill(s, (int)(fx + fs * 0.18f), (int)(fy + fs * 0.38f), (int)(fs * 0.16f), (int)(fs * 0.24f), c);
-        gfx_triangle(s, P(0.30f, 0.38f), P(0.52f, 0.18f), P(0.52f, 0.82f), c);
-        gfx_triangle(s, P(0.30f, 0.38f), P(0.52f, 0.82f), P(0.30f, 0.62f), c);
-        gfx_arc(s, P(0.52f, 0.50f), fs * 0.16f, MAX(1.2f, fs * 0.07f), (float)(-K_PI * 0.30), (float)(K_PI * 0.30), c);
-        gfx_arc(s, P(0.52f, 0.50f), fs * 0.30f, MAX(1.2f, fs * 0.07f), (float)(-K_PI * 0.30), (float)(K_PI * 0.30), c);
+        /* the loudspeaker: a box, the cone, and two sound waves drawn as short strokes */
+        gfx_fill(s, (int)(fx + fs * 0.16f), (int)(fy + fs * 0.38f), (int)(fs * 0.16f), (int)(fs * 0.24f), c);
+        gfx_triangle(s, P(0.30f, 0.38f), P(0.50f, 0.20f), P(0.50f, 0.80f), c);
+        gfx_triangle(s, P(0.30f, 0.38f), P(0.50f, 0.80f), P(0.30f, 0.62f), c);
+        for (int w = 0; w < 2; w++) {
+            float rad = w ? 0.33f : 0.20f, wd = MAX(1.3f, fs * 0.07f);
+            float prev_x = 0, prev_y = 0;
+            for (int k = 0; k <= 6; k++) {
+                float a = (float)(-K_PI * 0.32 + K_PI * 0.64 * (double)k / 6.0);
+                float px = 0.52f + rad * (float)k_cos(a), py = 0.50f + rad * (float)k_sin(a);
+                if (k) gfx_line_w(s, P(prev_x, prev_y), P(px, py), wd, c);
+                prev_x = px;
+                prev_y = py;
+            }
+        }
         break;
     }
     case ICON_CHESS: {

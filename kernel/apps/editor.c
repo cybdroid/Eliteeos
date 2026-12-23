@@ -502,8 +502,10 @@ static void ed_paint(app_t *a, surface_t *s)
     gfx_text(s, font_ui, 12, sy + 6, st, theme.text_dim);
     int col = 1;
     for (int i = 0; i < e->cx; i++) if (((uint8_t)e->lines[e->cy].s[i] & 0xC0) != 0x80) col++;
-    snprintf(st, sizeof(st), "Ln %d, Col %d   ·   %d lines   ·   %s   ·   UTF-8", e->cy + 1, col, e->n,
-             e->is_c ? "C" : "Plain text");
+    char nl[32], pos[40];
+    snprintf(pos, sizeof(pos), tr("Ln %d, Col %d"), e->cy + 1, col);
+    snprintf(nl, sizeof(nl), trn(e->n, "%d line", "%d lines"), e->n);
+    snprintf(st, sizeof(st), "%s   ·   %s   ·   %s   ·   UTF-8", pos, nl, e->is_c ? "C" : tr("Plain text"));
     gfx_text_right(s, font_ui, W - 14, sy + 6, st, theme.text_faint);
 
     /* mouse in the text area */

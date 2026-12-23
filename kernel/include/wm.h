@@ -198,6 +198,16 @@ typedef struct app {
 
 int  app_run(app_t *a);
 void app_launch(const char *name);
+
+/* panels opened from the system tray (wm/tray.c) */
+enum { TP_NONE, TP_CAL, TP_QUICK };
+bool tray_panel_active(void);
+void tray_panel_close(void);
+void tray_panel_toggle(int kind, rect_t anchor);
+void tray_panel_tick(uint64_t now);
+void tray_panel_draw(surface_t *s, rect_t clip);
+bool tray_panel_mouse(int x, int y, int buttons, int pressed, int released, int wheel);
+bool tray_panel_key(int key, bool pressed);
 struct app_info {
     const char *id;
     const char *name;
