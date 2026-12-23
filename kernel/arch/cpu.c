@@ -207,6 +207,8 @@ static const char *exc_names[32] = {
 
 const char *exception_name(int v) { return v < 32 ? exc_names[v] : "Interrupt"; }
 
+void proc_check_killed(struct regs *r);
+
 void isr_dispatch(struct regs *r)
 {
     struct cpu *c = this_cpu();
@@ -221,6 +223,10 @@ void isr_dispatch(struct regs *r)
              * next interrupt (another thread's fault could change it), so it is kept with the thread now. */
             if (v == 14) thread_current()->fault_addr = read_cr2();
             proc_fault(r);
+            /* A System V program gets the signal for its fault now. Going back without delivering it would run
+             * the same instruction again and again until an interrupt happened to arrive in user mode. */
+            proc_check_killed(r);
+            cli();          /* nothing may interrupt between here and IRET: GS is about to be the program's */
             return;
         }
         panic_regs(r, "%s (vector %lu, error %#lx)", exc_names[v], v, r->error);
@@ -238,7 +244,7 @@ void isr_dispatch(struct regs *r)
     if (c->need_resched && c->ncli == 0)
         sched_preempt();
     if (r->cs & 3) {
-        void proc_check_killed(struct regs *r);
         proc_check_killed(r);
+        cli();
     }
 }
