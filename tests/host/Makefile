@@ -33,12 +33,16 @@ $(OUT)/x509_chain: x509_chain.c $(K)/net/x509.c $(CRYPTO) | $(OUT)
 $(OUT)/r8169_host.c: $(K)/net/nic/r8169.c | $(OUT)
 	@sed 's#"../netdev.h"#"netdev.h"#' $< > $@
 
+$(OUT)/decomp_test: decomp_test.c $(K)/lib/decomp.c | $(OUT)
+	@gcc -O2 -w -fno-builtin -Ishim -I$(K)/include -include stdint.h -include stdbool.h -include stddef.h -include strings.h -o $@ $< $(K)/lib/decomp.c
+
 $(OUT)/rtl_model: rtl_model.c $(OUT)/r8169_host.c rtlshim/*.h | $(OUT)
 	@gcc -O1 -g -w -Irtlshim -include stdint.h -o $@ rtl_model.c $(OUT)/r8169_host.c
 
-run: $(OUT)/crypto_vectors $(OUT)/pubkey $(OUT)/roots $(OUT)/x509_chain $(OUT)/rtl_model
+run: $(OUT)/crypto_vectors $(OUT)/pubkey $(OUT)/roots $(OUT)/x509_chain $(OUT)/rtl_model $(OUT)/decomp_test
 	@echo "== symmetric crypto" && $(OUT)/crypto_vectors | tail -1
 	@echo "== public key crypto" && $(OUT)/pubkey | tail -1
 	@echo "== root certificates" && $(OUT)/roots ../../root/etc/ssl/certs/ca-bundle.pem | tail -1
 	@echo "== certificate chains" && mkdir -p $(OUT)/pki && cd $(OUT)/pki && sh $(CURDIR)/mkpki.sh >/dev/null 2>&1 && ../x509_chain | tail -1
 	@echo "== Realtek driver against a device model" && $(OUT)/rtl_model | tail -1
+	@echo "== gzip, xz and zstd decoders" && SRC=$(CURDIR)/../.. sh $(CURDIR)/decomp_run.sh $(abspath $(OUT)/decomp_test) $(abspath $(OUT)/decomp) | tail -1
