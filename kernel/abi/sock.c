@@ -62,6 +62,8 @@ struct scm {
     uint64_t pos;                   /* stream: the position of the first byte they belong to */
     int nfds;
     struct sfile **f;
+    int pid;                        /* who sent it, for SCM_CREDENTIALS (0: not recorded) */
+    uint32_t uid, gid;
 };
 
 struct umsg {
@@ -351,6 +353,18 @@ static void scm_append(struct usock *d, struct scm *s)
     d->scm_tail = s;
 }
 
+/* note on a message who is sending it: a socket pair is often shared by several processes */
+static void sender_creds(struct scm **scm)
+{
+    struct sv_group *g = sv_curgrp();
+    if (!g) return;
+    if (!*scm) *scm = kzalloc(sizeof(**scm));
+    if (!*scm) return;
+    (*scm)->pid = g->tgid;
+    (*scm)->uid = g->euid;
+    (*scm)->gid = g->egid;
+}
+
 static bool ring_alloc(struct usock *u)
 {
     u->ring = kmalloc(STREAM_BUF);
@@ -570,6 +584,7 @@ static long msg_send(struct sfile *f, struct usock *u, struct usock *dst, const 
     memcpy(m->data, buf, n);
     m->len = n;
     m->from = u->uname;
+    sender_creds(scm);
     uint64_t deadline = make_deadline(u->sndtimeo_us);
     for (;;) {
         uint64_t gen = sv_poll_gen();
@@ -675,8 +690,9 @@ static long tcp_recv_some(struct sfile *f, struct usock *u, uint8_t *buf, size_t
     for (;;) {
         uint64_t gen = sv_poll_gen();
         if (!u->tcp) return -ERR_NOTCONN;
-        long k = tcp_recv(u->tcp, buf, n, 0);
-        if (k >= 0) { if (k) sv_poll_wake(); return k; }
+        bool peek = flags & MSG_PEEK;
+        long k = peek ? tcp_peek(u->tcp, buf, n) : tcp_recv(u->tcp, buf, n, 0);
+        if (k >= 0) { if (k && !peek) sv_poll_wake(); return k; }
         if (k == -1) return -ERR_CONNRESET;
         if (nonblocking(f, flags)) return -ERR_AGAIN;
         long w = sk_sleep(gen, deadline);
@@ -756,6 +772,10 @@ static long do_send(struct sfile *f, struct usock *u, const uint8_t *buf, size_t
         if (!u->peer) { raise_sigpipe(flags); return -ERR_PIPE; }
         return msg_send(f, u, u->peer, buf, n, flags, scm);
     }
+    spin_lock(&sk_lock);
+    bool creds = u->kind == K_UNIX && u->peer && u->peer->passcred;
+    spin_unlock(&sk_lock);
+    if (creds) sender_creds(scm);
     return ring_send(f, u, buf, n, flags, scm);
 }
 
@@ -769,10 +789,8 @@ static long do_recv(struct sfile *f, struct usock *u, uint8_t *buf, size_t cap, 
     if (u->kind == K_INET_STREAM && !u->loop) {
         if (u->state == SS_CONNECTING) return -ERR_AGAIN;
         if (u->state != SS_CONNECTED) return -ERR_NOTCONN;
-        long got = 0;
-        if (flags & MSG_PEEK) return -ERR_OPNOTSUPP;
-        got = tcp_recv_some(f, u, buf, cap, flags);
-        while (got > 0 && (flags & MSG_WAITALL) && (size_t)got < cap) {
+        long got = tcp_recv_some(f, u, buf, cap, flags);
+        while (got > 0 && (flags & (MSG_WAITALL | MSG_PEEK)) == MSG_WAITALL && (size_t)got < cap) {
             long k = tcp_recv_some(f, u, buf + got, cap - (size_t)got, flags);
             if (k <= 0) break;
             got += k;
@@ -1284,7 +1302,7 @@ static long do_accept(int fd, uint64_t uaddr, uint64_t ulen, int flags)
 }
 
 SC(s_accept) { return do_accept((int)r->rdi, r->rsi, r->rdx, 0); }
-SC(s_accept4) { return do_accept((int)r->rdi, r->rsi, r->rdx, (int)r->r10); }
+SC(s_accept4) { return r->r10 & ~(uint64_t)(02000000 | 04000) ? -ERR_INVAL : do_accept((int)r->rdi, r->rsi, r->rdx, (int)r->r10); }
 
 /* ------------------------------------------------------------------------
  * getsockname, getpeername, shutdown
@@ -1736,9 +1754,10 @@ static long do_recvmsg(int fd, struct msghdr *mh, int flags, struct iovec *iov, 
                 h->len = sizeof(*h) + 12;
                 h->level = SOL_SOCKET;
                 h->type = SCM_CREDENTIALS;
-                *(int *)(cb + used + sizeof(*h)) = u->peer_pid;
-                *(uint32_t *)(cb + used + sizeof(*h) + 4) = u->peer_uid;
-                *(uint32_t *)(cb + used + sizeof(*h) + 8) = u->peer_gid;
+                bool known = scm && scm->pid;
+                *(int *)(cb + used + sizeof(*h)) = known ? scm->pid : u->peer_pid;
+                *(uint32_t *)(cb + used + sizeof(*h) + 4) = known ? scm->uid : u->peer_uid;
+                *(uint32_t *)(cb + used + sizeof(*h) + 8) = known ? scm->gid : u->peer_gid;
                 used += CMSG_ALIGN(h->len);
             }
             if (used && copy_to_user(mh->control, cb, used)) rc = -ERR_FAULT;

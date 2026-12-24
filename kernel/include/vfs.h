@@ -40,6 +40,7 @@ struct vnode {
     uint32_t ino;               /* file system private (FAT: first cluster) */
     bool loaded;                /* file data / directory entries are in memory */
     uint8_t exec_kind;          /* for vfs_is_program: 0 not looked yet, 1 yes, 2 no */
+    uint16_t mode;              /* permission bits a program chose (VN_MODE_SET | bits); kept in memory only */
     uint32_t used;              /* seconds since start at the last read or write */
     bool dirty;                 /* needs writing back */
     vnode_t *alias;             /* directory this name stands for (see vfs_alias) */
@@ -69,6 +70,7 @@ struct vfs_stat {
     int type;
     size_t size;
     int64_t mtime;
+    uint32_t nlink;                 /* 0: the usual count for the type */
 };
 
 struct vfs_dirent {
@@ -115,6 +117,7 @@ int      vfs_mount(const char *path, struct fs_mount *m, uint32_t root_ino);
 int      vfs_umount(const char *path);
 int      vfs_mount_generation(void);                   /* changes on every mount/umount */
 struct fs_mount *vfs_mounts(void);
+#define VN_MODE_SET 0x8000
 bool vfs_is_program(vnode_t *vn);              /* does the file start like something that can be run? */
 uint64_t vfs_free_space(const char *path);      /* bytes; 0 if the path is not on a disk */
 struct fs_mount *vfs_mount_of(const char *path);

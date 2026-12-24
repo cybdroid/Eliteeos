@@ -551,6 +551,17 @@ long tcp_recv(tcp_sock_t *s, void *buf, size_t len, int timeout_ms)
     }
 }
 
+long tcp_peek(tcp_sock_t *s, void *buf, size_t len)
+{
+    spin_lock(&tcp_lock);
+    size_t k = MIN(len, s->rx_len);
+    uint8_t *o = buf;
+    for (size_t i = 0; i < k; i++) o[i] = s->rx[(s->rx_head + i) % RX_CAP];
+    long r = k ? (long)k : s->reset ? -1 : s->peer_fin || s->state == S_CLOSED ? 0 : -2;
+    spin_unlock(&tcp_lock);
+    return r;
+}
+
 void tcp_close(tcp_sock_t *s)
 {
     if (!s) return;

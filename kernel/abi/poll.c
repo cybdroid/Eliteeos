@@ -286,7 +286,7 @@ static long make_epoll(int flags)
 }
 
 SC(s_epoll_create) { return r->rdi ? make_epoll(0) : -ERR_INVAL; }
-SC(s_epoll_create1) { return make_epoll((int)r->rdi); }
+SC(s_epoll_create1) { return r->rdi & ~(uint64_t)02000000 ? -ERR_INVAL : make_epoll((int)r->rdi); }
 
 SC(s_epoll_ctl)
 {
@@ -475,7 +475,7 @@ static long make_eventfd(uint32_t init, int flags)
 }
 
 SC(s_eventfd) { return make_eventfd((uint32_t)r->rdi, 0); }
-SC(s_eventfd2) { return make_eventfd((uint32_t)r->rdi, (int)r->rsi); }
+SC(s_eventfd2) { return r->rsi & ~(uint64_t)(1 | (02000000 | 04000)) ? -ERR_INVAL : make_eventfd((uint32_t)r->rdi, (int)r->rsi); }
 
 /* ------------------------------------------------------------------------
  * timerfd
@@ -563,6 +563,7 @@ static const struct sfile_ops tfd_ops = { .read = tfd_read, .poll = tfd_poll, .c
 
 SC(s_timerfd_create)
 {
+    if (r->rsi & ~(uint64_t)(02000000 | 04000)) return -ERR_INVAL;
     sv_ensure_timer_thread();
     struct tfd *t = kzalloc(sizeof(*t));
     struct sfile *f = sfile_new(&tfd_ops, 2 | ((int)r->rsi & O_NONBLOCK));
@@ -704,7 +705,7 @@ static long make_signalfd(int fd, uint64_t umask, size_t size, int flags)
 }
 
 SC(s_signalfd) { return make_signalfd((int)r->rdi, r->rsi, r->rdx, 0); }
-SC(s_signalfd4) { return make_signalfd((int)r->rdi, r->rsi, r->rdx, (int)r->r10); }
+SC(s_signalfd4) { return r->r10 & ~(uint64_t)(02000000 | 04000) ? -ERR_INVAL : make_signalfd((int)r->rdi, r->rsi, r->rdx, (int)r->r10); }
 
 /* ------------------------------------------------------------------------
  * inotify: accepted, never reports anything
@@ -723,14 +724,18 @@ static long in_read(struct sfile *f, void *buf, size_t n, uint64_t *off)
 static uint32_t in_poll(struct sfile *f, uint32_t ev) { UNUSED(f); UNUSED(ev); return 0; }
 static const struct sfile_ops inotify_ops = { .read = in_read, .poll = in_poll, .name = "inotify" };
 
-SC(s_inotify_init)
+static long make_inotify(uint64_t flags)
 {
-    struct sfile *f = sfile_new(&inotify_ops, 2);
+    if (flags & ~(uint64_t)(02000000 | 04000)) return -ERR_INVAL;
+    struct sfile *f = sfile_new(&inotify_ops, 2 | (int)(flags & 04000));
     if (!f) return -ERR_NOMEM;
     strlcpy(f->path, "anon_inode:inotify", sizeof(f->path));
-    int fd = sv_fd_alloc(sv_curgrp(), f, 0, false);
+    int fd = sv_fd_alloc(sv_curgrp(), f, 0, (flags & 02000000) != 0);
     if (fd < 0) sfile_put(f);
     return fd;
 }
+
+SC(s_inotify_init) { UNUSED(r); return make_inotify(0); }
+SC(s_inotify_init1) { return make_inotify(r->rdi); }
 
 SC(s_inotify_add_watch) { static int wd; UNUSED(r); return ++wd; }

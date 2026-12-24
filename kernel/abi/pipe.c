@@ -160,7 +160,7 @@ static long make_pipe(uint64_t ufds, int flags)
 }
 
 SC(s_pipe) { return make_pipe(r->rdi, 0); }
-SC(s_pipe2) { return make_pipe(r->rdi, (int)r->rsi); }
+SC(s_pipe2) { return r->rsi & ~(uint64_t)(02000000 | 04000 | 040000 | 0200) ? -ERR_INVAL : make_pipe(r->rdi, (int)r->rsi); }
 
 /* two connected ends for kernel use (the display server, helpers) */
 struct sfile *sv_pipe_pair(struct sfile **write_end, int flags)

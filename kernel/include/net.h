@@ -62,6 +62,7 @@ int  tcp_open_count(void);
 tcp_sock_t *tcp_connect_start(uint32_t ip, uint16_t port);
 uint32_t tcp_flags(tcp_sock_t *s);
 long   tcp_send_nb(tcp_sock_t *s, const void *data, size_t len);      /* bytes taken (0: full), -1 on error */
+long tcp_peek(tcp_sock_t *s, void *buf, size_t len);   /* like tcp_recv without waiting, but the data stays */
 size_t tcp_readable(tcp_sock_t *s);
 size_t tcp_unsent(tcp_sock_t *s);
 void   tcp_shutdown_write(tcp_sock_t *s);

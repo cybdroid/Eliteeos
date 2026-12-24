@@ -559,6 +559,22 @@ static long s_clone3(struct regs *r)
     return sv_clone(r, (a.flags & ~0xFFull) | (a.exit_signal & 0xFF), sp, a.parent_tid, a.child_tid, a.tls);
 }
 
+/* "/proc/self/exe" and "/proc/<pid>/exe" name a running program: big programs start their helpers that way */
+static void proc_exe(char *path, size_t n)
+{
+    if (strncmp(path, "/proc/", 6)) return;
+    struct sv_group *g = NULL;
+    const char *p = path + 6;
+    if (!strncmp(p, "self/", 5)) { g = sv_curgrp(); p += 5; }
+    else if (!strncmp(p, "thread-self/", 12)) { g = sv_curgrp(); p += 12; }
+    else if (*p >= '0' && *p <= '9') {
+        const char *slash = strchr(p, '/');
+        g = slash ? sv_find_group(atoi(p)) : NULL;
+        if (slash) p = slash + 1;
+    }
+    if (g && !strcmp(p, "exe")) strlcpy(path, g->exe, n);
+}
+
 static long s_execve(struct regs *r)
 {
     char path[VFS_PATH_MAX];
@@ -571,6 +587,7 @@ static long s_execve(struct regs *r)
     if (envc < 0) { free_string_array(argv, argc); return envc; }
     char abs[VFS_PATH_MAX];
     vfs_resolve(sv_curgrp()->cwd, path, abs, sizeof(abs));
+    proc_exe(abs, sizeof(abs));
     char err[160] = "";
     int rc = sv_exec_file(abs, argv, envp, r, false, err, sizeof(err));
     free_string_array(argv, argc);
@@ -633,6 +650,10 @@ static long s_kill(struct regs *r)
     }
     return -ERR_PERM;
 }
+
+/* the extra information is not passed on: receivers here only need the signal */
+static long s_rt_sigqueueinfo(struct regs *r) { return (int)A0 > 0 && (int)A1 <= NSIG ? sv_kill_group((int)A0, (int)A1) : -ERR_INVAL; }
+static long s_rt_tgsigqueueinfo(struct regs *r) { return sv_kill_task((int)A0, (int)A1, (int)A2); }
 
 static long s_tkill(struct regs *r) { return sv_kill_task(0, (int)A0, (int)A1); }
 static long s_tgkill(struct regs *r)
@@ -769,10 +790,10 @@ static void build_table(void)
     T(N_fcntl, s_fcntl); T(N_flock, s_nop0); T(N_fsync, s_nop0); T(N_fdatasync, s_nop0); T(N_truncate, s_truncate);
     T(N_ftruncate, s_ftruncate); T(N_getdents, s_getdents); T(N_getdents64, s_getdents64); T(N_getcwd, s_getcwd);
     T(N_chdir, s_chdir); T(N_fchdir, s_fchdir); T(N_rename, s_rename); T(N_mkdir, s_mkdir); T(N_rmdir, s_rmdir);
-    T(N_creat, s_creat); T(N_unlink, s_unlink); T(N_readlink, s_readlink); T(N_chmod, s_nop0); T(N_fchmod, s_nop0);
+    T(N_creat, s_creat); T(N_unlink, s_unlink); T(N_readlink, s_readlink); T(N_chmod, s_chmod); T(N_fchmod, s_fchmod);
     T(N_chown, s_nop0); T(N_fchown, s_nop0); T(N_lchown, s_nop0); T(N_openat, s_openat); T(N_mkdirat, s_mkdirat);
     T(N_newfstatat, s_newfstatat); T(N_unlinkat, s_unlinkat); T(N_renameat, s_renameat); T(N_renameat2, s_renameat2);
-    T(N_readlinkat, s_readlinkat); T(N_fchmodat, s_nop0); T(N_faccessat, s_faccessat); T(N_faccessat2, s_faccessat);
+    T(N_readlinkat, s_readlinkat); T(N_fchmodat, s_fchmodat); T(N_faccessat, s_faccessat); T(N_faccessat2, s_faccessat);
     T(N_utimensat, s_nop0); T(N_utimes, s_nop0); T(N_utime, s_nop0); T(N_futimesat, s_nop0);
     T(N_dup3, s_dup3); T(N_pipe, s_pipe); T(N_pipe2, s_pipe2); T(N_statx, s_statx); T(N_statfs, s_statfs);
     T(N_fstatfs, s_fstatfs); T(N_fadvise64, s_nop0); T(N_fallocate, s_fallocate); T(N_sendfile, s_sendfile);
@@ -788,7 +809,7 @@ static void build_table(void)
     T(N_epoll_wait, s_epoll_wait); T(N_epoll_pwait, s_epoll_pwait); T(N_epoll_pwait2, s_epoll_pwait2);
     T(N_eventfd, s_eventfd); T(N_eventfd2, s_eventfd2); T(N_timerfd_create, s_timerfd_create);
     T(N_timerfd_settime, s_timerfd_settime); T(N_timerfd_gettime, s_timerfd_gettime); T(N_signalfd, s_signalfd);
-    T(N_signalfd4, s_signalfd4); T(N_inotify_init, s_inotify_init); T(N_inotify_init1, s_inotify_init);
+    T(N_signalfd4, s_signalfd4); T(N_inotify_init, s_inotify_init); T(N_inotify_init1, s_inotify_init1);
     T(N_inotify_add_watch, s_inotify_add_watch); T(N_inotify_rm_watch, s_nop0);
     /* sockets (sock.c) */
     T(N_socket, s_socket); T(N_connect, s_connect); T(N_accept, s_accept); T(N_accept4, s_accept4);
@@ -823,7 +844,7 @@ static void build_table(void)
     T(N_perf_event_open, s_eperm); T(N_bpf, s_eperm); T(N_userfaultfd, s_eperm); T(N_io_uring_setup, s_enosys);
     T(N_kcmp, s_enosys);
     /* signals */
-    T(N_kill, s_kill); T(N_tkill, s_tkill); T(N_tgkill, s_tgkill); T(N_rt_sigaction, s_rt_sigaction);
+    T(N_kill, s_kill); T(N_rt_sigqueueinfo, s_rt_sigqueueinfo); T(N_rt_tgsigqueueinfo, s_rt_tgsigqueueinfo); T(N_tkill, s_tkill); T(N_tgkill, s_tgkill); T(N_rt_sigaction, s_rt_sigaction);
     T(N_rt_sigprocmask, s_rt_sigprocmask); T(N_rt_sigreturn, s_rt_sigreturn); T(N_sigaltstack, s_sigaltstack);
     T(N_rt_sigsuspend, s_rt_sigsuspend); T(N_rt_sigpending, s_rt_sigpending); T(N_pause, s_pause);
     T(N_rt_sigtimedwait, s_rt_sigtimedwait); T(N_alarm, s_alarm); T(N_setitimer, s_setitimer); T(N_getitimer, s_getitimer);
@@ -842,6 +863,14 @@ bool sv_abi_ready(void) { return true; }
 
 static int trace_mode = -1;
 
+void sv_dump_history(struct sv_task *t)
+{
+    for (unsigned i = t->history_n > SV_HISTORY ? t->history_n - SV_HISTORY : 0; i < t->history_n; i++) {
+        const struct sv_call *h = &t->history[i % SV_HISTORY];
+        klog("sv %d.%d   before: call %u(%#lx, %#lx, %#lx) = %ld", t->g->tgid, t->tid, h->nr, h->a0, h->a1, h->a2, h->rc);
+    }
+}
+
 void sv_syscall(struct regs *r)
 {
     if (!table_ready) build_table();
@@ -857,7 +886,20 @@ void sv_syscall(struct regs *r)
     if (tr) klog("sv %d.%d: call %lu(%#lx, %#lx, %#lx, %#lx)", t->g->tgid, t->tid, nr, a[0], a[1], a[2], a[3]);
     if (nr < NSYS) rc = table[nr](r);
     else rc = -ERR_NOSYS;
+    if (trace_mode == 3) {
+        struct sv_call *h = &t->history[t->history_n++ % SV_HISTORY];
+        h->nr = (uint16_t)nr; h->a0 = a[0]; h->a1 = a[1]; h->a2 = a[2]; h->rc = rc;
+    }
     if (tr && nr != N_rt_sigreturn) klog("sv %d.%d: call %lu = %ld", t->g->tgid, t->tid, nr, rc);
+    /* abi_trace=3: only what fails (other than "not yet", "timed out" and "interrupted") */
+    if (trace_mode == 3 && rc < 0 && rc > -4096 && rc != -ERR_AGAIN && rc != -ERR_INTR && rc != -ERR_TIMEDOUT) {
+        char path[128] = "";
+        uint64_t p = nr == N_openat || nr == N_newfstatat || nr == N_faccessat || nr == N_faccessat2 || nr == N_readlinkat ||
+                     nr == N_statx || nr == N_mkdirat ? a[1]
+                     : nr == N_open || nr == N_stat || nr == N_lstat || nr == N_access || nr == N_readlink || nr == N_mkdir ? a[0] : 0;
+        if (p && strncpy_from_user(path, p, sizeof(path) - 1) < 0) path[0] = 0;
+        klog("sv %d.%d %s: call %lu(%#lx, %#lx, %#lx) %s failed %ld", t->g->tgid, t->tid, t->g->comm, nr, a[0], a[1], a[2], path, rc);
+    }
     if (nr == N_rt_sigreturn) { t->syscall_nr = -1; r->rax = (uint64_t)rc; return; }
     r->rax = (uint64_t)rc;
     if (rc != -ERR_INTR) t->syscall_nr = -1;

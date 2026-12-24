@@ -72,8 +72,18 @@ static int at_path(int dirfd, uint64_t upath, char *out, bool *empty)
  * file kinds
  * ---------------------------------------------------------------------- */
 
+static void set_mode(vnode_t *vn, uint32_t mode)
+{
+    if (vn && (vn->type == VN_DIR || vn->type == VN_FILE)) vn->mode = (uint16_t)(VN_MODE_SET | (mode & 07777));
+}
+
 static uint32_t vnode_mode(vnode_t *vn)
 {
+    if (vn->mode & VN_MODE_SET) {                           /* what a program asked for */
+        uint32_t bits = vn->mode & 07777;
+        if (vn->type == VN_DIR) return S_IFDIR | bits;
+        if (vn->type == VN_FILE) return S_IFREG | bits;
+    }
     switch (vn->type) {
     case VN_DIR: return S_IFDIR | 0755;
     case VN_DEV: return S_IFCHR | 0666;
@@ -202,6 +212,16 @@ static long dir_read(struct sfile *f, void *buf, size_t n, uint64_t *off) { UNUS
 
 const struct sfile_ops dir_ops = { .read = dir_read, .getdents = dir_getdents, .stat = dir_stat, .seek = dir_seek, .name = "dir" };
 
+/* what a shared memory file may no longer do once sealed */
+#define SEAL_SEAL   0x01                        /* no further seals */
+#define SEAL_SHRINK 0x02
+#define SEAL_GROW   0x04
+#define SEAL_WRITE  0x08
+#define SEAL_FUTURE 0x10                        /* no new writable mappings */
+#define SEAL_EXEC   0x20
+#define MFD_SEALING 0x2u
+#define MFD_NOEXEC  0x8u
+
 /* ---- /dev/null and friends are VFS device nodes; this is the descriptor that has none of those ---- */
 
 static long null_read(struct sfile *f, void *b, size_t n, uint64_t *o) { UNUSED(f); UNUSED(b); UNUSED(n); UNUSED(o); return 0; }
@@ -213,14 +233,48 @@ const struct sfile_ops null_ops = { .read = null_read, .write = null_write, .pol
  * open
  * ---------------------------------------------------------------------- */
 
+/* Opening "/proc/self/fd/N" is a fresh open of the same file, with the access that is asked for now: that is how
+ * programs get a read-only handle of their shared memory to pass on. Takes over the reference to `f`. */
+static struct sfile *reopen(struct sfile *f, int flags)
+{
+    struct sfile *n = NULL;
+    struct shm *s = sv_memfd_shm(f);
+    if (s) {
+        n = sfile_new(f->ops, flags);
+        if (n) { shm_get(s); n->priv = s; }
+    } else if (f->ops == &vnode_ops) {
+        n = sfile_new(f->ops, flags);
+        if (n) {
+            vfs_ref(f->vn);
+            n->vn = f->vn;
+            if ((flags & O_TRUNC) && (flags & O_ACCMODE) != 0) vfs_truncate(n->vn, 0);
+        }
+    } else {
+        return f;                                           /* pipes, terminals and the like: the same one */
+    }
+    if (n) strlcpy(n->path, f->path, sizeof(n->path));
+    sfile_put(f);
+    return n;
+}
+
+static bool names_descriptor(const char *path)
+{
+    if (!strncmp(path, "/dev/fd/", 8) || !strncmp(path, "/dev/std", 8)) return true;
+    return !strncmp(path, "/proc/", 6) && strstr(path, "/fd/");
+}
+
 int sv_open_path(struct sv_group *g, const char *path, int flags, int mode, struct sfile **out)
 {
-    UNUSED(mode);
     *out = NULL;
     struct sfile *special = NULL;
     int sp = sv_open_terminal(g, path, flags, &special);
     if (sp == 1) sp = sv_proc_path(g, path, &special);
-    if (sp == 0) { *out = special; return 0; }
+    if (sp == 0) {
+        if (names_descriptor(path)) special = reopen(special, flags);
+        if (!special) return -ERR_NOMEM;
+        *out = special;
+        return 0;
+    }
     if (sp < 0) return sp;
 
     int lerr = 0;
@@ -236,7 +290,8 @@ int sv_open_path(struct sv_group *g, const char *path, int flags, int mode, stru
         vfs_close(vn);
         return -ERR_EXIST;
     }
-    UNUSED(created);
+    /* a new file gets the bits asked for; without any "may run" bit its contents still decide that */
+    if (created && (mode & 0111) == 0 && (mode & 0666) != 0666) set_mode(vn, (uint32_t)mode & ~g->umask);
     struct sfile *f;
     if (vn->type == VN_DIR) {
         if ((flags & O_ACCMODE) != 0 && !(flags & O_PATH)) { vfs_close(vn); return -ERR_ISDIR; }
@@ -452,7 +507,7 @@ static void fill_kstat(struct kstat *k, const struct vfs_stat *st, uint32_t mode
     memset(k, 0, sizeof(*k));
     k->st_dev = 1;
     k->st_ino = ino;
-    k->st_nlink = (mode & S_IFMT) == S_IFDIR ? 2 : 1;
+    k->st_nlink = st->nlink ? st->nlink : (mode & S_IFMT) == S_IFDIR ? 2 : 1;
     k->st_mode = mode;
     k->st_uid = g->uid;
     k->st_gid = g->gid;
@@ -512,7 +567,7 @@ static long do_stat(int dirfd, uint64_t upath, uint64_t ubuf, int flags)
     bool empty;
     int rc = at_path(dirfd, upath, path, &empty);
     if (rc) return rc;
-    struct vfs_stat st;
+    struct vfs_stat st = { 0 };
     uint32_t mode;
     uint64_t ino;
     if (empty && (flags & AT_EMPTY_PATH)) {                               /* fstat through newfstatat */
@@ -536,7 +591,7 @@ SC(s_fstat)
 {
     struct sfile *f = sv_fd_get(sv_curgrp(), (int)r->rdi);
     if (!f) return -ERR_BADF;
-    struct vfs_stat st;
+    struct vfs_stat st = { 0 };
     uint32_t mode;
     uint64_t ino;
     int rc = file_stat(f, &st, &mode, &ino);
@@ -554,7 +609,7 @@ SC(s_statx)
     bool empty;
     int rc = at_path(dirfd, r->rsi, path, &empty);
     if (rc) return rc;
-    struct vfs_stat st;
+    struct vfs_stat st = { 0 };
     uint32_t mode;
     uint64_t ino;
     if (empty && (flags & AT_EMPTY_PATH)) {
@@ -571,7 +626,7 @@ SC(s_statx)
     struct sv_group *g = sv_curgrp();
     *(uint32_t *)sx = 0x7FF;                                   /* STATX_BASIC_STATS */
     *(uint32_t *)(sx + 4) = 4096;                              /* blksize */
-    *(uint32_t *)(sx + 16) = (mode & S_IFMT) == S_IFDIR ? 2 : 1;
+    *(uint32_t *)(sx + 16) = st.nlink ? st.nlink : (mode & S_IFMT) == S_IFDIR ? 2 : 1;
     *(uint32_t *)(sx + 20) = g->uid;
     *(uint32_t *)(sx + 24) = g->gid;
     *(uint16_t *)(sx + 28) = (uint16_t)mode;
@@ -630,7 +685,7 @@ static long do_access(int dirfd, uint64_t upath, int mode)
     char path[VFS_PATH_MAX];
     int rc = at_path(dirfd, upath, path, NULL);
     if (rc) return rc;
-    struct vfs_stat st;
+    struct vfs_stat st = { 0 };
     uint32_t m;
     uint64_t ino;
     rc = stat_path(path, &st, &m, &ino, false);
@@ -690,7 +745,7 @@ SC(s_chdir)
     char path[VFS_PATH_MAX];
     int rc = at_path(AT_FDCWD, r->rdi, path, NULL);
     if (rc) return rc;
-    struct vfs_stat st;
+    struct vfs_stat st = { 0 };
     uint32_t m;
     uint64_t ino;
     rc = stat_path(path, &st, &m, &ino, false);
@@ -710,18 +765,41 @@ SC(s_fchdir)
     return rc;
 }
 
-static long do_mkdir(int dirfd, uint64_t upath)
+static long do_mkdir(int dirfd, uint64_t upath, uint32_t mode)
 {
     char path[VFS_PATH_MAX];
     int rc = at_path(dirfd, upath, path, NULL);
     if (rc) return rc;
     if (vfs_lookup(path)) return -ERR_EXIST;
     rc = vfs_mkdir(path);
+    if (!rc) set_mode(vfs_lookup(path), mode & ~sv_curgrp()->umask);
     return rc;
 }
 
-SC(s_mkdir) { return do_mkdir(AT_FDCWD, r->rdi); }
-SC(s_mkdirat) { return do_mkdir((int)r->rdi, r->rsi); }
+SC(s_mkdir) { return do_mkdir(AT_FDCWD, r->rdi, (uint32_t)r->rsi); }
+SC(s_mkdirat) { return do_mkdir((int)r->rdi, r->rsi, (uint32_t)r->rdx); }
+
+static long do_chmod(int dirfd, uint64_t upath, uint32_t mode)
+{
+    char path[VFS_PATH_MAX];
+    int rc = at_path(dirfd, upath, path, NULL);
+    if (rc) return rc;
+    vnode_t *vn = vfs_lookup(path);
+    if (!vn) return -ERR_NOENT;
+    set_mode(vn, mode);
+    return 0;
+}
+
+SC(s_chmod) { return do_chmod(AT_FDCWD, r->rdi, (uint32_t)r->rsi); }
+SC(s_fchmodat) { return do_chmod((int)r->rdi, r->rsi, (uint32_t)r->rdx); }
+SC(s_fchmod)
+{
+    struct sfile *f = sv_fd_get(sv_curgrp(), (int)r->rdi);
+    if (!f) return -ERR_BADF;
+    set_mode(f->vn, (uint32_t)r->rsi);                      /* other kinds of files have nothing to remember */
+    sfile_put(f);
+    return 0;
+}
 
 static long do_unlink(int dirfd, uint64_t upath, bool dir)
 {
@@ -764,10 +842,20 @@ static long do_readlink(int dirfd, uint64_t upath, uint64_t ubuf, size_t n)
     if (rc) return rc;
     const char *target = NULL;
     char tmp[VFS_PATH_MAX];
-    if (!strcmp(path, "/proc/self/exe") || !strcmp(path, "/proc/thread-self/exe")) target = g->exe;
-    else if (!strcmp(path, "/proc/self/cwd")) target = g->cwd;
-    else if (!strncmp(path, "/proc/self/fd/", 14)) {
-        struct sfile *f = sv_fd_get(g, atoi(path + 14));
+    /* the links of a process, named by "self" or by its number */
+    const char *rest = NULL;
+    struct sv_group *who = g;
+    if (!strncmp(path, "/proc/self/", 11)) rest = path + 11;
+    else if (!strncmp(path, "/proc/thread-self/", 18)) rest = path + 18;
+    else if (!strncmp(path, "/proc/", 6) && path[6] >= '0' && path[6] <= '9') {
+        const char *slash = strchr(path + 6, '/');
+        who = slash ? sv_find_group(atoi(path + 6)) : NULL;
+        rest = who ? slash + 1 : NULL;
+    }
+    if (rest && !strcmp(rest, "exe")) target = who->exe;
+    else if (rest && !strcmp(rest, "cwd")) target = who->cwd;
+    else if (rest && !strncmp(rest, "fd/", 3)) {
+        struct sfile *f = sv_fd_get(who, atoi(rest + 3));
         if (!f) return -ERR_NOENT;
         strlcpy(tmp, f->path[0] ? f->path : "pipe:[1]", sizeof(tmp));
         sfile_put(f);
@@ -881,7 +969,7 @@ static long dup_to(int oldfd, int newfd, bool cloexec)
 SC(s_dup2) { return dup_to((int)r->rdi, (int)r->rsi, false); }
 SC(s_dup3)
 {
-    if ((int)r->rdi == (int)r->rsi) return -ERR_INVAL;
+    if ((int)r->rdi == (int)r->rsi || (r->rdx & ~(uint64_t)O_CLOEXEC)) return -ERR_INVAL;
     return dup_to((int)r->rdi, (int)r->rsi, (r->rdx & O_CLOEXEC) != 0);
 }
 
@@ -913,7 +1001,18 @@ SC(s_fcntl)
     case 6: case 7: rc = 0; break;                            /* F_SETLK, F_SETLKW: locks always succeed (single machine, advisory) */
     case 1031: rc = 65536; break;                             /* F_SETPIPE_SZ */
     case 1032: rc = 65536; break;                             /* F_GETPIPE_SZ */
-    case 1033: case 1034: rc = 0; break;                      /* seals */
+    case 1033: {                                              /* F_ADD_SEALS */
+        struct shm *s = sv_memfd_shm(f);
+        if (!s) rc = -ERR_INVAL;
+        else if (s->seals & SEAL_SEAL) rc = -ERR_PERM;
+        else { s->seals |= (uint32_t)r->rdx & 0x3F; rc = 0; }
+        break;
+    }
+    case 1034: {                                              /* F_GET_SEALS */
+        struct shm *s = sv_memfd_shm(f);
+        rc = s ? (long)s->seals : -ERR_INVAL;
+        break;
+    }
     case 8: case 9: case 10: case 11: rc = 0; break;          /* owner / signal */
     default: rc = -ERR_INVAL;
     }
@@ -1006,6 +1105,7 @@ static long memfd_write(struct sfile *f, const void *buf, size_t n, uint64_t *of
 {
     struct shm *s = f->priv;
     if (f->flags & O_APPEND) *off = s->size;
+    if ((s->seals & (SEAL_WRITE | SEAL_FUTURE)) || ((s->seals & SEAL_GROW) && *off + n > s->size)) return -ERR_PERM;
     long r = shm_write(s, *off, buf, n);
     if (r > 0) *off += (uint64_t)r;
     return r;
@@ -1020,7 +1120,12 @@ static long memfd_seek(struct sfile *f, int64_t off, int whence)
     return (long)f->off;
 }
 
-static long memfd_truncate(struct sfile *f, uint64_t size) { return shm_resize(f->priv, size); }
+static long memfd_truncate(struct sfile *f, uint64_t size)
+{
+    struct shm *s = f->priv;
+    if (((s->seals & SEAL_SHRINK) && size < s->size) || ((s->seals & SEAL_GROW) && size > s->size)) return -ERR_PERM;
+    return shm_resize(s, size);
+}
 
 static int memfd_stat(struct sfile *f, struct vfs_stat *st, uint32_t *mode, uint64_t *ino)
 {
@@ -1036,6 +1141,8 @@ static int memfd_stat(struct sfile *f, struct vfs_stat *st, uint32_t *mode, uint
 static long memfd_mmap(struct sfile *f, struct mm *m, uint64_t addr, uint64_t len, uint32_t prot, uint32_t flags, bool fixed, uint64_t off)
 {
     struct shm *s = f->priv;
+    if ((f->flags & O_ACCMODE) == 0 && (prot & VM_WRITE) && (flags & VM_SHARED)) return -ERR_ACCES;
+    if ((s->seals & (SEAL_WRITE | SEAL_FUTURE)) && (prot & VM_WRITE) && (flags & VM_SHARED)) return -ERR_PERM;
     if (off + len > ALIGN_UP(s->size, PAGE_SIZE) && (flags & VM_SHARED)) {
         if (shm_resize(s, off + len) && 0) return -ERR_NOMEM;     /* a mapping past the end is allowed; those pages fault (SIGBUS) */
     }
@@ -1054,9 +1161,9 @@ static const struct sfile_ops memfd_ops = {
 
 struct sfile *sv_memfd_new(const char *name, uint32_t flags)
 {
-    UNUSED(flags);
     struct shm *s = shm_new(0, name);
     if (!s) return NULL;
+    s->seals = flags & MFD_NOEXEC ? SEAL_EXEC : flags & MFD_SEALING ? 0 : SEAL_SEAL;
     struct sfile *f = sfile_new(&memfd_ops, 2);
     if (!f) { shm_put(s); return NULL; }
     f->priv = s;
@@ -1066,6 +1173,9 @@ struct sfile *sv_memfd_new(const char *name, uint32_t flags)
 
 SC(s_memfd_create)
 {
+    /* close-on-exec, sealing, huge pages, not executable, executable; anything else is a mistake - and some
+     * programs make that mistake on purpose to find out whether the call is real */
+    if ((r->rsi & ~0x1Full) || (r->rsi & (MFD_NOEXEC | 0x10)) == (MFD_NOEXEC | 0x10)) return -ERR_INVAL;
     char name[64];
     if (strncpy_from_user(name, r->rdi, sizeof(name)) < 0) return -ERR_FAULT;
     struct sfile *f = sv_memfd_new(name, (uint32_t)r->rsi);

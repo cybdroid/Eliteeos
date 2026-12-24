@@ -578,6 +578,7 @@ int vfs_stat(const char *path, struct vfs_stat *st)
         st->type = n->type;
         st->size = n->size;
         st->mtime = n->mtime;
+        st->nlink = 0;
     }
     mutex_unlock(&vfs_mtx);
     return n ? 0 : E_NOENT;
@@ -591,6 +592,7 @@ int vfs_lstat(const char *path, struct vfs_stat *st)
         st->type = n->type;
         st->size = n->size;
         st->mtime = n->mtime;
+        st->nlink = 0;
     }
     mutex_unlock(&vfs_mtx);
     return n ? 0 : E_NOENT;

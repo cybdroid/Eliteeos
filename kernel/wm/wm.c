@@ -839,10 +839,20 @@ void wm_set_min_size(window_t *w, int mw, int mh)
     w->min_h = mh;
 }
 
+/* a program asks for another size; while the user is sizing the window, or it fills the screen, the user wins */
 void wm_request_resize(window_t *w, int cw, int ch)
 {
     mutex_lock(&wm_mtx);
-    set_request(w, cw, ch);
+    if (drag_win != w && w->state != WS_MAXIMIZED) {
+        int bottom = SH - desktop_taskbar_h() - WIN_MARGIN;
+        cw = MIN(cw, SW - 2 * WIN_MARGIN);
+        ch = MIN(ch, bottom - title_h(w) - WIN_MARGIN);
+        wm_dirty_window(w);
+        set_request(w, cw, ch);
+        w->x = CLAMP(w->x, WIN_MARGIN, MAX(WIN_MARGIN, SW - w->req_w - WIN_MARGIN));
+        w->y = CLAMP(w->y, WIN_MARGIN, MAX(WIN_MARGIN, bottom - w->req_h - title_h(w)));
+        wm_dirty_window(w);
+    }
     mutex_unlock(&wm_mtx);
 }
 

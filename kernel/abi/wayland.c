@@ -102,6 +102,9 @@ struct wsurf {
     char title[128], app_id[64];
     int min_w, min_h;
     bool maximized, activated;
+    uint32_t sent_serial, acked_serial; /* the last configure sent and answered */
+    int seen_w, seen_h;                 /* the size the program last chose */
+    int told_w, told_h;                 /* the size it was last told there is room for */
     uint32_t deco_id;
     bool server_decor;
     struct wl_window *win;
@@ -120,6 +123,7 @@ struct wl_window {
     /* pointer and keyboard state of this window */
     struct wsurf *pointer;            /* the surface the pointer is in */
     int px, py;
+    int cw, ch;                       /* the room the window has, as last painted */
     bool keyboard;
     uint32_t mods;
 };
@@ -415,13 +419,29 @@ static void send_frame_callbacks(struct wl_client *c, struct wsurf *s)
     }
 }
 
+static void send_configure(struct wl_client *c, struct wsurf *s, int w, int h);
+
 static void paint_window(struct wl_client *c, struct wl_window *w)
 {
     struct wsurf *s = w->s;
+    rect_t g = geometry_of(s);
+    /* a size the program chose itself (not one still answering an older question) resizes the window */
+    if ((g.w != s->seen_w || g.h != s->seen_h) && s->acked_serial == s->sent_serial) {
+        s->seen_w = g.w;
+        s->seen_h = g.h;
+        wm_request_resize(w->win, g.w, g.h);
+    }
     surface_t *dst = wm_begin(w->win);
+    w->cw = dst->w;
+    w->ch = dst->h;
+    /* it wants more than there is: say how much room it has */
+    if (s->role == ROLE_TOPLEVEL && (g.w > dst->w || g.h > dst->h) && (s->told_w != dst->w || s->told_h != dst->h)) {
+        s->told_w = dst->w;
+        s->told_h = dst->h;
+        send_configure(c, s, dst->w, dst->h);
+    }
     color_t back = s->server_decor ? theme.bg : 0;
     for (int y = 0; y < dst->h; y++) memset32(dst->px + (size_t)y * dst->stride, back, (size_t)dst->w);
-    rect_t g = geometry_of(s);
     blit_surface(dst, s, -g.x, -g.y);
     draw_children(c, dst, s, c->surfaces, 0);
     wm_present(w->win);
@@ -454,7 +474,10 @@ static void send_configure(struct wl_client *c, struct wsurf *s, int w, int h)
         event(c, s->toplevel_id, 0, "iia", w / sc, h / sc, states, n * 4);
     }
     if (s->deco_id) event(c, s->deco_id, 0, "u", s->server_decor ? 2 : 1);
-    if (s->xdg_id) event(c, s->xdg_id, 0, "u", next_serial());
+    if (s->xdg_id) {
+        s->sent_serial = next_serial();
+        event(c, s->xdg_id, 0, "u", s->sent_serial);
+    }
 }
 
 /* ------------------------------------------------------------------------
@@ -568,8 +591,9 @@ static void window_event(struct wl_client *c, struct wl_window *w, const struct 
     struct wsurf *s = w->s;
     switch (ev->type) {
     case EV_RESIZE: {
-        rect_t g = geometry_of(s);
-        if (ev->x != g.w || ev->y != g.h) send_configure(c, s, ev->x, ev->y);
+        w->cw = ev->x;
+        w->ch = ev->y;
+        send_configure(c, s, ev->x, ev->y);
         w->dirty = true;
         break;
     }
@@ -580,7 +604,7 @@ static void window_event(struct wl_client *c, struct wl_window *w, const struct 
     case EV_FOCUS: case EV_BLUR:
         s->activated = ev->type == EV_FOCUS;
         keyboard_focus(c, w, s->activated);
-        { rect_t g = geometry_of(s); send_configure(c, s, g.w, g.h); }
+        { rect_t g = geometry_of(s); send_configure(c, s, w->cw ? w->cw : g.w, w->ch ? w->ch : g.h); }
         break;
     case EV_KEY_DOWN: case EV_KEY_UP:
         if (!w->keyboard) { s->activated = true; keyboard_focus(c, w, true); }
@@ -639,6 +663,8 @@ static int window_main(void *arg)
         char title[128];
         strlcpy(title, s->title[0] ? s->title : s->app_id[0] ? s->app_id : "Program", sizeof(title));
         mutex_unlock(&c->lock);
+        s->seen_w = g.w;
+        s->seen_h = g.h;
         window_t *win = wm_create(title, g.w, g.h, flags);
         mutex_lock(&c->lock);
         w->win = win;
@@ -647,6 +673,7 @@ static int window_main(void *arg)
         c->dead = true;
     } else {
         wm_set_icon(w->win, ICON_APP);
+        if (w->s && w->s->maximized) wm_toggle_maximize(w->win);   /* asked for before there was a window */
         if (w->s) wm_set_min_size(w->win, MAX(w->s->min_w * MAX(w->s->scale, 1), 64), MAX(w->s->min_h * MAX(w->s->scale, 1), 48));
         w->dirty = true;
     }
@@ -942,7 +969,7 @@ static void toplevel_request(struct wl_client *c, uint32_t id, struct wsurf *s, 
             if (w && w->win) wm_toggle_maximize(w->win);
         } else {
             rect_t g = geometry_of(s);
-            send_configure(c, s, g.w, g.h);
+            send_configure(c, s, w && w->cw ? w->cw : g.w, w && w->ch ? w->ch : g.h);
         }
         break;
     }
@@ -1173,6 +1200,8 @@ static void request(struct wl_client *c, uint32_t id, int op, struct args *a)
             s->popup_id = nid;
             s->parent = parent;
             place_popup(s, p, parent);
+        } else if (op == 4) {
+            s->acked_serial = a_u(a);
         } else if (op == 3) {
             int x = a_i(a), y = a_i(a), w = a_i(a), h = a_i(a);
             if (w > 0 && h > 0) s->geometry = R(x, y, MIN(w, WL_MAX_SURFACE), MIN(h, WL_MAX_SURFACE));

@@ -31,6 +31,7 @@ struct shm {
     uint64_t *pages;             /* physical addresses, 0 = not allocated yet */
     mutex_t lock;
     char name[32];
+    uint32_t seals;              /* what may no longer be changed (memfd) */
 };
 
 struct vma {

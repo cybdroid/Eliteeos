@@ -142,8 +142,11 @@ static void queue_programs(struct walk *w, const char *pkg)
         if (e) *e = 0;
         if (p[0] == 'F' && p[1] == ' ') {
             const char *rel = p + 2;
+            /* programs; libraries are reached through what needs them (many in opt/ are optional plug-ins) */
+            const char *base = strrchr(rel, '/');
+            bool library = base && strstr(base, ".so");
             if (!strncmp(rel, "usr/bin/", 8) || !strncmp(rel, "usr/games/", 10) || !strncmp(rel, "usr/sbin/", 9) ||
-                !strncmp(rel, "opt/", 4) || (!strncmp(rel, "usr/lib/", 8) && strstr(rel, "/bin/"))) {
+                (!library && (!strncmp(rel, "opt/", 4) || (!strncmp(rel, "usr/lib/", 8) && strstr(rel, "/bin/"))))) {
                 char path[VFS_PATH_MAX];
                 snprintf(path, sizeof(path), DEB_COMPAT_ROOT "/%s", rel);
                 if (w->tail < MAX_QUEUE) strlcpy(w->queue[w->tail++], path, VFS_PATH_MAX);

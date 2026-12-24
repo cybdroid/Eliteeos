@@ -3,6 +3,7 @@
  * handlers and signal-return code expect), default actions, faults turned into
  * signals.
  */
+#include <sys.h>
 #include <kernel.h>
 #include <cpu.h>
 #include <x86.h>
@@ -404,8 +405,11 @@ void sv_fault(struct regs *r)
     }
     t->sigsegv_addr = r->rip;
     t->sigsegv_code = code;
-    if (t->g->sig->act[sig].handler == SIG_DFL)
+    if (t->g->sig->act[sig].handler == SIG_DFL || conf_int(&sysconf, "abi_trace", 0))
+    {
         klog("abi: %s (pid %d) exception %lu at rip %#lx (error %#lx)", t->g->comm, t->g->tgid, v, r->rip, r->error);
+        sv_dump_history(t);
+    }
     spin_lock(&sv_lock);
     if ((t->blocked & SIGBIT(sig)) || t->g->sig->act[sig].handler == SIG_IGN) { t->blocked &= ~SIGBIT(sig); t->g->sig->act[sig].handler = SIG_DFL; }
     t->pending |= SIGBIT(sig);

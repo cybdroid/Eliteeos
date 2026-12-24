@@ -235,6 +235,121 @@ static int basename_comm(const char *path, char *out, size_t n)
     return 0;
 }
 
+/* What execve() needs to remember while it rewrites the argument list; big, so never on the stack */
+struct exec_args {
+    char path[VFS_PATH_MAX];                    /* the file that is finally loaded */
+    char scripts[4][VFS_PATH_MAX], interps[4][VFS_PATH_MAX], sh_args[4][128], current[VFS_PATH_MAX];
+    char **av;                                  /* NULL while the caller's list is still the one */
+    int argc;
+};
+
+/* where a chain of symbolic links ends */
+static void follow_links(const char *path, char *out, size_t n)
+{
+    strlcpy(out, path, n);
+    for (int i = 0; i < 8; i++) {
+        char mapped[VFS_PATH_MAX], target[VFS_PATH_MAX], dir[VFS_PATH_MAX];
+        const char *real = compat_map(out, mapped, sizeof(mapped));
+        int len = vfs_readlink(real, target, sizeof(target) - 1);
+        if (len <= 0) return;
+        target[len] = 0;
+        strlcpy(dir, out, sizeof(dir));
+        char *slash = strrchr(dir, '/');
+        if (slash) slash[slash == dir ? 1 : 0] = 0;
+        if (!vfs_resolve(dir, target, out, n)) return;
+    }
+}
+
+/* scripts: "#!interpreter [argument]" lines are followed until a program is reached */
+static int follow_scripts(struct exec_args *x, const char *path, char **argv, char *err, size_t errn)
+{
+    strlcpy(x->current, path, sizeof(x->current));
+    strlcpy(x->path, path, sizeof(x->path));
+    x->av = NULL;
+    x->argc = 0;
+    while (argv && argv[x->argc]) x->argc++;
+    char **av = argv;
+    for (int depth = 0; depth < 4; depth++) {
+        char mapped[VFS_PATH_MAX];
+        const char *real = compat_map(x->path, mapped, sizeof(mapped));
+        if (real != x->path) strlcpy(x->path, real, sizeof(x->path));
+        vnode_t *vn = vfs_open(x->path, false);
+        if (!vn) { if (err) snprintf(err, errn, "%s: no such file", x->path); return -ERR_NOENT; }
+        if (vn->type != VN_FILE) { vfs_close(vn); return -ERR_ACCES; }
+        char head[256];
+        long n = vfs_read(vn, 0, head, sizeof(head) - 1);
+        vfs_close(vn);
+        if (n < 2 || head[0] != '#' || head[1] != '!') return 0;
+        head[n] = 0;
+        char *nl = strchr(head, '\n');
+        if (nl) *nl = 0;
+        char *p = head + 2;
+        while (*p == ' ' || *p == '\t') p++;
+        char *interp = p;
+        while (*p && *p != ' ' && *p != '\t') p++;
+        char *arg = NULL;
+        if (*p) { *p++ = 0; while (*p == ' ' || *p == '\t') p++; if (*p) arg = p; }
+        if (!*interp) return -ERR_NOEXEC;
+        /* argv becomes: interpreter [arg] script original-args... */
+        char **nv = kzalloc(sizeof(char *) * (size_t)(x->argc + 4));
+        if (!nv) return -ERR_NOMEM;
+        int k = 0;
+        strlcpy(x->interps[depth], interp, sizeof(x->interps[depth]));
+        nv[k++] = x->interps[depth];
+        if (arg) { strlcpy(x->sh_args[depth], arg, sizeof(x->sh_args[depth])); nv[k++] = x->sh_args[depth]; }
+        strlcpy(x->scripts[depth], x->current, sizeof(x->scripts[depth]));
+        nv[k++] = x->scripts[depth];
+        for (int i = 1; i < x->argc; i++) nv[k++] = av[i];
+        nv[k] = NULL;
+        kfree(x->av);
+        x->av = av = nv;
+        x->argc = k;
+        strlcpy(x->current, interp, sizeof(x->current));
+        strlcpy(x->path, interp, sizeof(x->path));
+    }
+    return 0;
+}
+
+/*
+ * Chromium, and everything built on it, insists on a sandbox made of Linux namespaces (which do not exist
+ * here: it has to do without) and speaks X11 unless told otherwise. Such a program is recognised by the
+ * sandbox helper that lies next to its (large) main binary, and is given the two switches.
+ */
+static void chromium_switches(struct exec_args *x, char **argv)
+{
+    vnode_t *vn = vfs_lookup(x->path);
+    if (!vn || vn->size < (30u << 20)) return;
+    char dir[VFS_PATH_MAX];
+    strlcpy(dir, x->path, sizeof(dir));
+    char *slash = strrchr(dir, '/');
+    if (!slash) return;
+    *slash = 0;
+    bool helper = false;                        /* "chrome-sandbox", "msedge-sandbox" ... */
+    struct vfs_dirent de;
+    for (int i = 0; !helper && vfs_readdir(dir, i, &de) == 0; i++) {
+        size_t l = strlen(de.name);
+        helper = l > 8 && !strcmp(de.name + l - 8, "-sandbox");
+    }
+    if (!helper) return;
+    char **av = x->av ? x->av : argv;
+    bool sandbox = false, platform = false;
+    for (int i = 1; i < x->argc; i++) {
+        if (!strcmp(av[i], "--no-sandbox")) sandbox = true;
+        if (!strncmp(av[i], "--ozone-platform", 16)) platform = true;
+    }
+    char **nv = kzalloc(sizeof(char *) * (size_t)(x->argc + 3));
+    if (!nv) return;
+    static char no_sandbox[] = "--no-sandbox", wayland[] = "--ozone-platform=wayland";
+    int k = 0;
+    if (x->argc) nv[k++] = av[0];
+    if (!sandbox) nv[k++] = no_sandbox;
+    if (!platform) nv[k++] = wayland;
+    for (int i = 1; i < x->argc; i++) nv[k++] = av[i];
+    kfree(x->av);
+    x->av = nv;
+    x->argc = k;
+}
+
 /* Start a program from the kernel (the shell, the launcher): its parent is nobody, it ends when it ends. */
 struct sv_group *sv_spawn(const char *path, char **argv, char **envp, struct tty *tty, const char *cwd)
 {
@@ -242,22 +357,20 @@ struct sv_group *sv_spawn(const char *path, char **argv, char **envp, struct tty
     if (!g) return NULL;
     struct mm *mm = mm_new();
     struct sv_elf_info info;
-    char err[160];
-    int argc = 0, envc = 0;
-    while (argv && argv[argc]) argc++;
+    char err[160] = "out of memory";
+    int envc = 0;
     while (envp && envp[envc]) envc++;
-    if (!mm || sv_load_elf(mm, NULL, path, &info, err, sizeof(err))) {
-        klog("abi: cannot start %s: %s", path, mm ? err : "out of memory");
-        if (mm) mm_put(mm);
-        kfree(g->proc);
-        kfree(g);
-        return NULL;
-    }
+    struct exec_args *x = kzalloc(sizeof(*x));
+    if (!mm || !x || follow_scripts(x, path, argv, err, sizeof(err))) goto fail;
+    chromium_switches(x, argv);
+    char **av = x->av ? x->av : argv;
+    int argc = x->argc;
+    if (sv_load_elf(mm, NULL, x->path, &info, err, sizeof(err))) goto fail;
     g->uid = g->euid = session.active ? (uint32_t)session.uid : 1000;
     g->gid = g->egid = g->uid;
     uint64_t a0, a1, e0, e1;
-    uint64_t sp = sv_build_stack(mm, &info, argv, argc, envp, envc, path, g->uid, g->gid, &a0, &a1, &e0, &e1, err, sizeof(err));
-    if (!sp) { klog("abi: cannot start %s: %s", path, err); mm_put(mm); kfree(g->proc); kfree(g); return NULL; }
+    uint64_t sp = sv_build_stack(mm, &info, av, argc, envp, envc, path, g->uid, g->gid, &a0, &a1, &e0, &e1, err, sizeof(err));
+    if (!sp) goto fail;
     mm->brk_start = mm->brk = ALIGN_UP(info.top, PAGE_SIZE);
 
     g->mm = mm;
@@ -267,8 +380,10 @@ struct sv_group *sv_spawn(const char *path, char **argv, char **envp, struct tty
     g->tty = tty;
     g->pgid = g->sid = 0;
     strlcpy(g->cwd, cwd && *cwd ? cwd : "/", sizeof(g->cwd));
-    strlcpy(g->exe, path, sizeof(g->exe));
+    follow_links(x->current, g->exe, sizeof(g->exe));
     basename_comm(path, g->comm, sizeof(g->comm));
+    kfree(x->av);
+    kfree(x);
     process_t *p = g->proc;
     p->mm = mm;
     p->as = mm->as;
@@ -294,6 +409,15 @@ struct sv_group *sv_spawn(const char *path, char **argv, char **envp, struct tty
     if (start_thread(t, g->comm)) { klog("abi: no thread for %s", path); return NULL; }
     klog("abi: started '%s' (pid %d, %s)", g->comm, g->tgid, info.has_interp ? info.interp : "static");
     return g;
+
+fail:
+    klog("abi: cannot start %s: %s", path, err);
+    if (mm) mm_put(mm);
+    if (x) kfree(x->av);
+    kfree(x);
+    kfree(g->proc);
+    kfree(g);
+    return NULL;
 }
 
 /* ------------------------------------------------------------------------
@@ -416,57 +540,21 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
     UNUSED(fresh);
     struct sv_task *me = sv_cur();
     struct sv_group *g = me->g;
-    char interp_arg0[VFS_PATH_MAX];
-    /* the new argument list outlives the loop that reads the "#!" lines, so what it points to is kept here */
-    char scripts[4][VFS_PATH_MAX], sh_args[4][128], current[VFS_PATH_MAX];
-    strlcpy(current, path, sizeof(current));
-    char **av = argv;
-    char realpath[VFS_PATH_MAX];
-    strlcpy(realpath, path, sizeof(realpath));
-    int argc = 0, envc = 0;
-    while (av && av[argc]) argc++;
+    int envc = 0;
     while (envp && envp[envc]) envc++;
 
-    /* scripts: "#!interpreter [argument]" */
-    char **newav = NULL;
-    for (int depth = 0; depth < 4; depth++) {
-        char mapped[VFS_PATH_MAX];
-        const char *real = compat_map(realpath, mapped, sizeof(mapped));
-        if (real != realpath) strlcpy(realpath, real, sizeof(realpath));
-        vnode_t *vn = vfs_open(realpath, false);
-        if (!vn) { if (err) snprintf(err, errn, "%s: no such file", realpath); kfree(newav); return -ERR_NOENT; }
-        if (vn->type != VN_FILE) { vfs_close(vn); kfree(newav); return -ERR_ACCES; }
-        char head[256];
-        long n = vfs_read(vn, 0, head, sizeof(head) - 1);
-        vfs_close(vn);
-        if (n < 2 || head[0] != '#' || head[1] != '!') break;
-        head[n] = 0;
-        char *nl = strchr(head, '\n');
-        if (nl) *nl = 0;
-        char *p = head + 2;
-        while (*p == ' ' || *p == '\t') p++;
-        char *interp = p;
-        while (*p && *p != ' ' && *p != '\t') p++;
-        char *arg = NULL;
-        if (*p) { *p++ = 0; while (*p == ' ' || *p == '\t') p++; if (*p) arg = p; }
-        if (!*interp) { kfree(newav); return -ERR_NOEXEC; }
-        /* argv becomes: interpreter [arg] script original-args... */
-        char **nv = kzalloc(sizeof(char *) * (size_t)(argc + 4));
-        int k = 0;
-        strlcpy(interp_arg0, interp, sizeof(interp_arg0));
-        nv[k++] = interp_arg0;
-        if (arg) { strlcpy(sh_args[depth], arg, sizeof(sh_args[depth])); nv[k++] = sh_args[depth]; }
-        strlcpy(scripts[depth], current, sizeof(scripts[depth]));
-        nv[k++] = scripts[depth];
-        for (int i = 1; i < argc; i++) nv[k++] = av[i];
-        nv[k] = NULL;
-        kfree(newav);
-        newav = nv;
-        av = nv;
-        argc = k;
-        strlcpy(current, interp, sizeof(current));
-        strlcpy(realpath, interp, sizeof(realpath));
-    }
+    struct exec_args *x = kzalloc(sizeof(*x));
+    if (!x) return -ERR_NOMEM;
+    int rc = follow_scripts(x, path, argv, err, errn);
+    if (rc) { kfree(x->av); kfree(x); return rc; }
+    chromium_switches(x, argv);
+    char **av = x->av ? x->av : argv;
+    int argc = x->argc;
+    char realpath[VFS_PATH_MAX];
+    strlcpy(realpath, x->path, sizeof(realpath));
+    char exe[VFS_PATH_MAX];                                  /* what /proc/self/exe will say: the program itself */
+    follow_links(x->current, exe, sizeof(exe));
+    char **newav = x->av;
 
     struct mm *nm = mm_new();
     struct sv_elf_info info;
@@ -476,6 +564,7 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
         if (err) strlcpy(err, e2, errn);
         if (nm) mm_put(nm);
         kfree(newav);
+        kfree(x);
         return r;
     }
     uint64_t a0, a1, e0, e1;
@@ -485,6 +574,7 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
         if (err) strlcpy(err, e2, errn);
         mm_put(nm);
         kfree(newav);
+        kfree(x);
         return -ERR_2BIG;
     }
     nm->brk_start = nm->brk = ALIGN_UP(info.top, PAGE_SIZE);
@@ -510,7 +600,7 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
     me->altstack_flags = 2;
     me->clear_child_tid = 0;
     g->arg_start = a0; g->arg_end = a1; g->env_start = e0; g->env_end = e1;
-    strlcpy(g->exe, realpath[0] ? path : realpath, sizeof(g->exe));
+    strlcpy(g->exe, exe, sizeof(g->exe));
     basename_comm(path, g->comm, sizeof(g->comm));
     strlcpy(p->name, g->comm, sizeof(p->name));
     thread_current()->fs_base = 0;
@@ -520,8 +610,11 @@ int sv_exec_file(const char *path, char **argv, char **envp, struct regs *regs, 
     init_fx((uint8_t *)regs - 512);
     me->syscall_nr = -1;
     vfork_release(me);                                       /* a vfork parent can go on now */
-    klog("abi: exec '%s' (pid %d, %s)", g->comm, g->tgid, info.has_interp ? info.interp : "static");
+    const char *kind = "";
+    for (int i = 1; i < argc; i++) if (!strncmp(av[i], "--type=", 7)) kind = av[i];       /* helpers of big programs */
+    klog("abi: exec '%s' (pid %d, %s) %s", g->comm, g->tgid, info.has_interp ? info.interp : "static", kind);
     kfree(newav);
+    kfree(x);
     return 0;
 }
 

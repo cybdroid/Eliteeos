@@ -177,7 +177,9 @@ void idt_init(void)
         idt[i].off_lo = a & 0xFFFF;
         idt[i].sel = GDT_KCODE;
         idt[i].ist = (i == 8 || i == 2) ? 1 : 0;
-        idt[i].type = 0x8E;           /* present, ring 0, interrupt gate */
+        /* present, interrupt gate; programs may raise the breakpoint and overflow traps themselves (int3 is how
+         * assertions stop a program) */
+        idt[i].type = (i == 3 || i == 4) ? 0xEE : 0x8E;
         idt[i].off_mid = (a >> 16) & 0xFFFF;
         idt[i].off_hi = (uint32_t)(a >> 32);
         idt[i].zero = 0;

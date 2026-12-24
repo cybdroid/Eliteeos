@@ -98,7 +98,13 @@ struct sv_files {
 
 /* ---- processes and threads ---- */
 
+/* abi_trace=3 keeps the last calls of every thread, to be printed when it crashes */
+#define SV_HISTORY 24
+struct sv_call { uint16_t nr; uint64_t a0, a1, a2; long rc; };
+
 struct sv_task {
+    struct sv_call history[SV_HISTORY];
+    unsigned history_n;
     int tid;
     struct sv_group *g;
     thread_t *thr;
@@ -184,6 +190,7 @@ NORETURN void sv_exit_task(int code, bool group);
 long sv_wait(int pid, int *status, int options, uint64_t rusage);
 void sv_return_to_user(struct regs *r);
 void sv_fault(struct regs *r);
+void sv_dump_history(struct sv_task *t);
 bool sv_signal_pending(struct sv_task *t);
 int  sv_kill_group(int tgid, int sig);
 int  sv_kill_task(int tgid, int tid, int sig);

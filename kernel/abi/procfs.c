@@ -67,6 +67,19 @@ static const struct sfile_ops text_ops = {
     .read = text_read, .seek = text_seek, .stat = text_stat, .close = text_close, .poll = text_poll, .name = "proc",
 };
 
+/* A few of these may be written to (how likely to be ended when memory is short, the name of a thread ...).
+ * Programs treat failure as fatal; nothing here needs the values. */
+static long settings_write(struct sfile *f, const void *buf, size_t n, uint64_t *off)
+{
+    UNUSED(f); UNUSED(buf); UNUSED(off);
+    return (long)n;
+}
+
+static const struct sfile_ops settings_ops = {
+    .read = text_read, .write = settings_write, .seek = text_seek, .stat = text_stat, .close = text_close, .poll = text_poll,
+    .name = "proc",
+};
+
 /* takes ownership of `data` */
 static struct sfile *text_file(char *data, size_t len, const char *path)
 {
@@ -113,9 +126,12 @@ static long vdir_getdents(struct sfile *f, uint8_t *buf, size_t cap)
 
 static int vdir_stat(struct sfile *f, struct vfs_stat *st, uint32_t *mode, uint64_t *ino)
 {
+    struct vdir *d = f->priv;
     st->type = VN_DIR;
     st->size = 0;
     st->mtime = rtc_epoch();
+    st->nlink = 2;                              /* one more per folder inside: programs count threads this way */
+    for (int i = 0; d && i < d->n; i++) if (d->types[i] == 4) st->nlink++;
     *mode = 040555;
     *ino = (uint64_t)(uintptr_t)f->priv >> 4;
     return 0;
@@ -255,11 +271,17 @@ static struct sfile *proc_pid_file(struct sv_group *g, struct sv_task *t, const 
     } else if (!strcmp(rest, "cgroup")) sb_printf(&b, "0::/\n");
     else if (!strcmp(rest, "oom_score_adj") || !strcmp(rest, "oom_adj")) sb_printf(&b, "0\n");
     else if (!strcmp(rest, "oom_score")) sb_printf(&b, "0\n");
+    else if (!strcmp(rest, "coredump_filter")) sb_printf(&b, "00000033\n");
     else if (!strcmp(rest, "loginuid")) sb_printf(&b, "%u\n", g->uid);
     else if (!strcmp(rest, "auxv")) { /* empty */ }
     else if (!strcmp(rest, "wchan")) sb_printf(&b, "0");
     else if (!strcmp(rest, "personality")) sb_printf(&b, "00000000\n");
     else { kfree(b.p); return NULL; }
+    if (!strcmp(rest, "oom_score_adj") || !strcmp(rest, "oom_adj") || !strcmp(rest, "comm") || !strcmp(rest, "coredump_filter")) {
+        struct sfile *f = text_file(b.p, b.n, full);
+        if (f) { f->ops = &settings_ops; f->flags = 2; }               /* open for reading and writing */
+        return f;
+    }
     return text_file(b.p, b.n, full);
 }
 
@@ -389,7 +411,8 @@ static struct sfile *proc_open(struct sv_group *self, const char *rest, const ch
             char *e2;
             long tid = strtol(tail + 5, &e2, 10);
             struct sv_task *tt = sv_find_task((int)tid);
-            if (tt && tt->g == g) t = tt;
+            if (!tt || tt->g != g) { *err = -ERR_NOENT; return NULL; }       /* programs wait for a thread to go */
+            t = tt;
             tail = *e2 == '/' ? e2 + 1 : e2;
         }
         struct sfile *f = proc_pid_dir(g, tail, full);
