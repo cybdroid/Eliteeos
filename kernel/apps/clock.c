@@ -1,4 +1,5 @@
 /* Clock: analogue + digital clock, stopwatch, countdown timer, calendar. */
+#include <sys.h>
 #include <wm.h>
 #include <mm.h>
 
@@ -15,9 +16,9 @@ struct clockapp {
     int cal_off;        /* months from now */
 };
 
-static const char *months[] = { "January", "February", "March", "April", "May", "June", "July", "August",
-                                "September", "October", "November", "December" };
-static const char *wdays[] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+static const char *months[] = { N_("January"), N_("February"), N_("March"), N_("April"), N_("May"), N_("June"), N_("July"), N_("August"),
+                                N_("September"), N_("October"), N_("November"), N_("December") };
+static const char *wdays[] = { N_("Sunday"), N_("Monday"), N_("Tuesday"), N_("Wednesday"), N_("Thursday"), N_("Friday"), N_("Saturday") };
 
 static void analog(surface_t *s, float cx, float cy, float r, struct datetime *dt, uint64_t ms)
 {
@@ -57,9 +58,9 @@ static void clock_paint(app_t *a, surface_t *s)
     ui_t *u = &a->ui;
     int W = s->w, H = s->h;
     gfx_clear(s, theme.bg);
-    static const char *tabs[] = { "Clock", "Stopwatch", "Timer", "Calendar" };
+    static const char *tabs[] = { N_("Clock"), N_("Stopwatch"), N_("Timer"), N_("Calendar") };
     for (int i = 0; i < 4; i++)
-        if (ui_tab(u, R(16 + i * 116, 12, 110, 32), tabs[i], c->tab == i)) c->tab = i;
+        if (ui_tab(u, R(16 + i * 116, 12, 110, 32), tr(tabs[i]), c->tab == i)) c->tab = i;
     gfx_fill(s, 0, 54, W, 1, ALPHA(0xFFFFFF, 12));
     struct datetime dt;
     rtc_now(&dt);
@@ -73,7 +74,7 @@ static void clock_paint(app_t *a, surface_t *s)
         analog(s, (float)W / 2, (float)top + 30 + r, r, &dt, now);
         snprintf(b, sizeof(b), "%02d:%02d:%02d", dt.hour, dt.minute, dt.second);
         gfx_text_center(s, font_huge, R(0, top + 40 + (int)(2 * r), W, 80), b, theme.text);
-        snprintf(b, sizeof(b), "%s, %d %s %d", wdays[dt.weekday], dt.day, months[dt.month - 1], dt.year);
+        snprintf(b, sizeof(b), tr("%s, %d %s %d"), tr(wdays[dt.weekday]), dt.day, tr(months[dt.month - 1]), dt.year);
         gfx_text_center(s, font_ui_lg, R(0, top + 118 + (int)(2 * r), W, 24), b, theme.text_dim);
         break;
     }
@@ -82,12 +83,12 @@ static void clock_paint(app_t *a, surface_t *s)
         fmt_dur(el, b, sizeof(b), true);
         gfx_text_center(s, font_huge, R(0, top + 50, W, 90), b, theme.text);
         int bx = W / 2 - 170;
-        if (ui_button(u, R(bx, top + 170, 160, 44), c->sw_running ? "Stop" : "Start", c->sw_running ? BTN_DANGER : BTN_PRIMARY)) {
+        if (ui_button(u, R(bx, top + 170, 160, 44), c->sw_running ? tr("Stop") : tr("Start"), c->sw_running ? BTN_DANGER : BTN_PRIMARY)) {
             if (c->sw_running) c->sw_acc += now - c->sw_start;
             else c->sw_start = now;
             c->sw_running = !c->sw_running;
         }
-        if (ui_button(u, R(bx + 180, top + 170, 160, 44), c->sw_running ? "Lap" : "Reset", BTN_NORMAL)) {
+        if (ui_button(u, R(bx + 180, top + 170, 160, 44), c->sw_running ? tr("Lap") : tr("Reset"), BTN_NORMAL)) {
             if (c->sw_running) {
                 if (c->nlaps == 8) { memmove(c->laps, c->laps + 1, sizeof(c->laps[0]) * 7); c->nlaps--; }
                 c->laps[c->nlaps++] = el;
@@ -96,7 +97,7 @@ static void clock_paint(app_t *a, surface_t *s)
         for (int i = 0; i < c->nlaps; i++) {
             char l[48], d[24];
             fmt_dur(c->laps[i], d, sizeof(d), true);
-            snprintf(l, sizeof(l), "Lap %d", i + 1);
+            snprintf(l, sizeof(l), tr("Lap %d"), i + 1);
             int y = top + 236 + (c->nlaps - 1 - i) * 28;
             gfx_text(s, font_ui, W / 2 - 140, y, l, theme.text_dim);
             gfx_text_right(s, font_ui_md, W / 2 + 140, y, d, theme.text);
@@ -110,7 +111,7 @@ static void clock_paint(app_t *a, surface_t *s)
             if (!left && !c->tm_done) {
                 c->tm_done = true;
                 c->tm_running = false;
-                wm_notify("Timer finished", "Your countdown is over.", ICON_CLOCK);
+                wm_notify(tr("Timer finished"), tr("Your countdown is over."), ICON_CLOCK);
             }
         } else {
             left = (uint64_t)c->tm_min * 60000;
@@ -130,13 +131,13 @@ static void clock_paint(app_t *a, surface_t *s)
                 if (ui_button(u, R(W / 2 - 250 + i * 102, by, 94, 36), p, c->tm_min == presets[i] ? BTN_PRIMARY : BTN_SUBTLE))
                     c->tm_min = presets[i];
             }
-            if (ui_button(u, R(W / 2 - 80, by + 50, 160, 42), "Start", BTN_PRIMARY)) {
+            if (ui_button(u, R(W / 2 - 80, by + 50, 160, 42), tr("Start"), BTN_PRIMARY)) {
                 c->tm_total = (uint64_t)c->tm_min * 60000;
                 c->tm_end = now + c->tm_total;
                 c->tm_running = true;
                 c->tm_done = false;
             }
-        } else if (ui_button(u, R(W / 2 - 80, by + 20, 160, 42), "Cancel", BTN_DANGER)) {
+        } else if (ui_button(u, R(W / 2 - 80, by + 20, 160, 42), tr("Cancel"), BTN_DANGER)) {
             c->tm_running = false;
         }
         break;
@@ -147,7 +148,7 @@ static void clock_paint(app_t *a, surface_t *s)
         while (m < 1) { m += 12; y--; }
         if (ui_button(u, R(24, top + 12, 40, 34), "‹", BTN_SUBTLE)) c->cal_off--;
         if (ui_button(u, R(W - 64, top + 12, 40, 34), "›", BTN_SUBTLE)) c->cal_off++;
-        snprintf(b, sizeof(b), "%s %d", months[m - 1], y);
+        snprintf(b, sizeof(b), "%s %d", tr(months[m - 1]), y);
         gfx_text_center(s, font_light, R(0, top + 8, W, 40), b, theme.text);
         static const int md[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
         int days = md[m - 1] + (m == 2 && ((y % 4 == 0 && y % 100) || y % 400 == 0));
@@ -157,9 +158,9 @@ static void clock_paint(app_t *a, surface_t *s)
         int h = (1 + 13 * (mm + 1) / 5 + yy + yy / 4 - yy / 100 + yy / 400) % 7;   /* 0 = Saturday */
         int first = (h + 5) % 7;
         int cw = (W - 48) / 7, chh = (H - top - 110) / 6;
-        static const char *wd[] = { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
+        static const char *wd[] = { N_("Mo"), N_("Tu"), N_("We"), N_("Th"), N_("Fr"), N_("Sa"), N_("Su") };
         for (int i = 0; i < 7; i++)
-            gfx_text_center(s, font_ui_md, R(24 + i * cw, top + 62, cw, 20), wd[i], i >= 5 ? theme.accent2 : theme.text_dim);
+            gfx_text_center(s, font_ui_md, R(24 + i * cw, top + 62, cw, 20), tr(wd[i]), i >= 5 ? theme.accent2 : theme.text_dim);
         for (int d = 1; d <= days; d++) {
             int idx = first + d - 1;
             rect_t r = R(24 + (idx % 7) * cw, top + 90 + (idx / 7) * chh, cw - 4, chh - 4);
@@ -189,7 +190,7 @@ int clock_main(void *arg)
     c->tm_min = 5;
     app_t a = { 0 };
     a.data = c;
-    a.win = wm_create("Clock", 560, 560, 0);
+    a.win = wm_create(N_("Clock"), 560, 560, 0);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_CLOCK);
     wm_set_timer(a.win, 50);

@@ -119,6 +119,7 @@ void wm_begin_move(window_t *w);                   /* drag it (while the left bu
 void wm_begin_resize(window_t *w, int edges);      /* edges: 1 right, 2 bottom */
 void wm_minimize(window_t *w);
 void wm_toggle_maximize(window_t *w);
+void desktop_language_changed(void);               /* translate the names on the desktop and in the menu anew */
 int  wm_screen_w(void);
 int  wm_screen_h(void);
 void wm_notify(const char *title, const char *body, int icon);

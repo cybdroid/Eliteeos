@@ -69,7 +69,7 @@ static void viewer_paint(app_t *a, surface_t *s)
     } else {
         icon_draw(s, ICON_IMAGE, W / 2 - 40, area.h / 2 - 70, 80);
         gfx_text_center(s, font_ui_lg, R(0, area.h / 2 + 20, W, 24),
-                        v->nfiles ? "Could not open this picture" : "No pictures yet - press Print Screen to take one!",
+                        v->nfiles ? tr("Could not open this picture") : tr("No pictures yet - press Print Screen to take one!"),
                         theme.text_dim);
     }
     /* bottom bar */
@@ -84,9 +84,9 @@ static void viewer_paint(app_t *a, surface_t *s)
     surface_t sub = *s;
     sub.clip = rect_intersect(s->clip, R(110, H - 56, W - 360, 56));
     gfx_text_ellipsis(&sub, font_ui, 112, H - 36, W - 380, info, theme.text_dim);
-    if (ui_button(u, R(W - 236, H - 46, 70, 36), "Fit", v->zoom == 0 ? BTN_PRIMARY : BTN_SUBTLE)) { v->zoom = 0; v->panx = v->pany = 0; }
+    if (ui_button(u, R(W - 236, H - 46, 70, 36), tr("Fit"), v->zoom == 0 ? BTN_PRIMARY : BTN_SUBTLE)) { v->zoom = 0; v->panx = v->pany = 0; }
     if (ui_button(u, R(W - 160, H - 46, 70, 36), "100%", v->zoom == 1 ? BTN_PRIMARY : BTN_SUBTLE)) v->zoom = 1;
-    if (ui_button(u, R(W - 84, H - 46, 72, 36), "Edit", BTN_SUBTLE) && v->img) {
+    if (ui_button(u, R(W - 84, H - 46, 72, 36), tr("Edit"), BTN_SUBTLE) && v->img) {
         char *p = kmalloc(VFS_PATH_MAX + 64);
         snprintf(p, VFS_PATH_MAX + 64, "%s/%s", v->dir, v->files[v->cur]);
         extern int paint_main(void *);
@@ -142,7 +142,7 @@ int imageview_main(void *arg)
     kfree(arg);
     app_t a = { 0 };
     a.data = v;
-    a.win = wm_create("Images", 820, 580, WF_RESIZABLE);
+    a.win = wm_create(N_("Images"), 820, 580, WF_RESIZABLE);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_IMAGE);
     wm_set_timer(a.win, 2000);
@@ -178,10 +178,10 @@ static void logview_paint(app_t *a, surface_t *s)
     gfx_clear(s, HEX(0x0F1120));
     gfx_fill(s, 0, 0, W, 50, theme.panel);
     rect_t fr = R(12, 8, 300, 34);
-    ui_textbox(u, fr, l->filter, sizeof(l->filter), "Filter...");
-    ui_checkbox(u, R(330, 12, 150, 26), "Follow", &l->follow);
+    ui_textbox(u, fr, l->filter, sizeof(l->filter), tr("Filter..."));
+    ui_checkbox(u, R(330, 12, 150, 26), tr("Follow"), &l->follow);
     char info[48];
-    snprintf(info, sizeof(info), "%lu bytes", l->len);
+    snprintf(info, sizeof(info), tr("%lu bytes"), l->len);
     gfx_text_right(s, font_ui, W - 14, 18, info, theme.text_faint);
 
     /* collect matching lines (pointers into buf) */
@@ -255,7 +255,7 @@ int logview_main(void *arg)
     l->follow = true;
     app_t a = { 0 };
     a.data = l;
-    a.win = wm_create("System Log", 860, 520, WF_RESIZABLE);
+    a.win = wm_create(N_("System Log"), 860, 520, WF_RESIZABLE);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_LOG);
     wm_set_timer(a.win, 1000);
@@ -300,22 +300,22 @@ static int net_worker(void *arg)
     struct netapp *n = arg;
     char ip[20];
     if (!n->host[0]) {
-        netlog(n, "Requesting an address via DHCP...");
+        netlog(n, tr("Requesting an address via DHCP..."));
         if (net_dhcp(4000)) {
             struct net_info ni;
             net_get_info(&ni);
             ip_to_str(ni.ip, ip);
-            netlog(n, "Got address %s", ip);
-        } else netlog(n, "No DHCP answer.");
+            netlog(n, tr("Got address %s"), ip);
+        } else netlog(n, tr("No DHCP answer."));
     } else {
         uint32_t a;
-        netlog(n, "Resolving %s...", n->host);
-        if (!net_resolve(n->host, &a, 3000)) { netlog(n, "Could not resolve %s", n->host); n->busy = false; return 0; }
+        netlog(n, tr("Resolving %s..."), n->host);
+        if (!net_resolve(n->host, &a, 3000)) { netlog(n, tr("Could not resolve %s"), n->host); n->busy = false; return 0; }
         ip_to_str(a, ip);
         for (int i = 0; i < 4; i++) {
             int rtt = net_ping(a, (uint16_t)i, 2000);
-            if (rtt >= 0) netlog(n, "Reply from %s: seq=%d time=%d ms", ip, i, rtt);
-            else netlog(n, "Request to %s timed out", ip);
+            if (rtt >= 0) netlog(n, tr("Reply from %s: seq=%d time=%d ms"), ip, i, rtt);
+            else netlog(n, tr("Request to %s timed out"), ip);
             sched_sleep(400);
         }
     }
@@ -390,7 +390,7 @@ int netinfo_main(void *arg)
     app_t a = { 0 };
     n->app = &a;
     a.data = n;
-    a.win = wm_create("Network", 640, 460, 0);
+    a.win = wm_create(N_("Network"), 640, 460, 0);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_NETWORK);
     wm_set_timer(a.win, 1000);

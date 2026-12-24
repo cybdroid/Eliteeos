@@ -404,7 +404,7 @@ static void draw_window(window_t *w, rect_t clip)
             }
             int max_title = f.w - (tx - f.x) - 46 * 3 - 8;
             gfx_text_ellipsis(screen, font_ui_md, tx, f.y + (TITLE_H - font_height(font_ui_md)) / 2 + 1,
-                              max_title, w->title, txt);
+                              max_title, tr(w->title), txt);       /* built-in titles follow the language */
             for (int b = 0; b < 3; b++) {
                 if (!has_button(w, b)) continue;
                 rect_t br = title_button(w, b);
@@ -1274,7 +1274,7 @@ static void handle_key(int key, bool pressed)
             mutex_unlock(&wm_mtx);
             bool ok = wm_save_screenshot(path, sizeof(path));
             mutex_lock(&wm_mtx);
-            desktop_notify(ok ? "Screenshot saved" : "Screenshot failed", ok ? path : "", ICON_IMAGE);
+            desktop_notify(ok ? tr("Screenshot saved") : tr("Screenshot failed"), ok ? path : "", ICON_IMAGE);
             return;
         }
     }

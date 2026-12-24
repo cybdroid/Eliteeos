@@ -7,11 +7,18 @@ import re
 import sys
 import glob
 
-PAT = re.compile(r'(?<![A-Za-z0-9_])(?:tr|_|N_)\(\s*"((?:[^"\\]|\\.)*)"\s*\)')
+PAT = re.compile(r'(?<![A-Za-z0-9_])(?:tr|_|N_)\(\s*((?:"(?:[^"\\\n]|\\.)*"\s*)+)\)')
+LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+# trn(n, "one", "many")
+PLURAL = re.compile(r'(?<![A-Za-z0-9_])trn\([^"]*?"((?:[^"\\\n]|\\.)*)"\s*,\s*"((?:[^"\\\n]|\\.)*)"\s*\)')
 strings = {}
 for f in sorted(glob.glob('kernel/**/*.c', recursive=True)):
-    for m in PAT.finditer(open(f, encoding='utf-8').read()):
+    text = open(f, encoding='utf-8').read()
+    for m in PAT.finditer(text):
+        strings.setdefault(''.join(LIT.findall(m.group(1))), f)       # adjacent literals are one text
+    for m in PLURAL.finditer(text):
         strings.setdefault(m.group(1), f)
+        strings.setdefault(m.group(2), f)
 
 
 for f in sorted(glob.glob('root/usr/share/applications/*.zapp')):

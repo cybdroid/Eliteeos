@@ -1,0 +1,559 @@
+#name=Nederlands
+#date=dmy-
+# English text <TAB> Nederlands
+No network adapter	Geen netwerkadapter
+Getting an address (DHCP)...	Adres ophalen (DHCP)...
+Failed	Mislukt
+Secure  ·  %s  ·  HTTP %d  ·  %lu bytes	Beveiligd  ·  %s  ·  HTTP %d  ·  %lu bytes
+Done  ·  HTTP %d  ·  %lu bytes (not encrypted)	Klaar  ·  HTTP %d  ·  %lu bytes (niet versleuteld)
+Local file  ·  %lu bytes	Lokaal bestand  ·  %lu bytes
+Home	Home
+Search or enter an address	Zoek of typ een adres
+History	Geschiedenis
+Results appear here.	Resultaten verschijnen hier.
+Calculator	Rekenmachine
+Checkmate - %s wins	Schaakmat - %s wint
+Black	Zwart
+White	Wit
+Stalemate - draw	Pat - remise
+Draw by the fifty-move rule	Remise door de 50-zettenregel
+White to move - check!	Wit aan zet - schaak!
+White to move	Wit aan zet
+Black to move - check!	Zwart aan zet - schaak!
+Black to move	Zwart aan zet
+Chess	Schaken
+thinking on %d cores...	denkt na op %d kernen...
+depth %d · mate · %lu kn/s	diepte %d · mat · %lu kn/s
+depth %d · eval %+d.%02d · %lu kn/s	diepte %d · waarde %+d.%02d · %lu kn/s
+Difficulty	Moeilijkheid
+Easy	Makkelijk
+Medium	Gemiddeld
+Hard	Moeilijk
+New (White)	Nieuw (wit)
+New (Black)	Nieuw (zwart)
+Undo	Ongedaan
+Flip board	Bord draaien
+January	januari
+February	februari
+March	maart
+April	april
+May	mei
+June	juni
+July	juli
+August	augustus
+September	september
+October	oktober
+November	november
+December	december
+Sunday	zondag
+Monday	maandag
+Tuesday	dinsdag
+Wednesday	woensdag
+Thursday	donderdag
+Friday	vrijdag
+Saturday	zaterdag
+Clock	Klok
+Stopwatch	Stopwatch
+Timer	Timer
+Calendar	Kalender
+%s, %d %s %d	%s %d %s %d
+Stop	Stop
+Start	Start
+Lap	Ronde
+Reset	Wissen
+Lap %d	Ronde %d
+Timer finished	Timer afgelopen
+Your countdown is over.	Het aftellen is klaar.
+Cancel	Annuleren
+Mo	Ma
+Tu	Di
+We	Wo
+Th	Do
+Fr	Vr
+Sa	Za
+Su	Zo
+Torus knot	Torusknoop
+Sphere	Bol
+Cube	Kubus
+%d fps  ·  %lu ms/frame	%d fps  ·  %lu ms/beeld
+%d triangles on %d cores	%d driehoeken op %d kernen
+drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause	slepen: draaien  ·  wiel: zoom  ·  1-4: model  ·  W: draadmodel  ·  spatie: pauze
+New	Nieuw
+Open	Openen
+Save	Opslaan
+Save as	Opslaan als
+Find	Zoeken
+Ln %d, Col %d	Regel %d, kol. %d
+Plain text	Platte tekst
+%d line	%d regel
+%d lines	%d regels
+Rename	Hernoemen
+Duplicate	Dupliceren
+Delete	Verwijderen
+Copy path	Pad kopiëren
+New folder	Nieuwe map
+New text file	Nieuw tekstbestand
+Open terminal here	Terminal hier openen
+Refresh	Vernieuwen
+Duplicated	Gedupliceerd
+Deleted	Verwijderd
+Path copied to the clipboard	Pad naar klembord gekopieerd
+That did not work (name taken?)	Dat lukte niet (naam in gebruik?)
+Done	Klaar
+Desktop	Bureaublad
+Documents	Documenten
+Pictures	Afbeeldingen
+Downloads	Downloads
+Programs	Programma's
+Devices	Apparaten
+Computer	Computer
+Places	Locaties
+Drives	Stations
+RAM disk	RAM-schijf
+Icons	Pictogrammen
+List	Lijst
+Name	Naam
+Size	Grootte
+Modified	Gewijzigd
+This folder is empty	Deze map is leeg
+Files	Bestanden
+%d item	%d item
+%d items	%d items
+NEXT	VOLGENDE
+HOLD  (C)	BEWAAR (C)
+SCORE	SCORE
+LINES	LIJNEN
+LEVEL	NIVEAU
+Best %d	Record %d
+arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause	pijlen: bewegen · omhoog: draaien · spatie: laten vallen · P: pauze
+Game over	Spel voorbij
+Paused	Gepauzeerd
+Press Enter to play again	Druk op Enter om opnieuw te spelen
+Press P to continue	Druk op P om verder te gaan
+Blocks	Blokken
+Score %d	Score %d
+Use the arrow keys  ·  Enter to start	Gebruik de pijltjes · Enter om te starten
+volume	volume
+Partitions without a FAT32 file system	Partities zonder FAT32-bestandssysteem
+Empty disk	Lege schijf
+The user name may use lower-case letters, digits, - and _	De gebruikersnaam mag kleine letters, cijfers, - en _ bevatten
+The computer name may use lower-case letters, digits and -	De computernaam mag kleine letters, cijfers en - bevatten
+Choose a password	Kies een wachtwoord
+The two passwords are not the same	De twee wachtwoorden zijn niet gelijk
+Install	Installeren
+Welcome	Welkom
+Language	Taal
+Time zone	Tijdzone
+Account	Account
+Disk	Schijf
+Graphics	Grafisch
+Put ZenithOS on this computer	Zet ZenithOS op deze computer
+The installer copies the running system to a disk, sets it up for you and makes the firmware start it. Afterwards the computer starts ZenithOS straight from that disk, without the USB stick.	Het installatieprogramma kopieert het draaiende systeem naar een schijf, stelt het in en laat de firmware het starten. Daarna start de computer ZenithOS rechtstreeks van die schijf, zonder de USB-stick.
+Your account	Je account
+Language, keyboard, time zone, name and password	Taal, toetsenbord, tijdzone, naam en wachtwoord
+Keep your files, or start fresh	Bestanden behouden of opnieuw beginnen
+Add to a FAT32 volume or erase the disk	Aan een FAT32-volume toevoegen of de schijf wissen
+The UEFI display, or the driver for your graphics card	Het UEFI-beeld of het stuurprogramma voor je videokaart
+No disks found. ZenithOS supports SATA (AHCI) disks.	Geen schijven gevonden. ZenithOS ondersteunt SATA-schijven (AHCI).
+Language and keyboard	Taal en toetsenbord
+Keyboard layout	Toetsenbordindeling
+Try the keyboard here:	Probeer het toetsenbord hier:
+Where are you?	Waar ben je?
+Search a city or country	Zoek een stad of land
+Selected	Geselecteerd
+Who are you?	Wie ben je?
+Your name	Je naam
+User name	Gebruikersnaam
+Computer name	Computernaam
+Password	Wachtwoord
+Repeat the password	Herhaal het wachtwoord
+Short: use a longer password if you can	Kort: neem liever een langer wachtwoord
+Good	Goed
+Sign in automatically at start	Automatisch aanmelden bij het opstarten
+Where should ZenithOS go?	Waar moet ZenithOS komen?
+Erase the disk and install	Schijf wissen en installeren
+Install next to the files on the FAT32 volume	Naast de bestanden op het FAT32-volume installeren
+Looking for a driver for your graphics card ...	Stuurprogramma voor je videokaart zoeken...
+no driver available yet	nog geen stuurprogramma beschikbaar
+no network, the driver cannot be looked up now	geen netwerk, het stuurprogramma kan nu niet worden gezocht
+the driver list could not be read	de lijst met stuurprogramma's kon niet worden gelezen
+No graphics adapter found	Geen videokaart gevonden
+This computer's graphics adapter	De videokaart van deze computer
+Use the graphics driver if there is one	Het grafische stuurprogramma gebruiken als het er is
+Full resolution and the monitor's full refresh rate. Downloaded once now and kept on the disk. Falls back to UEFI GOP if there is no driver.	Volledige resolutie en de hoogste verversingssnelheid van de monitor. Nu eenmaal gedownload en op de schijf bewaard. Zonder stuurprogramma wordt UEFI GOP gebruikt.
+Use the UEFI display (GOP)	Het UEFI-beeld (GOP) gebruiken
+Works on every computer; the resolution is what the firmware chose.	Werkt op elke computer; de resolutie is wat de firmware koos.
+Ready to install	Klaar om te installeren
+Keyboard	Toetsenbord
+, signs in automatically	, meldt automatisch aan
+Graphics driver if available, else UEFI GOP	Grafisch stuurprogramma indien beschikbaar, anders UEFI GOP
+UEFI display (GOP)	UEFI-beeld (GOP)
+Everything on %s will be deleted. It gets a new partition table with one FAT32 EFI System Partition.	Alles op %s wordt gewist. De schijf krijgt een nieuwe partitietabel met één FAT32 EFI-systeempartitie.
+Your files on the FAT32 volume are kept; ZenithOS is added next to them.	Je bestanden op het FAT32-volume blijven bewaard; ZenithOS komt ernaast.
+Installing...	Installeren...
+Installation failed	Installatie mislukt
+All done!	Helemaal klaar!
+Preparing the disk	Schijf voorbereiden
+Boot loader	Opstartlader
+System image	Systeemimage
+Account and settings	Account en instellingen
+Graphics driver	Grafisch stuurprogramma
+Firmware boot entry	Opstartvermelding
+Writing to disk	Naar schijf schrijven
+Restarting into ZenithOS in %d s. The installation medium can be removed.	Herstarten naar ZenithOS over %d s. Het installatiemedium kan eruit.
+Remove the installation medium, then restart.	Verwijder het installatiemedium en start opnieuw.
+Restart now	Nu opnieuw starten
+Stay	Blijven
+Back	Terug
+Erase and install	Wissen en installeren
+Next	Volgende
+Install ZenithOS	ZenithOS installeren
+Rendered in %lu ms on %d cores	Berekend in %lu ms op %d kernen
+zoom %.1fx  ·  %d iterations	zoom %.1fx · %d iteraties
+click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset	klik: inzoomen · rechtsklik: uitzoomen · slepen: verschuiven · +/-: iteraties · P: palet · R: herstellen
+Could not open this picture	Deze afbeelding kon niet worden geopend
+No pictures yet - press Print Screen to take one!	Nog geen afbeeldingen - druk op Print Screen om er een te maken!
+Fit	Passend
+Edit	Bewerken
+Images	Afbeeldingen
+Filter...	Filteren...
+Follow	Volgen
+%lu bytes	%lu bytes
+System Log	Systeemlogboek
+Link up	Verbinding actief
+Link down	Geen verbinding
+no address	geen adres
+received	ontvangen
+sent	verzonden
+No driver found a network card in this computer.	Geen stuurprogramma vond een netwerkkaart in deze computer.
+Get address	Adres ophalen
+host to ping	host om te pingen
+Get an address from the router or ping a host: the result appears here.	Haal een adres op bij de router of ping een host: het resultaat verschijnt hier.
+Connect a network card to get started.	Sluit een netwerkkaart aan om te beginnen.
+working ...	bezig...
+Network	Netwerk
+Brush	Penseel
+Eraser	Gum
+Line	Lijn
+Rect	Rechthoek
+Ellipse	Ellips
+Fill	Vullen
+Picker	Pipet
+Tools	Gereedschap
+Filled shapes	Gevulde vormen
+Colour	Kleur
+Clear	Wissen
+Picture saved	Afbeelding opgeslagen
+Paint	Tekenen
+Octave	Octaaf
+Play (%d notes)	Afspelen (%d noten)
+No sound card found - ZenithOS drives Intel HD Audio.	Geen geluidskaart gevonden - ZenithOS ondersteunt Intel HD Audio.
+Beginner	Beginner
+Intermediate	Gevorderd
+Left click opens, right click flags, click a number to open around it	Linksklik opent, rechtsklik vlagt, klik op een getal om eromheen te openen
+New game	Nieuw spel
+Minesweeper	Mijnenveger
+BEST	RECORD
+You made 2048!	Je hebt 2048 gehaald!
+Keep going	Doorspelen
+Arrow keys, WASD or drag with the mouse	Pijltjes, WASD of slepen met de muis
+Wallpaper	Achtergrond
+Generated live by the compositor	Live door de compositor gemaakt
+Accent colour	Accentkleur
+Transparency effects	Transparantie-effecten
+Animations	Animaties
+Language & region	Taal en regio
+Language, keyboard, time zone and clock	Taal, toetsenbord, tijdzone en klok
+Switch layouts with Win+Space or from the taskbar	Wissel van indeling met Win+spatie of via de taakbalk
+Set the time automatically	Tijd automatisch instellen
+Network time is off	Netwerktijd staat uit
+Synchronised with	Gesynchroniseerd met
+Waiting to contact	Wachten op contact met
+Sync now	Nu synchroniseren
+Hardware clock keeps local time	Hardwareklok loopt in lokale tijd
+Switch this on when Windows is installed next to ZenithOS.	Zet dit aan als Windows naast ZenithOS staat.
+Users	Gebruikers
+Accounts on this computer	Accounts op deze computer
+Administrator	Beheerder
+Standard user	Standaardgebruiker
+  ·  you	  ·  jij
+Add a user	Gebruiker toevoegen
+New user	Nieuwe gebruiker
+Full name	Volledige naam
+User name (lower case letters, digits)	Gebruikersnaam (kleine letters, cijfers)
+Create	Aanmaken
+The user name may only use a-z, 0-9, - and _	De gebruikersnaam mag alleen a-z, 0-9, - en _ bevatten
+The passwords are not the same	De wachtwoorden zijn niet gelijk
+That user name is taken	Die gebruikersnaam is al in gebruik
+Could not save the account	Het account kon niet worden opgeslagen
+User created	Gebruiker aangemaakt
+Protected by a password	Beveiligd met een wachtwoord
+No password: anyone can sign in	Geen wachtwoord: iedereen kan aanmelden
+Change the password	Wachtwoord wijzigen
+Current password	Huidig wachtwoord
+New password (empty = none)	Nieuw wachtwoord (leeg = geen)
+The current password is wrong	Het huidige wachtwoord is onjuist
+Password changed	Wachtwoord gewijzigd
+Remove this account	Dit account verwijderen
+Account removed (its files stay in the home folder)	Account verwijderd (de bestanden blijven in de persoonlijke map)
+No supported network adapter found.	Geen ondersteunde netwerkadapter gevonden.
+ZenithOS drives Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware and USB adapters	ZenithOS ondersteunt Intel-, Realtek-, AMD-, NE2000-, Tulip-, virtio-, VMware- en USB-adapters
+(type netcards in the Terminal). No Wi-Fi yet: plug in a phone and turn on USB tethering.	(typ netcards in de Terminal). Nog geen wifi: sluit een telefoon aan en zet USB-tethering aan.
+MAC address	MAC-adres
+Link	Verbinding
+IP address	IP-adres
+Subnet mask	Subnetmasker
+Connected	Verbonden
+Disconnected	Niet verbonden
+Not configured	Niet ingesteld
+Renew address (DHCP)	Adres vernieuwen (DHCP)
+All adapters	Alle adapters
+disconnected	niet verbonden
+configuring...	instellen...
+  (default)	  (standaard)
+Display	Beeldscherm
+Current mode	Huidige modus
+Graphics adapters	Videokaarten
+No graphics adapter found on the PCI bus.	Geen videokaart op de PCI-bus gevonden.
+Sound	Geluid
+No sound card found (ZenithOS drives Intel HD Audio)	Geen geluidskaart (ZenithOS ondersteunt Intel HD Audio)
+Mute	Dempen
+Try it	Uitproberen
+Startup	Opstarten
+Notification	Melding
+Success	Gelukt
+Error	Fout
+Open Piano	Piano openen
+Everything in the start menu	Alles in het startmenu
+Open the App Store	App Store openen
+built in	ingebouwd
+System	Systeem
+cores	kernen
+host name	hostnaam
+Apply	Toepassen
+Use letters, digits and - only	Alleen letters, cijfers en -
+Saved. It is used for new network connections.	Opgeslagen. Geldt voor nieuwe netwerkverbindingen.
+Storage	Opslag
+installed system, files are kept	geïnstalleerd systeem, bestanden blijven bewaard
+live session, nothing is kept after a restart	livesessie, na een herstart blijft niets bewaard
+About	Over
+Sign out	Afmelden
+Restart	Opnieuw starten
+Shut down	Afsluiten
+Personalization	Personalisatie
+Settings	Instellingen
+Store	Winkel
+This program has no window of its own: start it by name in the terminal	Dit programma heeft geen eigen venster: start het met zijn naam in de terminal
+This package has no program to open	Dit pakket bevat geen programma om te openen
+Refreshing the package lists	Pakketlijsten vernieuwen
+Installing	Installeren
+Removing	Verwijderen
+Remove	Verwijderen
+Update	Bijwerken
+Needs	Vereist
+Checked against the archive's checksums. Its signature is not verified.	Gecontroleerd met de controlesommen van het archief. De handtekening wordt niet gecontroleerd.
+This source is not signed by a trusted key.	Deze bron is niet met een vertrouwde sleutel ondertekend.
+What are you looking for?	Wat zoek je?
+Nothing matches your search	Niets komt overeen met je zoekopdracht
+Reading the package lists ...	Pakketlijsten lezen...
+The package sources could not be reached	De pakketbronnen waren niet bereikbaar
+No package lists yet	Nog geen pakketlijsten
+Type the name of a program into the search box above.	Typ hierboven de naam van een programma in het zoekvak.
+Try another name, or a part of it.	Probeer een andere naam of een deel ervan.
+This takes a moment.	Dit duurt even.
+Check the network connection and try again.	Controleer de netwerkverbinding en probeer het opnieuw.
+Press Refresh to read the lists from the sources.	Druk op Vernieuwen om de lijsten uit de bronnen te lezen.
+Try again	Opnieuw proberen
+Installed	Geïnstalleerd
+Get	Ophalen
+Search apps, games and drivers	Zoek apps, spellen en stuurprogramma's
+Refresh the lists	Lijsten vernieuwen
+Discover	Ontdekken
+Categories	Categorieën
+Sources	Bronnen
+Results for	Resultaten voor
+%d cores  ·  %lu MHz	%d kernen  ·  %lu MHz
+of %lu MiB	van %lu MiB
+%lu switches/s	%lu wisselingen/s
+compositor %u fps	compositor %u fps
+CPU usage per core	CPU-gebruik per kern
+last 45 seconds	laatste 45 seconden
+Memory	Geheugen
+State	Status
+Core	Kern
+%d threads  ·  %d user processes	%d threads  ·  %d gebruikersprocessen
+End process	Proces beëindigen
+Select a user process to end it	Kies een gebruikersproces om te beëindigen
+System Monitor	Systeemmonitor
+Windows key: start menu	Windows-toets: startmenu
+Ctrl+Alt+T: terminal	Ctrl+Alt+T: terminal
+Get started	Aan de slag
+%d online  ·  %lu MHz	%d actief  ·  %lu MHz
+%lu MiB total  ·  %lu MiB free	%lu MiB totaal  ·  %lu MiB vrij
+%lu h %lu min %lu s	%lu u %lu min %lu s
+%d threads  ·  %lu context switches	%d threads  ·  %lu contextwisselingen
+Everything above the firmware is part of ZenithOS: the UEFI bootloader, the kernel, memory management, SMP scheduler, drivers, the compositor and all applications.	Alles boven de firmware is onderdeel van ZenithOS: de UEFI-bootloader, de kernel, het geheugenbeheer, de SMP-scheduler, de stuurprogramma's, de compositor en alle toepassingen.
+About ZenithOS	Over ZenithOS
+Sine	Sinus
+Square	Blok
+Saw	Zaagtand
+Triangle	Driehoek
+Bell	Bel
+Organ	Orgel
+Pluck	Getokkeld
+This archive only has a placeholder for it (it wants the snap service of that system).	Dit archief heeft er alleen een plaatshouder voor (die wil de snap-dienst van dat systeem).
+needs %lu MB of space, only %lu MB are free	heeft %lu MB nodig, er is maar %lu MB vrij
+ready to install	klaar om te installeren
+already installed	al geïnstalleerd
+installs %d more package it needs, then checks that it can run	installeert nog %d benodigd pakket en controleert dan of het werkt
+installs %d more packages it needs, then checks that it can run	installeert nog %d benodigde pakketten en controleert dan of het werkt
+Could not start Plasma	Kon Plasma niet starten
+/bin/plasma is missing	/bin/plasma ontbreekt
+Nebula	Nevel
+Sunset	Zonsondergang
+Ocean	Oceaan
+Graphite	Grafiet
+Search apps, settings and files	Zoek apps, instellingen en bestanden
+All apps	Alle apps
+Pinned	Vastgezet
+CPU cores	CPU-kernen
+up	actief
+Best matches	Beste resultaten
+No results	Geen resultaten
+Lock	Vergrendelen
+Open Terminal	Terminal openen
+Next wallpaper	Volgende achtergrond
+Refresh desktop	Bureaublad vernieuwen
+Wrong password	Verkeerd wachtwoord
+No user accounts	Geen gebruikersaccounts
+Checking...	Controleren...
+Unlock	Ontgrendelen
+Sign in	Aanmelden
+Open clock and timers	Klok en timers openen
+No driver found a network card	Geen stuurprogramma vond een netwerkkaart
+Cable unplugged	Kabel niet aangesloten
+Waiting for an address	Wachten op een adres
+Quick settings	Snelle instellingen
+No sound card found	Geen geluidskaart gevonden
+Muted	Gedempt
+All settings	Alle instellingen
+Screenshot saved	Schermafdruk opgeslagen
+Screenshot failed	Schermafdruk mislukt
+Slide and merge the tiles	Schuif en voeg de tegels samen
+About this computer	Over deze computer
+Browse the web over HTTP	Surf op het web via HTTP
+Scientific calculator	Wetenschappelijke rekenmachine
+Play against a multi-core engine	Speel tegen een multicore-engine
+Clock, calendar and stopwatch	Klok, kalender en stopwatch
+Real-time software 3D renderer	Realtime 3D-renderer in software
+Text Editor	Teksteditor
+Write notes and code	Notities en code schrijven
+Browse and manage your files	Blader door je bestanden en beheer ze
+View pictures and screenshots	Afbeeldingen en schermafdrukken bekijken
+Copy the system to a disk	Het systeem naar een schijf kopiëren
+Kernel messages	Kernelmeldingen
+Fractal explorer on all CPU cores	Fractalverkenner op alle CPU-kernen
+Clear the field without a bang	Ruim het veld zonder knal
+Network status and tools	Netwerkstatus en hulpmiddelen
+Draw with brushes and colors	Tekenen met penselen en kleuren
+Play music on eight instruments	Muziek spelen op acht instrumenten
+Ring-3 user program demo	Demo van een gebruikersprogramma (ring 3)
+Personalize ZenithOS	ZenithOS aanpassen
+The classic snake game	Het klassieke slangenspel
+Find and install apps and drivers	Apps en stuurprogramma's zoeken en installeren
+Per-core CPU, memory, processes	CPU per kern, geheugen, processen
+Command line shell	Opdrachtregel
+Falling-blocks puzzle game	Puzzelspel met vallende blokken
+Tour of ZenithOS	Rondleiding door ZenithOS
+Untitled	Naamloos
+Reload	Herladen
+Nothing to undo	Niets om ongedaan te maken
+Could not save the file	Het bestand kon niet worden opgeslagen
+Saved %s	%s opgeslagen
+No such file	Bestand bestaat niet
+Not found	Niet gevonden
+Not saved yet	Nog niet opgeslagen
+Rename to	Hernoemen naar
+Folder name	Mapnaam
+File name	Bestandsnaam
+The boot files are not available (was ZenithOS started by its own loader?)	De opstartbestanden ontbreken (is ZenithOS met de eigen lader gestart?)
+The user name is not valid	De gebruikersnaam is ongeldig
+The computer name is not valid	De computernaam is ongeldig
+Unmounting the disk	Schijf ontkoppelen
+Could not unmount the disk	De schijf kon niet worden ontkoppeld
+Creating the partition table (GPT)	Partitietabel (GPT) maken
+Could not write the partition table	De partitietabel kon niet worden geschreven
+The new partition did not show up	De nieuwe partitie verscheen niet
+Formatting the EFI System Partition (FAT32)	EFI-systeempartitie formatteren (FAT32)
+Formatting failed (is the disk at least 64 MiB?)	Formatteren mislukt (is de schijf minstens 64 MiB?)
+Could not mount the new file system	Het nieuwe bestandssysteem kon niet worden aangekoppeld
+Looking for a FAT32 volume	FAT32-volume zoeken
+There is no FAT32 volume on this disk; choose \"Erase\" instead	Er is geen FAT32-volume op deze schijf; kies „Wissen“
+Could not mount the volume	Het volume kon niet worden aangekoppeld
+Could not update the partition table	De partitietabel kon niet worden bijgewerkt
+Copying the boot loader	Opstartlader kopiëren
+Could not write the boot loader	De opstartlader kon niet worden geschreven
+Copying the kernel	Kernel kopiëren
+Could not write the kernel	De kernel kon niet worden geschreven
+Copying the system image	Systeemimage kopiëren
+Could not write the system image	De systeemimage kon niet worden geschreven
+Setting up the account and the settings	Account en instellingen instellen
+Could not write the settings	De instellingen konden niet worden geschreven
+Downloading the graphics driver	Grafisch stuurprogramma downloaden
+Graphics: UEFI GOP, no driver	Grafisch: UEFI GOP, geen stuurprogramma
+The graphics driver %s could not be installed (%s). It is tried again at the first start.	Het grafische stuurprogramma %s kon niet worden geïnstalleerd (%s). Bij de eerste start wordt het opnieuw geprobeerd.
+out of memory	onvoldoende geheugen
+Graphics driver %s %s installed for %s.	Grafisch stuurprogramma %s %s geïnstalleerd voor %s.
+There is no driver for %s in the package sources; the UEFI GOP display is used.	Er is geen stuurprogramma voor %s in de pakketbronnen; het UEFI GOP-beeld wordt gebruikt.
+No network: the graphics driver is downloaded at the first start that has a connection.	Geen netwerk: het stuurprogramma wordt bij de eerste start met verbinding gedownload.
+The driver list could not be read; the driver is fetched at the first start instead.	De lijst met stuurprogramma's kon niet worden gelezen; het wordt bij de eerste start opgehaald.
+Making the firmware start ZenithOS	Firmware instellen om ZenithOS te starten
+ The firmware could not be given a boot entry; it will find the loader on the disk by itself.	 De firmware nam geen opstartvermelding aan; hij vindt de lader zelf op de schijf.
+Writing everything to the disk	Alles naar de schijf schrijven
+Writing to the disk failed	Schrijven naar de schijf mislukt
+ZenithOS is installed on %s (%s, %s)	ZenithOS is geïnstalleerd op %s (%s, %s)
+Requesting an address via DHCP...	Adres opvragen via DHCP...
+Got address %s	Adres %s gekregen
+No DHCP answer.	Geen DHCP-antwoord.
+Resolving %s...	%s opzoeken...
+Could not resolve %s	%s kon niet worden gevonden
+Reply from %s: seq=%d time=%d ms	Antwoord van %s: seq=%d tijd=%d ms
+Request to %s timed out	Verzoek aan %s verlopen
+Ode to Joy	Ode aan de vreugde
+Stop recording	Opname stoppen
+Record	Opnemen
+Cleared! Well done.	Geruimd! Goed gedaan.
+Boom. Try again?	Boem. Nog een keer?
+Games	Spellen
+Development	Ontwikkeling
+Utilities	Hulpprogramma's
+Office	Kantoor
+Drivers	Stuurprogramma's
+Uptime	Uptime
+Running	Actief
+Ready	Gereed
+Waiting	Wacht
+Exited	Gestopt
+Performance	Prestaties
+Processes	Processen
+Welcome to ZenithOS	Welkom bij ZenithOS
+True multi-core	Echt multicore
+Preemptive scheduler on every core	Preemptieve scheduler op elke kern
+Blur, shadows, fades and animations	Vervaging, schaduwen, overvloeiers en animaties
+Own bootloader	Eigen opstartlader
+UEFI loader and kernel from scratch	UEFI-lader en kernel vanaf nul
+Parallel apps	Parallelle apps
+3D and fractals on all cores	3D en fractals op alle kernen
+Ring-3 programs	Ring-3-programma's
+Isolated processes with syscalls	Geïsoleerde processen met systeemaanroepen
+TCP/IP stack	TCP/IP-stack
+DHCP, DNS, ping and HTTPS	DHCP, DNS, ping en HTTPS
+Full desktop	Volledig bureaublad
+Files, editor, paint and more	Bestanden, editor, tekenen en meer
+Blocks, Snake, chess and more	Blokken, Snake, schaken en meer
+A 64-bit operating system built from scratch	Een 64-bits besturingssysteem vanaf nul gebouwd
+Version	Versie
+Kernel build	Kernelbuild
+Cores	Kernen
+running on %d CPU core	draait op %d CPU-kern
+running on %d CPU cores	draait op %d CPU-kernen

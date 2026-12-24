@@ -3,6 +3,7 @@
  * layout: two rows per octave), eight instruments, a live oscilloscope,
  * recording and playback, and a couple of public-domain demo pieces.
  */
+#include <sys.h>
 #include <wm.h>
 #include <audio.h>
 #include <input.h>
@@ -113,7 +114,7 @@ static const struct seq_note arp[] = {
 };
 
 static const struct { const char *name; const struct seq_note *n; int count; int ms16; int wave; } demos[] = {
-    { "Ode to Joy", ode, ARRAY_SIZE(ode), 125, WAVE_PIANO },
+    { N_("Ode to Joy"), ode, ARRAY_SIZE(ode), 125, WAVE_PIANO },
     { "Für Elise", elise, ARRAY_SIZE(elise), 140, WAVE_PIANO },
     { "Arpeggio", arp, ARRAY_SIZE(arp), 110, WAVE_BELL },
 };
@@ -238,20 +239,20 @@ static void piano_paint(app_t *a, surface_t *s)
 
     /* toolbar: instruments */
     gfx_fill(s, 0, 0, W, BAR_H, theme.panel);
-    gfx_text(s, font_ui_bold, 18, 12, "Instrument", theme.text_faint);
+    gfx_text(s, font_ui_bold, 18, 12, tr("Instrument"), theme.text_faint);
     int x = 18;
     for (int i = 0; i < WAVE_COUNT; i++) {
-        int w = font_text_width(font_ui_md, wave_names[i]) + 22;
+        int w = font_text_width(font_ui_md, tr(wave_names[i])) + 22;
         rect_t r = R(x, 30, w, 26);
         bool sel = p->wave == i;
         if (ui_hover(u, r) && u->mreleased) p->wave = i;
         gfx_round_rect(s, r.x, r.y, r.w, r.h, 13, sel ? theme.accent : ui_hover(u, r) ? theme.surface2 : theme.surface);
-        gfx_text(s, font_ui_md, r.x + 11, r.y + 5, wave_names[i], sel ? 0xFFFFFFFFu : theme.text);
+        gfx_text(s, font_ui_md, r.x + 11, r.y + 5, tr(wave_names[i]), sel ? 0xFFFFFFFFu : theme.text);
         x += w + 6;
     }
     /* octave */
     int ox = W - 150;
-    gfx_text(s, font_ui_bold, ox, 12, "Octave", theme.text_faint);
+    gfx_text(s, font_ui_bold, ox, 12, tr("Octave"), theme.text_faint);
     if (ui_button(u, R(ox, 30, 30, 26), "-", BTN_NORMAL) && p->octave > -1) p->octave--;
     char ob[8];
     snprintf(ob, sizeof(ob), "%+d", p->octave);
@@ -287,7 +288,7 @@ static void piano_paint(app_t *a, surface_t *s)
     int lh = (int)((float)(side.h - 6) * lvl);
     gfx_round_rect_grad(s, side.x + 3, side.y + side.h - 3 - lh, 8, lh, 4, HEX(0xFF5C7A), HEX(0x35D69A));
     int bx = side.x + 26, bw = side.w - 26;
-    const char *rl = p->recording ? "Stop recording" : "Record";
+    const char *rl = p->recording ? tr("Stop recording") : tr("Record");
     if (ui_button(u, R(bx, side.y, bw, 32), rl, p->recording ? BTN_DANGER : BTN_NORMAL)) {
         if (p->recording) p->recording = false;
         else if (!p->playing) {
@@ -297,7 +298,7 @@ static void piano_paint(app_t *a, surface_t *s)
         }
     }
     char pl[32];
-    snprintf(pl, sizeof(pl), p->playing ? "Stop" : "Play (%d notes)", p->nrec);
+    snprintf(pl, sizeof(pl), p->playing ? tr("Stop") : tr("Play (%d notes)"), p->nrec);
     if (ui_button(u, R(bx, side.y + 38, bw, 32), pl, p->playing ? BTN_DANGER : BTN_PRIMARY)) {
         if (p->playing) p->stop = true;
         else start_play(p, 0);
@@ -312,7 +313,7 @@ static void piano_paint(app_t *a, surface_t *s)
         gfx_text(s, font_ui_md, sc.x + 34, sc.y + 12, "REC", theme.danger);
     }
     if (!audio_available())
-        gfx_text(s, font_ui_md, sc.x + 16, sc.y + sc.h - 30, "No sound card found - ZenithOS drives Intel HD Audio.", theme.warning);
+        gfx_text(s, font_ui_md, sc.x + 16, sc.y + sc.h - 30, tr("No sound card found - ZenithOS drives Intel HD Audio."), theme.warning);
 
     /* keyboard */
     rect_t kb = R(18, sc.y + sc.h + 20, W - 36, H - (sc.y + sc.h + 20) - 18);
@@ -407,7 +408,7 @@ int piano_main(void *arg)
     app_t a = { 0 };
     p->app = &a;
     a.data = p;
-    a.win = wm_create("Piano", 980, 560, WF_RESIZABLE);
+    a.win = wm_create(N_("Piano"), 980, 560, WF_RESIZABLE);
     if (!a.win) { kfree(p); return 1; }
     wm_set_icon(a.win, ICON_PIANO);
     wm_set_min_size(a.win, 760, 480);

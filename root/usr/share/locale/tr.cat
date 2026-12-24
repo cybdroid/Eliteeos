@@ -1,0 +1,577 @@
+#name=Türkçe
+#date=dmy.
+# English text <TAB> Türkçe
+No network adapter	Ağ bağdaştırıcısı yok
+Getting an address (DHCP)...	Adres alınıyor (DHCP)...
+Failed	Başarısız
+Secure  ·  %s  ·  HTTP %d  ·  %lu bytes	Güvenli  ·  %s  ·  HTTP %d  ·  %lu bayt
+Done  ·  HTTP %d  ·  %lu bytes (not encrypted)	Tamam  ·  HTTP %d  ·  %lu bayt (şifresiz)
+Local file  ·  %lu bytes	Yerel dosya  ·  %lu bayt
+Home	Ana klasör
+Search or enter an address	Arayın veya adres yazın
+History	Geçmiş
+Results appear here.	Sonuçlar burada görünür.
+Calculator	Hesap Makinesi
+Checkmate - %s wins	Şah mat - %s kazandı
+Black	Siyah
+White	Beyaz
+Stalemate - draw	Pat - berabere
+Draw by the fifty-move rule	50 hamle kuralıyla berabere
+White to move - check!	Sıra beyazda - şah!
+White to move	Sıra beyazda
+Black to move - check!	Sıra siyahta - şah!
+Black to move	Sıra siyahta
+Chess	Satranç
+thinking on %d cores...	%d çekirdekte düşünüyor...
+depth %d · mate · %lu kn/s	derinlik %d · mat · %lu kn/s
+depth %d · eval %+d.%02d · %lu kn/s	derinlik %d · değer %+d.%02d · %lu kn/s
+Difficulty	Zorluk
+Easy	Kolay
+Medium	Orta
+Hard	Zor
+New (White)	Yeni (beyaz)
+New (Black)	Yeni (siyah)
+Undo	Geri al
+Flip board	Tahtayı çevir
+January	Ocak
+February	Şubat
+March	Mart
+April	Nisan
+May	Mayıs
+June	Haziran
+July	Temmuz
+August	Ağustos
+September	Eylül
+October	Ekim
+November	Kasım
+December	Aralık
+Sunday	Pazar
+Monday	Pazartesi
+Tuesday	Salı
+Wednesday	Çarşamba
+Thursday	Perşembe
+Friday	Cuma
+Saturday	Cumartesi
+Clock	Saat
+Stopwatch	Kronometre
+Timer	Zamanlayıcı
+Calendar	Takvim
+%s, %d %s %d	%s, %d %s %d
+Stop	Durdur
+Start	Başlat
+Lap	Tur
+Reset	Sıfırla
+Lap %d	Tur %d
+Timer finished	Süre doldu
+Your countdown is over.	Geri sayım bitti.
+Cancel	İptal
+Mo	Pt
+Tu	Sa
+We	Ça
+Th	Pe
+Fr	Cu
+Sa	Ct
+Su	Pz
+Torus knot	Torus düğümü
+Sphere	Küre
+Cube	Küp
+%d fps  ·  %lu ms/frame	%d fps  ·  %lu ms/kare
+%d triangles on %d cores	%d üçgen, %d çekirdek
+drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause	sürükle: döndür  ·  tekerlek: yakınlaştır  ·  1-4: model  ·  W: tel kafes  ·  boşluk: duraklat
+New	Yeni
+Open	Aç
+Save	Kaydet
+Save as	Farklı kaydet
+Find	Bul
+Ln %d, Col %d	Satır %d, sütun %d
+Plain text	Düz metin
+%d line	%d satır
+%d lines	%d satır
+Rename	Yeniden adlandır
+Duplicate	Çoğalt
+Delete	Sil
+Copy path	Yolu kopyala
+New folder	Yeni klasör
+New text file	Yeni metin dosyası
+Open terminal here	Burada terminal aç
+Refresh	Yenile
+Duplicated	Çoğaltıldı
+Deleted	Silindi
+Path copied to the clipboard	Yol panoya kopyalandı
+That did not work (name taken?)	Olmadı (ad kullanımda mı?)
+Done	Tamam
+Desktop	Masaüstü
+Documents	Belgeler
+Pictures	Resimler
+Downloads	İndirilenler
+Programs	Programlar
+Devices	Aygıtlar
+Computer	Bilgisayar
+Places	Yerler
+Drives	Sürücüler
+RAM disk	RAM disk
+Icons	Simgeler
+List	Liste
+Name	Ad
+Size	Boyut
+Modified	Değiştirilme
+This folder is empty	Bu klasör boş
+OK	Tamam
+Files	Dosyalar
+%d item	%d öğe
+%d items	%d öğe
+NEXT	SIRADAKİ
+HOLD  (C)	SAKLA (C)
+SCORE	SKOR
+LINES	SATIR
+LEVEL	SEVİYE
+Best %d	En iyi %d
+arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause	oklar: hareket · yukarı: döndür · boşluk: bırak · P: duraklat
+Game over	Oyun bitti
+Paused	Duraklatıldı
+Press Enter to play again	Yeniden oynamak için Enter'a basın
+Press P to continue	Devam etmek için P'ye basın
+Blocks	Bloklar
+Score %d	Skor %d
+Snake	Yılan
+Use the arrow keys  ·  Enter to start	Ok tuşlarını kullanın · Başlamak için Enter
+volume	ses düzeyi
+Partitions without a FAT32 file system	FAT32 dosya sistemi olmayan bölümler
+Empty disk	Boş disk
+The user name may use lower-case letters, digits, - and _	Kullanıcı adında küçük harf, rakam, - ve _ kullanılabilir
+The computer name may use lower-case letters, digits and -	Bilgisayar adında küçük harf, rakam ve - kullanılabilir
+Choose a password	Bir parola seçin
+The two passwords are not the same	İki parola aynı değil
+Install	Kur
+Welcome	Hoş geldiniz
+Language	Dil
+Time zone	Saat dilimi
+Account	Hesap
+Disk	Disk
+Graphics	Grafik
+Put ZenithOS on this computer	ZenithOS'u bu bilgisayara kurun
+The installer copies the running system to a disk, sets it up for you and makes the firmware start it. Afterwards the computer starts ZenithOS straight from that disk, without the USB stick.	Kurulum programı çalışan sistemi bir diske kopyalar, sizin için ayarlar ve donanım yazılımının onu başlatmasını sağlar. Sonrasında bilgisayar ZenithOS'u USB bellek olmadan doğrudan o diskten başlatır.
+Your account	Hesabınız
+Language, keyboard, time zone, name and password	Dil, klavye, saat dilimi, ad ve parola
+Keep your files, or start fresh	Dosyalarınızı koruyun veya sıfırdan başlayın
+Add to a FAT32 volume or erase the disk	Bir FAT32 birimine ekleyin veya diski silin
+The UEFI display, or the driver for your graphics card	UEFI görüntüsü veya ekran kartınızın sürücüsü
+No disks found. ZenithOS supports SATA (AHCI) disks.	Disk bulunamadı. ZenithOS SATA (AHCI) diskleri destekler.
+Language and keyboard	Dil ve klavye
+Keyboard layout	Klavye düzeni
+Try the keyboard here:	Klavyeyi burada deneyin:
+Where are you?	Neredesiniz?
+Search a city or country	Şehir veya ülke arayın
+Selected	Seçilen
+Who are you?	Siz kimsiniz?
+Your name	Adınız
+User name	Kullanıcı adı
+Computer name	Bilgisayar adı
+Password	Parola
+Repeat the password	Parolayı yineleyin
+Short: use a longer password if you can	Kısa: mümkünse daha uzun bir parola kullanın
+Good	İyi
+Sign in automatically at start	Açılışta otomatik oturum aç
+Where should ZenithOS go?	ZenithOS nereye kurulsun?
+Erase the disk and install	Diski sil ve kur
+Install next to the files on the FAT32 volume	FAT32 birimindeki dosyaların yanına kur
+Looking for a driver for your graphics card ...	Ekran kartınız için sürücü aranıyor...
+no driver available yet	henüz sürücü yok
+no network, the driver cannot be looked up now	ağ yok, sürücü şu anda aranamıyor
+the driver list could not be read	sürücü listesi okunamadı
+No graphics adapter found	Ekran kartı bulunamadı
+This computer's graphics adapter	Bu bilgisayarın ekran kartı
+Use the graphics driver if there is one	Varsa grafik sürücüsünü kullan
+Full resolution and the monitor's full refresh rate. Downloaded once now and kept on the disk. Falls back to UEFI GOP if there is no driver.	Tam çözünürlük ve monitörün en yüksek yenileme hızı. Şimdi bir kez indirilir ve diskte kalır. Sürücü yoksa UEFI GOP kullanılır.
+Use the UEFI display (GOP)	UEFI görüntüsünü (GOP) kullan
+Works on every computer; the resolution is what the firmware chose.	Her bilgisayarda çalışır; çözünürlüğü donanım yazılımı belirler.
+Ready to install	Kuruluma hazır
+Keyboard	Klavye
+, signs in automatically	, otomatik oturum açar
+Graphics driver if available, else UEFI GOP	Varsa grafik sürücüsü, yoksa UEFI GOP
+UEFI display (GOP)	UEFI görüntüsü (GOP)
+Everything on %s will be deleted. It gets a new partition table with one FAT32 EFI System Partition.	%s üzerindeki her şey silinecek. Diske tek bir FAT32 EFI sistem bölümü olan yeni bir bölüm tablosu yazılacak.
+Your files on the FAT32 volume are kept; ZenithOS is added next to them.	FAT32 birimindeki dosyalarınız korunur; ZenithOS yanlarına eklenir.
+Installing...	Kuruluyor...
+Installation failed	Kurulum başarısız
+All done!	Her şey hazır!
+Preparing the disk	Disk hazırlanıyor
+Boot loader	Önyükleyici
+Kernel	Çekirdek
+System image	Sistem görüntüsü
+Account and settings	Hesap ve ayarlar
+Graphics driver	Grafik sürücüsü
+Firmware boot entry	Donanım yazılımı önyükleme girdisi
+Writing to disk	Diske yazılıyor
+Restarting into ZenithOS in %d s. The installation medium can be removed.	%d sn içinde ZenithOS yeniden başlatılıyor. Kurulum ortamı çıkarılabilir.
+Remove the installation medium, then restart.	Kurulum ortamını çıkarıp yeniden başlatın.
+Restart now	Şimdi yeniden başlat
+Stay	Kal
+Back	Geri
+Erase and install	Sil ve kur
+Next	İleri
+Install ZenithOS	ZenithOS'u kur
+Rendered in %lu ms on %d cores	%lu ms'de %d çekirdekte hesaplandı
+zoom %.1fx  ·  %d iterations	yakınlaştırma %.1fx · %d yineleme
+click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset	tıkla: yakınlaştır · sağ tık: uzaklaştır · sürükle: kaydır · +/-: yineleme · P: palet · R: sıfırla
+Could not open this picture	Bu resim açılamadı
+No pictures yet - press Print Screen to take one!	Henüz resim yok - çekmek için Print Screen'e basın!
+Fit	Sığdır
+Edit	Düzenle
+Images	Resimler
+Filter...	Süz...
+Follow	Takip et
+%lu bytes	%lu bayt
+System Log	Sistem günlüğü
+Link up	Bağlantı var
+Link down	Bağlantı yok
+no address	adres yok
+received	alınan
+sent	gönderilen
+No driver found a network card in this computer.	Hiçbir sürücü bu bilgisayarda bir ağ kartı bulamadı.
+Get address	Adres al
+host to ping	ping atılacak sunucu
+Get an address from the router or ping a host: the result appears here.	Yönlendiriciden adres alın veya bir sunucuya ping atın: sonuç burada görünür.
+Connect a network card to get started.	Başlamak için bir ağ kartı bağlayın.
+working ...	çalışıyor...
+Network	Ağ
+Brush	Fırça
+Eraser	Silgi
+Line	Çizgi
+Rect	Dikdörtgen
+Ellipse	Elips
+Fill	Doldur
+Picker	Damlalık
+Tools	Araçlar
+Filled shapes	Dolu şekiller
+Colour	Renk
+Clear	Temizle
+Picture saved	Resim kaydedildi
+Paint	Boya
+Instrument	Çalgı
+Octave	Oktav
+Play (%d notes)	Çal (%d nota)
+No sound card found - ZenithOS drives Intel HD Audio.	Ses kartı bulunamadı - ZenithOS Intel HD Audio destekler.
+Piano	Piyano
+Beginner	Başlangıç
+Intermediate	Orta
+Expert	Uzman
+Left click opens, right click flags, click a number to open around it	Sol tık açar, sağ tık bayrak koyar, sayıya tıklayınca çevresi açılır
+New game	Yeni oyun
+Minesweeper	Mayın Tarlası
+BEST	EN İYİ
+You made 2048!	2048'e ulaştınız!
+Keep going	Devam et
+Arrow keys, WASD or drag with the mouse	Ok tuşları, WASD veya fareyle sürükleyin
+Wallpaper	Duvar kâğıdı
+Generated live by the compositor	Birleştirici tarafından canlı üretilir
+Accent colour	Vurgu rengi
+Transparency effects	Saydamlık efektleri
+Animations	Canlandırmalar
+Language & region	Dil ve bölge
+Language, keyboard, time zone and clock	Dil, klavye, saat dilimi ve saat
+Switch layouts with Win+Space or from the taskbar	Düzeni Win+Boşluk ile veya görev çubuğundan değiştirin
+Set the time automatically	Saati otomatik ayarla
+Network time is off	Ağ saati kapalı
+Synchronised with	Eşitlendiği sunucu:
+Waiting to contact	Bağlantı bekleniyor:
+Sync now	Şimdi eşitle
+Hardware clock keeps local time	Donanım saati yerel saati tutar
+Switch this on when Windows is installed next to ZenithOS.	Windows, ZenithOS'un yanında kuruluysa açın.
+Users	Kullanıcılar
+Accounts on this computer	Bu bilgisayardaki hesaplar
+Administrator	Yönetici
+Standard user	Standart kullanıcı
+  ·  you	  ·  siz
+Add a user	Kullanıcı ekle
+New user	Yeni kullanıcı
+Full name	Tam ad
+User name (lower case letters, digits)	Kullanıcı adı (küçük harf, rakam)
+Create	Oluştur
+The user name may only use a-z, 0-9, - and _	Kullanıcı adında yalnızca a-z, 0-9, - ve _ olabilir
+The passwords are not the same	Parolalar aynı değil
+That user name is taken	Bu kullanıcı adı alınmış
+Could not save the account	Hesap kaydedilemedi
+User created	Kullanıcı oluşturuldu
+Protected by a password	Parola korumalı
+No password: anyone can sign in	Parola yok: herkes oturum açabilir
+Change the password	Parolayı değiştir
+Current password	Geçerli parola
+New password (empty = none)	Yeni parola (boş = yok)
+The current password is wrong	Geçerli parola yanlış
+Password changed	Parola değiştirildi
+Remove this account	Bu hesabı kaldır
+Account removed (its files stay in the home folder)	Hesap kaldırıldı (dosyaları ev klasöründe kalır)
+No supported network adapter found.	Desteklenen ağ bağdaştırıcısı bulunamadı.
+ZenithOS drives Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware and USB adapters	ZenithOS Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware ve USB bağdaştırıcılarını sürer
+(type netcards in the Terminal). No Wi-Fi yet: plug in a phone and turn on USB tethering.	(Terminal'e netcards yazın). Henüz Wi-Fi yok: bir telefon bağlayıp USB paylaşımını açın.
+Adapter	Bağdaştırıcı
+MAC address	MAC adresi
+Link	Bağlantı
+IP address	IP adresi
+Subnet mask	Alt ağ maskesi
+Gateway	Ağ geçidi
+Connected	Bağlı
+Disconnected	Bağlı değil
+Not configured	Yapılandırılmadı
+Renew address (DHCP)	Adresi yenile (DHCP)
+All adapters	Tüm bağdaştırıcılar
+disconnected	bağlı değil
+configuring...	yapılandırılıyor...
+  (default)	  (varsayılan)
+Display	Ekran
+Current mode	Geçerli kip
+Graphics adapters	Ekran kartları
+No graphics adapter found on the PCI bus.	PCI veri yolunda ekran kartı bulunamadı.
+Sound	Ses
+No sound card found (ZenithOS drives Intel HD Audio)	Ses kartı yok (ZenithOS Intel HD Audio destekler)
+Volume	Ses düzeyi
+Mute	Sessiz
+Try it	Deneyin
+Startup	Açılış
+Notification	Bildirim
+Success	Başarılı
+Error	Hata
+Open Piano	Piyanoyu aç
+Apps	Uygulamalar
+Everything in the start menu	Başlat menüsündeki her şey
+Open the App Store	Uygulama mağazasını aç
+built in	yerleşik
+System	Sistem
+cores	çekirdek
+host name	ana makine adı
+Apply	Uygula
+Use letters, digits and - only	Yalnızca harf, rakam ve - kullanın
+Saved. It is used for new network connections.	Kaydedildi. Yeni ağ bağlantılarında kullanılır.
+Storage	Depolama
+installed system, files are kept	kurulu sistem, dosyalar korunur
+live session, nothing is kept after a restart	canlı oturum, yeniden başlatınca hiçbir şey kalmaz
+About	Hakkında
+Sign out	Oturumu kapat
+Restart	Yeniden başlat
+Shut down	Kapat
+Personalization	Kişiselleştirme
+Settings	Ayarlar
+Store	Mağaza
+This program has no window of its own: start it by name in the terminal	Bu programın kendi penceresi yok: terminalde adıyla başlatın
+This package has no program to open	Bu pakette açılacak bir program yok
+Refreshing the package lists	Paket listeleri yenileniyor
+Installing	Kuruluyor
+Removing	Kaldırılıyor
+Remove	Kaldır
+Update	Güncelle
+Needs	Gerektirir
+Checked against the archive's checksums. Its signature is not verified.	Arşivin sağlama toplamlarıyla denetlendi. İmzası doğrulanmaz.
+This source is not signed by a trusted key.	Bu kaynak güvenilen bir anahtarla imzalanmamış.
+What are you looking for?	Ne arıyorsunuz?
+Nothing matches your search	Aramanızla eşleşen bir şey yok
+Reading the package lists ...	Paket listeleri okunuyor...
+The package sources could not be reached	Paket kaynaklarına ulaşılamadı
+No package lists yet	Henüz paket listesi yok
+Type the name of a program into the search box above.	Yukarıdaki arama kutusuna bir program adı yazın.
+Try another name, or a part of it.	Başka bir ad veya adın bir kısmını deneyin.
+This takes a moment.	Bu biraz sürer.
+Check the network connection and try again.	Ağ bağlantısını denetleyip yeniden deneyin.
+Press Refresh to read the lists from the sources.	Listeleri kaynaklardan okumak için Yenile'ye basın.
+Try again	Yeniden dene
+Installed	Kurulu
+Get	Al
+Search apps, games and drivers	Uygulama, oyun ve sürücü ara
+Refresh the lists	Listeleri yenile
+Discover	Keşfet
+Categories	Kategoriler
+Sources	Kaynaklar
+Results for	Sonuçlar:
+%d cores  ·  %lu MHz	%d çekirdek  ·  %lu MHz
+of %lu MiB	/ %lu MiB
+%lu switches/s	%lu geçiş/sn
+compositor %u fps	birleştirici %u fps
+CPU usage per core	Çekirdek başına CPU kullanımı
+last 45 seconds	son 45 saniye
+Memory	Bellek
+State	Durum
+Core	Çekirdek
+%d threads  ·  %d user processes	%d iş parçacığı  ·  %d kullanıcı süreci
+End process	Süreci sonlandır
+Select a user process to end it	Sonlandırmak için bir kullanıcı süreci seçin
+System Monitor	Sistem İzleyicisi
+Terminal	Terminal
+Windows key: start menu	Windows tuşu: Başlat menüsü
+Ctrl+Alt+T: terminal	Ctrl+Alt+T: terminal
+Get started	Başlayın
+%d online  ·  %lu MHz	%d etkin  ·  %lu MHz
+%lu MiB total  ·  %lu MiB free	toplam %lu MiB  ·  %lu MiB boş
+%lu h %lu min %lu s	%lu sa %lu dk %lu sn
+%d threads  ·  %lu context switches	%d iş parçacığı  ·  %lu bağlam değişimi
+Everything above the firmware is part of ZenithOS: the UEFI bootloader, the kernel, memory management, SMP scheduler, drivers, the compositor and all applications.	Donanım yazılımının üstündeki her şey ZenithOS'un parçasıdır: UEFI önyükleyici, çekirdek, bellek yönetimi, SMP zamanlayıcı, sürücüler, birleştirici ve tüm uygulamalar.
+About ZenithOS	ZenithOS hakkında
+Sine	Sinüs
+Square	Kare
+Saw	Testere
+Triangle	Üçgen
+Bell	Çan
+Organ	Org
+Pluck	Çekme tel
+This archive only has a placeholder for it (it wants the snap service of that system).	Bu arşivde bunun yalnızca bir yer tutucusu var (o sistemin snap hizmetini istiyor).
+needs %lu MB of space, only %lu MB are free	%lu MB yer gerekli, yalnızca %lu MB boş
+ready to install	kurulmaya hazır
+already installed	zaten kurulu
+installs %d more package it needs, then checks that it can run	gereken %d paketi daha kurar, sonra çalışıp çalışmadığını denetler
+installs %d more packages it needs, then checks that it can run	gereken %d paketi daha kurar, sonra çalışıp çalışmadığını denetler
+Could not start Plasma	Plasma başlatılamadı
+/bin/plasma is missing	/bin/plasma yok
+Nebula	Bulutsu
+Sunset	Gün batımı
+Ocean	Okyanus
+Graphite	Grafit
+Search apps, settings and files	Uygulama, ayar ve dosya ara
+All apps	Tüm uygulamalar
+Pinned	Sabitlenmiş
+CPU cores	CPU çekirdekleri
+up	açık
+Best matches	En iyi eşleşmeler
+No results	Sonuç yok
+Lock	Kilitle
+Open Terminal	Terminali aç
+Next wallpaper	Sonraki duvar kâğıdı
+Refresh desktop	Masaüstünü yenile
+Wrong password	Yanlış parola
+No user accounts	Kullanıcı hesabı yok
+Checking...	Denetleniyor...
+Unlock	Kilidi aç
+Sign in	Oturum aç
+Open clock and timers	Saat ve zamanlayıcıları aç
+No driver found a network card	Hiçbir sürücü ağ kartı bulamadı
+Cable unplugged	Kablo takılı değil
+Waiting for an address	Adres bekleniyor
+Quick settings	Hızlı ayarlar
+No sound card found	Ses kartı bulunamadı
+Muted	Sessize alındı
+All settings	Tüm ayarlar
+Screenshot saved	Ekran görüntüsü kaydedildi
+Screenshot failed	Ekran görüntüsü alınamadı
+Slide and merge the tiles	Kareleri kaydırıp birleştirin
+About this computer	Bu bilgisayar hakkında
+Browse the web over HTTP	Web'de HTTP ile gezinin
+Scientific calculator	Bilimsel hesap makinesi
+Play against a multi-core engine	Çok çekirdekli bir motora karşı oynayın
+Clock, calendar and stopwatch	Saat, takvim ve kronometre
+Real-time software 3D renderer	Gerçek zamanlı yazılımsal 3D işleyici
+Text Editor	Metin Düzenleyici
+Write notes and code	Not ve kod yazın
+Browse and manage your files	Dosyalarınıza göz atın ve yönetin
+View pictures and screenshots	Resimleri ve ekran görüntülerini görün
+Copy the system to a disk	Sistemi bir diske kopyalayın
+Kernel messages	Çekirdek iletileri
+Fractal explorer on all CPU cores	Tüm çekirdeklerde fraktal gezgini
+Clear the field without a bang	Sahayı patlatmadan temizleyin
+Network status and tools	Ağ durumu ve araçları
+Draw with brushes and colors	Fırça ve renklerle çizin
+Play music on eight instruments	Sekiz çalgıyla müzik çalın
+Ring-3 user program demo	Kullanıcı programı gösterimi (halka 3)
+Personalize ZenithOS	ZenithOS'u kişiselleştirin
+The classic snake game	Klasik yılan oyunu
+Find and install apps and drivers	Uygulama ve sürücü bulup kurun
+Per-core CPU, memory, processes	Çekirdek başına CPU, bellek, süreçler
+Command line shell	Komut satırı
+Falling-blocks puzzle game	Düşen bloklu bulmaca oyunu
+Tour of ZenithOS	ZenithOS turu
+Untitled	Adsız
+Reload	Yenile
+Nothing to undo	Geri alınacak bir şey yok
+Could not save the file	Dosya kaydedilemedi
+Saved %s	%s kaydedildi
+No such file	Böyle bir dosya yok
+Not found	Bulunamadı
+Not saved yet	Henüz kaydedilmedi
+Rename to	Yeni ad
+Folder name	Klasör adı
+File name	Dosya adı
+The boot files are not available (was ZenithOS started by its own loader?)	Önyükleme dosyaları yok (ZenithOS kendi yükleyicisiyle mi başlatıldı?)
+The user name is not valid	Kullanıcı adı geçersiz
+The computer name is not valid	Bilgisayar adı geçersiz
+Unmounting the disk	Disk bağlantısı kesiliyor
+Could not unmount the disk	Diskin bağlantısı kesilemedi
+Creating the partition table (GPT)	Bölüm tablosu (GPT) oluşturuluyor
+Could not write the partition table	Bölüm tablosu yazılamadı
+The new partition did not show up	Yeni bölüm görünmedi
+Formatting the EFI System Partition (FAT32)	EFI sistem bölümü biçimlendiriliyor (FAT32)
+Formatting failed (is the disk at least 64 MiB?)	Biçimlendirme başarısız (disk en az 64 MiB mi?)
+Could not mount the new file system	Yeni dosya sistemi bağlanamadı
+Looking for a FAT32 volume	FAT32 birimi aranıyor
+There is no FAT32 volume on this disk; choose \"Erase\" instead	Bu diskte FAT32 birimi yok; bunun yerine "Sil"i seçin
+Could not mount the volume	Birim bağlanamadı
+Could not update the partition table	Bölüm tablosu güncellenemedi
+Copying the boot loader	Önyükleyici kopyalanıyor
+Could not write the boot loader	Önyükleyici yazılamadı
+Copying the kernel	Çekirdek kopyalanıyor
+Could not write the kernel	Çekirdek yazılamadı
+Copying the system image	Sistem görüntüsü kopyalanıyor
+Could not write the system image	Sistem görüntüsü yazılamadı
+Setting up the account and the settings	Hesap ve ayarlar hazırlanıyor
+Could not write the settings	Ayarlar yazılamadı
+Downloading the graphics driver	Grafik sürücüsü indiriliyor
+Graphics: UEFI GOP, no driver	Grafik: UEFI GOP, sürücü yok
+The graphics driver %s could not be installed (%s). It is tried again at the first start.	%s grafik sürücüsü kurulamadı (%s). İlk açılışta yeniden denenecek.
+out of memory	bellek yetersiz
+Graphics driver %s %s installed for %s.	%s %s grafik sürücüsü %s için kuruldu.
+There is no driver for %s in the package sources; the UEFI GOP display is used.	Paket kaynaklarında %s için sürücü yok; UEFI GOP görüntüsü kullanılıyor.
+No network: the graphics driver is downloaded at the first start that has a connection.	Ağ yok: grafik sürücüsü bağlantılı ilk açılışta indirilecek.
+The driver list could not be read; the driver is fetched at the first start instead.	Sürücü listesi okunamadı; sürücü ilk açılışta alınacak.
+Making the firmware start ZenithOS	Donanım yazılımı ZenithOS'u başlatacak şekilde ayarlanıyor
+ The firmware could not be given a boot entry; it will find the loader on the disk by itself.	 Donanım yazılımı önyükleme girdisini kabul etmedi; yükleyiciyi diskte kendisi bulacak.
+Writing everything to the disk	Her şey diske yazılıyor
+Writing to the disk failed	Diske yazma başarısız
+ZenithOS is installed on %s (%s, %s)	ZenithOS %s üzerine kuruldu (%s, %s)
+Requesting an address via DHCP...	DHCP ile adres isteniyor...
+Got address %s	%s adresi alındı
+No DHCP answer.	DHCP yanıtı yok.
+Resolving %s...	%s çözümleniyor...
+Could not resolve %s	%s çözümlenemedi
+Reply from %s: seq=%d time=%d ms	%s yanıtı: seq=%d süre=%d ms
+Request to %s timed out	%s isteği zaman aşımına uğradı
+Ode to Joy	Neşeye Övgü
+Stop recording	Kaydı durdur
+Record	Kaydet
+Cleared! Well done.	Temizlendi! Aferin.
+Boom. Try again?	Güm. Bir daha?
+Games	Oyunlar
+Internet	İnternet
+Multimedia	Çoklu ortam
+Development	Geliştirme
+Utilities	Yardımcı programlar
+Office	Ofis
+Drivers	Sürücüler
+Processor	İşlemci
+Threads	İş parçacıkları
+Uptime	Çalışma süresi
+Running	Çalışıyor
+Ready	Hazır
+Waiting	Bekliyor
+Exited	Sona erdi
+Performance	Başarım
+Processes	Süreçler
+Welcome to ZenithOS	ZenithOS'a hoş geldiniz
+True multi-core	Gerçek çok çekirdek
+Preemptive scheduler on every core	Her çekirdekte kesintili zamanlayıcı
+Compositor	Birleştirici
+Blur, shadows, fades and animations	Bulanıklık, gölgeler, geçişler ve canlandırmalar
+Own bootloader	Kendi önyükleyicisi
+UEFI loader and kernel from scratch	Sıfırdan yazılmış UEFI yükleyici ve çekirdek
+Parallel apps	Koşut uygulamalar
+3D and fractals on all cores	Tüm çekirdeklerde 3D ve fraktallar
+Ring-3 programs	Halka 3 programları
+Isolated processes with syscalls	Sistem çağrılı yalıtılmış süreçler
+TCP/IP stack	TCP/IP yığını
+DHCP, DNS, ping and HTTPS	DHCP, DNS, ping ve HTTPS
+Full desktop	Eksiksiz masaüstü
+Files, editor, paint and more	Dosyalar, düzenleyici, boya ve fazlası
+Blocks, Snake, chess and more	Bloklar, Yılan, satranç ve fazlası
+A 64-bit operating system built from scratch	Sıfırdan yazılmış 64 bit bir işletim sistemi
+Version	Sürüm
+Kernel build	Çekirdek derlemesi
+Cores	Çekirdekler
+Firmware	Donanım yazılımı
+Scheduler	Zamanlayıcı
+running on %d CPU core	%d CPU çekirdeğinde çalışıyor
+running on %d CPU cores	%d CPU çekirdeğinde çalışıyor

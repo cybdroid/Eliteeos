@@ -1,0 +1,570 @@
+#name=Español
+#date=dmy/
+# English text <TAB> Español
+No network adapter	No hay adaptador de red
+Getting an address (DHCP)...	Obteniendo dirección (DHCP)...
+Failed	Error
+Secure  ·  %s  ·  HTTP %d  ·  %lu bytes	Seguro  ·  %s  ·  HTTP %d  ·  %lu bytes
+Done  ·  HTTP %d  ·  %lu bytes (not encrypted)	Listo  ·  HTTP %d  ·  %lu bytes (sin cifrar)
+Local file  ·  %lu bytes	Archivo local  ·  %lu bytes
+Home	Inicio
+Search or enter an address	Buscar o escribir una dirección
+History	Historial
+Results appear here.	Los resultados aparecen aquí.
+Calculator	Calculadora
+Checkmate - %s wins	Jaque mate - ganan las %s
+Black	Negras
+White	Blancas
+Stalemate - draw	Ahogado - tablas
+Draw by the fifty-move rule	Tablas por la regla de los 50 movimientos
+White to move - check!	Juegan blancas - ¡jaque!
+White to move	Juegan blancas
+Black to move - check!	Juegan negras - ¡jaque!
+Black to move	Juegan negras
+Chess	Ajedrez
+thinking on %d cores...	pensando en %d núcleos...
+depth %d · mate · %lu kn/s	profundidad %d · mate · %lu kn/s
+depth %d · eval %+d.%02d · %lu kn/s	profundidad %d · eval. %+d.%02d · %lu kn/s
+Difficulty	Dificultad
+Easy	Fácil
+Medium	Medio
+Hard	Difícil
+New (White)	Nueva (blancas)
+New (Black)	Nueva (negras)
+Undo	Deshacer
+Flip board	Girar tablero
+January	enero
+February	febrero
+March	marzo
+April	abril
+May	mayo
+June	junio
+July	julio
+August	agosto
+September	septiembre
+October	octubre
+November	noviembre
+December	diciembre
+Sunday	domingo
+Monday	lunes
+Tuesday	martes
+Wednesday	miércoles
+Thursday	jueves
+Friday	viernes
+Saturday	sábado
+Clock	Reloj
+Stopwatch	Cronómetro
+Timer	Temporizador
+Calendar	Calendario
+%s, %d %s %d	%s, %d de %s de %d
+Stop	Parar
+Start	Iniciar
+Lap	Vuelta
+Reset	Reiniciar
+Lap %d	Vuelta %d
+Timer finished	Temporizador terminado
+Your countdown is over.	La cuenta atrás ha terminado.
+Cancel	Cancelar
+Mo	Lu
+Tu	Ma
+We	Mi
+Th	Ju
+Fr	Vi
+Sa	Sá
+Su	Do
+Torus knot	Nudo tórico
+Torus	Toro
+Sphere	Esfera
+Cube	Cubo
+%d fps  ·  %lu ms/frame	%d fps  ·  %lu ms/fotograma
+%d triangles on %d cores	%d triángulos en %d núcleos
+drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause	arrastrar: girar  ·  rueda: zoom  ·  1-4: modelo  ·  W: alambre  ·  espacio: pausa
+New	Nuevo
+Open	Abrir
+Save	Guardar
+Save as	Guardar como
+Find	Buscar
+Ln %d, Col %d	Lín. %d, col. %d
+Plain text	Texto sin formato
+%d line	%d línea
+%d lines	%d líneas
+Rename	Renombrar
+Duplicate	Duplicar
+Delete	Eliminar
+Copy path	Copiar ruta
+New folder	Nueva carpeta
+New text file	Nuevo archivo de texto
+Open terminal here	Abrir terminal aquí
+Refresh	Actualizar
+Duplicated	Duplicado
+Deleted	Eliminado
+Path copied to the clipboard	Ruta copiada al portapapeles
+That did not work (name taken?)	No ha funcionado (¿nombre en uso?)
+Done	Listo
+Desktop	Escritorio
+Documents	Documentos
+Pictures	Imágenes
+Downloads	Descargas
+Programs	Programas
+Devices	Dispositivos
+Computer	Equipo
+Places	Lugares
+Drives	Unidades
+RAM disk	Disco en RAM
+Icons	Iconos
+List	Lista
+Name	Nombre
+Size	Tamaño
+Modified	Modificado
+This folder is empty	Esta carpeta está vacía
+OK	Aceptar
+Files	Archivos
+%d item	%d elemento
+%d items	%d elementos
+NEXT	SIGUIENTE
+HOLD  (C)	GUARDAR (C)
+SCORE	PUNTOS
+LINES	LÍNEAS
+LEVEL	NIVEL
+Best %d	Récord %d
+arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause	flechas: mover · arriba: girar · espacio: soltar · P: pausa
+Game over	Fin de la partida
+Paused	En pausa
+Press Enter to play again	Pulsa Intro para jugar otra vez
+Press P to continue	Pulsa P para continuar
+Blocks	Bloques
+Score %d	Puntos %d
+Snake	Serpiente
+Use the arrow keys  ·  Enter to start	Usa las flechas · Intro para empezar
+volume	volumen
+Partitions without a FAT32 file system	Particiones sin sistema de archivos FAT32
+Empty disk	Disco vacío
+The user name may use lower-case letters, digits, - and _	El nombre de usuario admite minúsculas, cifras, - y _
+The computer name may use lower-case letters, digits and -	El nombre del equipo admite minúsculas, cifras y -
+Choose a password	Elige una contraseña
+The two passwords are not the same	Las dos contraseñas no coinciden
+Install	Instalar
+Welcome	Bienvenido
+Language	Idioma
+Time zone	Zona horaria
+Account	Cuenta
+Disk	Disco
+Graphics	Gráficos
+Put ZenithOS on this computer	Pon ZenithOS en este equipo
+The installer copies the running system to a disk, sets it up for you and makes the firmware start it. Afterwards the computer starts ZenithOS straight from that disk, without the USB stick.	El instalador copia el sistema en marcha a un disco, lo configura y hace que el firmware lo arranque. Después el equipo inicia ZenithOS directamente desde ese disco, sin la memoria USB.
+Your account	Tu cuenta
+Language, keyboard, time zone, name and password	Idioma, teclado, zona horaria, nombre y contraseña
+Keep your files, or start fresh	Conserva tus archivos o empieza de cero
+Add to a FAT32 volume or erase the disk	Añadir a un volumen FAT32 o borrar el disco
+The UEFI display, or the driver for your graphics card	La pantalla UEFI o el controlador de tu tarjeta gráfica
+No disks found. ZenithOS supports SATA (AHCI) disks.	No se encontraron discos. ZenithOS admite discos SATA (AHCI).
+Language and keyboard	Idioma y teclado
+Keyboard layout	Distribución del teclado
+Try the keyboard here:	Prueba el teclado aquí:
+Where are you?	¿Dónde estás?
+Search a city or country	Busca una ciudad o un país
+Selected	Seleccionado
+Who are you?	¿Quién eres?
+Your name	Tu nombre
+User name	Nombre de usuario
+Computer name	Nombre del equipo
+Password	Contraseña
+Repeat the password	Repite la contraseña
+Short: use a longer password if you can	Corta: usa una más larga si puedes
+Good	Bien
+Sign in automatically at start	Iniciar sesión automáticamente al arrancar
+Where should ZenithOS go?	¿Dónde instalar ZenithOS?
+Erase the disk and install	Borrar el disco e instalar
+Install next to the files on the FAT32 volume	Instalar junto a los archivos del volumen FAT32
+Looking for a driver for your graphics card ...	Buscando un controlador para tu tarjeta gráfica...
+no driver available yet	todavía no hay controlador
+no network, the driver cannot be looked up now	sin red, ahora no se puede buscar el controlador
+the driver list could not be read	no se pudo leer la lista de controladores
+No graphics adapter found	No se encontró tarjeta gráfica
+This computer's graphics adapter	La tarjeta gráfica de este equipo
+Use the graphics driver if there is one	Usar el controlador gráfico si lo hay
+Full resolution and the monitor's full refresh rate. Downloaded once now and kept on the disk. Falls back to UEFI GOP if there is no driver.	Resolución completa y la frecuencia máxima del monitor. Se descarga una vez ahora y se queda en el disco. Sin controlador se usa UEFI GOP.
+Use the UEFI display (GOP)	Usar la pantalla UEFI (GOP)
+Works on every computer; the resolution is what the firmware chose.	Funciona en cualquier equipo; la resolución es la que eligió el firmware.
+Ready to install	Listo para instalar
+Keyboard	Teclado
+, signs in automatically	, inicia sesión automáticamente
+Graphics driver if available, else UEFI GOP	Controlador gráfico si existe, si no UEFI GOP
+UEFI display (GOP)	Pantalla UEFI (GOP)
+Everything on %s will be deleted. It gets a new partition table with one FAT32 EFI System Partition.	Se borrará todo en %s. Recibe una nueva tabla de particiones con una partición de sistema EFI FAT32.
+Your files on the FAT32 volume are kept; ZenithOS is added next to them.	Tus archivos del volumen FAT32 se conservan; ZenithOS se añade a su lado.
+Installing...	Instalando...
+Installation failed	La instalación ha fallado
+All done!	¡Todo listo!
+Preparing the disk	Preparando el disco
+Boot loader	Cargador de arranque
+Kernel	Núcleo
+System image	Imagen del sistema
+Account and settings	Cuenta y ajustes
+Graphics driver	Controlador gráfico
+Firmware boot entry	Entrada de arranque
+Writing to disk	Escribiendo en el disco
+Restarting into ZenithOS in %d s. The installation medium can be removed.	Reiniciando en ZenithOS en %d s. Puedes retirar el medio de instalación.
+Remove the installation medium, then restart.	Retira el medio de instalación y reinicia.
+Restart now	Reiniciar ahora
+Stay	Quedarse
+Back	Atrás
+Erase and install	Borrar e instalar
+Next	Siguiente
+Install ZenithOS	Instalar ZenithOS
+Rendered in %lu ms on %d cores	Calculado en %lu ms en %d núcleos
+zoom %.1fx  ·  %d iterations	zoom %.1fx · %d iteraciones
+click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset	clic: acercar · clic derecho: alejar · arrastrar: mover · +/-: iteraciones · P: paleta · R: restablecer
+Could not open this picture	No se pudo abrir esta imagen
+No pictures yet - press Print Screen to take one!	Aún no hay imágenes: pulsa Impr Pant para hacer una.
+Fit	Ajustar
+Edit	Editar
+Images	Imágenes
+Filter...	Filtrar...
+Follow	Seguir
+%lu bytes	%lu bytes
+System Log	Registro del sistema
+Link up	Enlace activo
+Link down	Enlace inactivo
+no address	sin dirección
+received	recibidos
+sent	enviados
+No driver found a network card in this computer.	Ningún controlador encontró una tarjeta de red en este equipo.
+Get address	Obtener dirección
+host to ping	host para ping
+Get an address from the router or ping a host: the result appears here.	Pide una dirección al router o haz ping a un host: el resultado aparece aquí.
+Connect a network card to get started.	Conecta una tarjeta de red para empezar.
+working ...	trabajando...
+Network	Red
+Brush	Pincel
+Eraser	Borrador
+Line	Línea
+Rect	Rectángulo
+Ellipse	Elipse
+Fill	Rellenar
+Picker	Cuentagotas
+Tools	Herramientas
+Filled shapes	Formas rellenas
+Colour	Color
+Clear	Limpiar
+Picture saved	Imagen guardada
+Paint	Pintura
+Instrument	Instrumento
+Octave	Octava
+Play (%d notes)	Reproducir (%d notas)
+No sound card found - ZenithOS drives Intel HD Audio.	No hay tarjeta de sonido: ZenithOS admite Intel HD Audio.
+Beginner	Principiante
+Intermediate	Intermedio
+Expert	Experto
+Left click opens, right click flags, click a number to open around it	Clic izquierdo abre, derecho marca, clic en un número abre alrededor
+New game	Partida nueva
+Minesweeper	Buscaminas
+BEST	RÉCORD
+You made 2048!	¡Has llegado a 2048!
+Keep going	Seguir jugando
+Arrow keys, WASD or drag with the mouse	Flechas, WASD o arrastra con el ratón
+Wallpaper	Fondo de pantalla
+Generated live by the compositor	Generado en vivo por el compositor
+Accent colour	Color de acento
+Transparency effects	Efectos de transparencia
+Animations	Animaciones
+Language & region	Idioma y región
+Language, keyboard, time zone and clock	Idioma, teclado, zona horaria y reloj
+Switch layouts with Win+Space or from the taskbar	Cambia la distribución con Win+Espacio o desde la barra de tareas
+Set the time automatically	Ajustar la hora automáticamente
+Network time is off	La hora de red está desactivada
+Synchronised with	Sincronizado con
+Waiting to contact	Esperando a
+Sync now	Sincronizar ahora
+Hardware clock keeps local time	El reloj de hardware usa la hora local
+Switch this on when Windows is installed next to ZenithOS.	Actívalo si Windows está instalado junto a ZenithOS.
+Users	Usuarios
+Accounts on this computer	Cuentas en este equipo
+Administrator	Administrador
+Standard user	Usuario estándar
+  ·  you	  ·  tú
+Add a user	Añadir usuario
+New user	Usuario nuevo
+Full name	Nombre completo
+User name (lower case letters, digits)	Nombre de usuario (minúsculas, cifras)
+Create	Crear
+The user name may only use a-z, 0-9, - and _	El nombre de usuario solo admite a-z, 0-9, - y _
+The passwords are not the same	Las contraseñas no coinciden
+That user name is taken	Ese nombre de usuario ya existe
+Could not save the account	No se pudo guardar la cuenta
+User created	Usuario creado
+Protected by a password	Protegida con contraseña
+No password: anyone can sign in	Sin contraseña: cualquiera puede entrar
+Change the password	Cambiar la contraseña
+Current password	Contraseña actual
+New password (empty = none)	Contraseña nueva (vacía = ninguna)
+The current password is wrong	La contraseña actual no es correcta
+Password changed	Contraseña cambiada
+Remove this account	Eliminar esta cuenta
+Account removed (its files stay in the home folder)	Cuenta eliminada (sus archivos siguen en la carpeta personal)
+No supported network adapter found.	No se encontró un adaptador de red compatible.
+ZenithOS drives Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware and USB adapters	ZenithOS admite adaptadores Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware y USB
+(type netcards in the Terminal). No Wi-Fi yet: plug in a phone and turn on USB tethering.	(escribe netcards en el Terminal). Aún no hay wifi: conecta un móvil y activa el anclaje USB.
+Adapter	Adaptador
+MAC address	Dirección MAC
+Link	Enlace
+IP address	Dirección IP
+Subnet mask	Máscara de subred
+Gateway	Puerta de enlace
+Connected	Conectado
+Disconnected	Desconectado
+Not configured	Sin configurar
+Renew address (DHCP)	Renovar dirección (DHCP)
+All adapters	Todos los adaptadores
+disconnected	desconectado
+configuring...	configurando...
+  (default)	  (predeterminado)
+Display	Pantalla
+Current mode	Modo actual
+Graphics adapters	Tarjetas gráficas
+No graphics adapter found on the PCI bus.	No hay tarjeta gráfica en el bus PCI.
+Sound	Sonido
+No sound card found (ZenithOS drives Intel HD Audio)	No hay tarjeta de sonido (ZenithOS admite Intel HD Audio)
+Volume	Volumen
+Mute	Silenciar
+Try it	Probar
+Startup	Arranque
+Notification	Notificación
+Success	Éxito
+Open Piano	Abrir Piano
+Apps	Aplicaciones
+Everything in the start menu	Todo lo del menú de inicio
+Open the App Store	Abrir la tienda
+built in	incluido
+System	Sistema
+cores	núcleos
+host name	nombre de host
+Apply	Aplicar
+Use letters, digits and - only	Usa solo letras, cifras y -
+Saved. It is used for new network connections.	Guardado. Se usa en las conexiones nuevas.
+Storage	Almacenamiento
+installed system, files are kept	sistema instalado, los archivos se conservan
+live session, nothing is kept after a restart	sesión en vivo, no se conserva nada al reiniciar
+About	Acerca de
+Sign out	Cerrar sesión
+Restart	Reiniciar
+Shut down	Apagar
+Personalization	Personalización
+Settings	Configuración
+Store	Tienda
+This program has no window of its own: start it by name in the terminal	Este programa no tiene ventana propia: ejecútalo por su nombre en el terminal
+This package has no program to open	Este paquete no tiene ningún programa para abrir
+Refreshing the package lists	Actualizando las listas de paquetes
+Installing	Instalando
+Removing	Eliminando
+Remove	Quitar
+Update	Actualizar
+Needs	Necesita
+Checked against the archive's checksums. Its signature is not verified.	Comprobado con las sumas del archivo. La firma no se verifica.
+This source is not signed by a trusted key.	Esta fuente no está firmada con una clave de confianza.
+What are you looking for?	¿Qué estás buscando?
+Nothing matches your search	Nada coincide con tu búsqueda
+Reading the package lists ...	Leyendo las listas de paquetes...
+The package sources could not be reached	No se pudo acceder a las fuentes de paquetes
+No package lists yet	Todavía no hay listas de paquetes
+Type the name of a program into the search box above.	Escribe el nombre de un programa en el buscador de arriba.
+Try another name, or a part of it.	Prueba con otro nombre o con parte de él.
+This takes a moment.	Esto tarda un momento.
+Check the network connection and try again.	Comprueba la conexión de red e inténtalo de nuevo.
+Press Refresh to read the lists from the sources.	Pulsa Actualizar para leer las listas de las fuentes.
+Try again	Reintentar
+Installed	Instalados
+Get	Obtener
+Search apps, games and drivers	Busca apps, juegos y controladores
+Refresh the lists	Actualizar las listas
+Discover	Descubrir
+Categories	Categorías
+Sources	Fuentes
+Results for	Resultados de
+%d cores  ·  %lu MHz	%d núcleos  ·  %lu MHz
+of %lu MiB	de %lu MiB
+%lu switches/s	%lu cambios/s
+compositor %u fps	compositor %u fps
+CPU usage per core	Uso de CPU por núcleo
+last 45 seconds	últimos 45 segundos
+Memory	Memoria
+State	Estado
+Core	Núcleo
+%d threads  ·  %d user processes	%d hilos  ·  %d procesos de usuario
+End process	Terminar proceso
+Select a user process to end it	Elige un proceso de usuario para terminarlo
+System Monitor	Monitor del sistema
+Windows key: start menu	Tecla Windows: menú de inicio
+Ctrl+Alt+T: terminal	Ctrl+Alt+T: terminal
+Get started	Empezar
+%d online  ·  %lu MHz	%d activos  ·  %lu MHz
+%lu MiB total  ·  %lu MiB free	%lu MiB en total  ·  %lu MiB libres
+%d threads  ·  %lu context switches	%d hilos  ·  %lu cambios de contexto
+Everything above the firmware is part of ZenithOS: the UEFI bootloader, the kernel, memory management, SMP scheduler, drivers, the compositor and all applications.	Todo lo que hay sobre el firmware es parte de ZenithOS: el cargador UEFI, el núcleo, la gestión de memoria, el planificador SMP, los controladores, el compositor y todas las aplicaciones.
+About ZenithOS	Acerca de ZenithOS
+Sine	Seno
+Square	Cuadrada
+Saw	Sierra
+Triangle	Triangular
+Bell	Campana
+Organ	Órgano
+Pluck	Pulsada
+This archive only has a placeholder for it (it wants the snap service of that system).	Este archivo solo tiene un marcador (exige el servicio snap de ese sistema).
+needs %lu MB of space, only %lu MB are free	necesita %lu MB, solo hay %lu MB libres
+ready to install	listo para instalar
+already installed	ya instalado
+installs %d more package it needs, then checks that it can run	instala %d paquete más que necesita y comprueba que funciona
+installs %d more packages it needs, then checks that it can run	instala %d paquetes más que necesita y comprueba que funciona
+Could not start Plasma	No se pudo iniciar Plasma
+/bin/plasma is missing	falta /bin/plasma
+Nebula	Nebulosa
+Sunset	Atardecer
+Ocean	Océano
+Graphite	Grafito
+Search apps, settings and files	Busca apps, ajustes y archivos
+All apps	Todas las apps
+Pinned	Ancladas
+CPU cores	Núcleos de CPU
+up	activo
+Best matches	Mejores resultados
+No results	Sin resultados
+Lock	Bloquear
+Open Terminal	Abrir terminal
+Next wallpaper	Siguiente fondo
+Refresh desktop	Actualizar escritorio
+Wrong password	Contraseña incorrecta
+No user accounts	No hay cuentas de usuario
+Checking...	Comprobando...
+Unlock	Desbloquear
+Sign in	Iniciar sesión
+Open clock and timers	Abrir reloj y temporizadores
+No driver found a network card	Ningún controlador encontró una tarjeta de red
+Cable unplugged	Cable desconectado
+Waiting for an address	Esperando una dirección
+Quick settings	Ajustes rápidos
+No sound card found	No hay tarjeta de sonido
+Muted	Silenciado
+All settings	Toda la configuración
+Screenshot saved	Captura guardada
+Screenshot failed	La captura ha fallado
+Slide and merge the tiles	Desliza y une las fichas
+About this computer	Acerca de este equipo
+Browse the web over HTTP	Navega por la web por HTTP
+Scientific calculator	Calculadora científica
+Play against a multi-core engine	Juega contra un motor multinúcleo
+Clock, calendar and stopwatch	Reloj, calendario y cronómetro
+Real-time software 3D renderer	Renderizador 3D por software en tiempo real
+Text Editor	Editor de texto
+Write notes and code	Escribe notas y código
+Browse and manage your files	Explora y gestiona tus archivos
+View pictures and screenshots	Mira imágenes y capturas
+Copy the system to a disk	Copia el sistema a un disco
+Kernel messages	Mensajes del núcleo
+Fractal explorer on all CPU cores	Explora fractales con todos los núcleos
+Clear the field without a bang	Despeja el campo sin explosiones
+Network status and tools	Estado de la red y herramientas
+Draw with brushes and colors	Dibuja con pinceles y colores
+Play music on eight instruments	Toca música con ocho instrumentos
+Ring-3 user program demo	Demostración de programa de usuario (anillo 3)
+Personalize ZenithOS	Personaliza ZenithOS
+The classic snake game	El clásico juego de la serpiente
+Find and install apps and drivers	Busca e instala apps y controladores
+Per-core CPU, memory, processes	CPU por núcleo, memoria, procesos
+Command line shell	Intérprete de órdenes
+Falling-blocks puzzle game	Puzle de bloques que caen
+Tour of ZenithOS	Recorrido por ZenithOS
+Untitled	Sin título
+Reload	Recargar
+Nothing to undo	No hay nada que deshacer
+Could not save the file	No se pudo guardar el archivo
+Saved %s	%s guardado
+No such file	No existe ese archivo
+Not found	No encontrado
+Not saved yet	Aún sin guardar
+Rename to	Cambiar nombre a
+Folder name	Nombre de carpeta
+File name	Nombre de archivo
+The boot files are not available (was ZenithOS started by its own loader?)	Faltan los archivos de arranque (¿se inició ZenithOS con su propio cargador?)
+The user name is not valid	El nombre de usuario no es válido
+The computer name is not valid	El nombre del equipo no es válido
+Unmounting the disk	Desmontando el disco
+Could not unmount the disk	No se pudo desmontar el disco
+Creating the partition table (GPT)	Creando la tabla de particiones (GPT)
+Could not write the partition table	No se pudo escribir la tabla de particiones
+The new partition did not show up	La partición nueva no apareció
+Formatting the EFI System Partition (FAT32)	Formateando la partición de sistema EFI (FAT32)
+Formatting failed (is the disk at least 64 MiB?)	El formateo falló (¿tiene el disco al menos 64 MiB?)
+Could not mount the new file system	No se pudo montar el nuevo sistema de archivos
+Looking for a FAT32 volume	Buscando un volumen FAT32
+There is no FAT32 volume on this disk; choose \"Erase\" instead	Este disco no tiene ningún volumen FAT32; elige «Borrar»
+Could not mount the volume	No se pudo montar el volumen
+Could not update the partition table	No se pudo actualizar la tabla de particiones
+Copying the boot loader	Copiando el cargador de arranque
+Could not write the boot loader	No se pudo escribir el cargador de arranque
+Copying the kernel	Copiando el núcleo
+Could not write the kernel	No se pudo escribir el núcleo
+Copying the system image	Copiando la imagen del sistema
+Could not write the system image	No se pudo escribir la imagen del sistema
+Setting up the account and the settings	Configurando la cuenta y los ajustes
+Could not write the settings	No se pudieron escribir los ajustes
+Downloading the graphics driver	Descargando el controlador gráfico
+Graphics: UEFI GOP, no driver	Gráficos: UEFI GOP, sin controlador
+The graphics driver %s could not be installed (%s). It is tried again at the first start.	No se pudo instalar el controlador gráfico %s (%s). Se reintentará en el primer arranque.
+out of memory	memoria insuficiente
+Graphics driver %s %s installed for %s.	Controlador gráfico %s %s instalado para %s.
+There is no driver for %s in the package sources; the UEFI GOP display is used.	No hay controlador para %s en las fuentes; se usa la pantalla UEFI GOP.
+No network: the graphics driver is downloaded at the first start that has a connection.	Sin red: el controlador gráfico se descargará en el primer arranque con conexión.
+The driver list could not be read; the driver is fetched at the first start instead.	No se pudo leer la lista de controladores; se obtendrá en el primer arranque.
+Making the firmware start ZenithOS	Haciendo que el firmware arranque ZenithOS
+ The firmware could not be given a boot entry; it will find the loader on the disk by itself.	 El firmware no admitió la entrada de arranque; encontrará el cargador en el disco.
+Writing everything to the disk	Escribiendo todo en el disco
+Writing to the disk failed	Falló la escritura en el disco
+ZenithOS is installed on %s (%s, %s)	ZenithOS está instalado en %s (%s, %s)
+Requesting an address via DHCP...	Pidiendo dirección por DHCP...
+Got address %s	Dirección obtenida: %s
+No DHCP answer.	Sin respuesta DHCP.
+Resolving %s...	Resolviendo %s...
+Could not resolve %s	No se pudo resolver %s
+Reply from %s: seq=%d time=%d ms	Respuesta de %s: seq=%d tiempo=%d ms
+Request to %s timed out	Tiempo agotado para %s
+Ode to Joy	Himno a la alegría
+Stop recording	Parar grabación
+Record	Grabar
+Cleared! Well done.	¡Despejado! Bien hecho.
+Boom. Try again?	Bum. ¿Otra vez?
+Games	Juegos
+Development	Desarrollo
+Utilities	Utilidades
+Office	Oficina
+Drivers	Controladores
+Processor	Procesador
+Threads	Hilos
+Uptime	Tiempo activo
+Running	En ejecución
+Ready	Listo
+Waiting	Esperando
+Exited	Terminado
+Performance	Rendimiento
+Processes	Procesos
+Welcome to ZenithOS	Te damos la bienvenida a ZenithOS
+True multi-core	Multinúcleo real
+Preemptive scheduler on every core	Planificador apropiativo en cada núcleo
+Blur, shadows, fades and animations	Desenfoque, sombras, fundidos y animaciones
+Own bootloader	Cargador propio
+UEFI loader and kernel from scratch	Cargador UEFI y núcleo desde cero
+Parallel apps	Apps en paralelo
+3D and fractals on all cores	3D y fractales en todos los núcleos
+Ring-3 programs	Programas en anillo 3
+Isolated processes with syscalls	Procesos aislados con llamadas al sistema
+TCP/IP stack	Pila TCP/IP
+DHCP, DNS, ping and HTTPS	DHCP, DNS, ping y HTTPS
+Full desktop	Escritorio completo
+Files, editor, paint and more	Archivos, editor, pintura y más
+Blocks, Snake, chess and more	Bloques, serpiente, ajedrez y más
+A 64-bit operating system built from scratch	Un sistema operativo de 64 bits hecho desde cero
+Version	Versión
+Kernel build	Compilación del núcleo
+Cores	Núcleos
+Scheduler	Planificador
+running on %d CPU core	funciona en %d núcleo de CPU
+running on %d CPU cores	funciona en %d núcleos de CPU

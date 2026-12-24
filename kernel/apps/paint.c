@@ -6,7 +6,7 @@
 #include <image.h>
 
 enum { T_BRUSH, T_ERASER, T_LINE, T_RECT, T_ELLIPSE, T_FILL, T_PICK, T_COUNT };
-static const char *tool_names[T_COUNT] = { "Brush", "Eraser", "Line", "Rect", "Ellipse", "Fill", "Picker" };
+static const char *tool_names[T_COUNT] = { N_("Brush"), N_("Eraser"), N_("Line"), N_("Rect"), N_("Ellipse"), N_("Fill"), N_("Picker") };
 
 static const uint32_t swatches[] = {
     0x000000, 0xFFFFFF, 0x7F7F7F, 0xC3C3C3, 0xFF5C7A, 0xFF9A40, 0xFFD24F, 0x35D69A,
@@ -182,21 +182,21 @@ static void paint_paint(app_t *a, surface_t *s)
     /* side toolbar */
     gfx_fill(s, 0, 0, TOOLBAR_W, H, theme.panel);
     gfx_fill(s, TOOLBAR_W, 0, 1, H, ALPHA(0xFFFFFF, 14));
-    gfx_text(s, font_ui_md, 16, 14, "Tools", theme.text_faint);
+    gfx_text(s, font_ui_md, 16, 14, tr("Tools"), theme.text_faint);
     for (int i = 0; i < T_COUNT; i++) {
         rect_t r = R(12 + (i % 2) * 84, 38 + (i / 2) * 38, 80, 34);
-        if (ui_button(u, r, tool_names[i], p->tool == i ? BTN_PRIMARY : BTN_SUBTLE)) p->tool = i;
+        if (ui_button(u, r, tr(tool_names[i]), p->tool == i ? BTN_PRIMARY : BTN_SUBTLE)) p->tool = i;
     }
     int y = 38 + 4 * 38 + 8;
-    ui_checkbox(u, R(14, y, 160, 26), "Filled shapes", &p->filled);
+    ui_checkbox(u, R(14, y, 160, 26), tr("Filled shapes"), &p->filled);
     y += 38;
-    gfx_text(s, font_ui_md, 16, y, "Size", theme.text_faint);
+    gfx_text(s, font_ui_md, 16, y, tr("Size"), theme.text_faint);
     char sz[16];
     snprintf(sz, sizeof(sz), "%d px", (int)p->size);
     gfx_text_right(s, font_ui, TOOLBAR_W - 16, y, sz, theme.text_dim);
     ui_slider(u, R(8, y + 18, TOOLBAR_W - 16, 26), &p->size, 1, 40);
     y += 56;
-    gfx_text(s, font_ui_md, 16, y, "Colour", theme.text_faint);
+    gfx_text(s, font_ui_md, 16, y, tr("Colour"), theme.text_faint);
     y += 22;
     for (int i = 0; i < 16; i++) {
         rect_t r = R(14 + (i % 4) * 42, y + (i / 4) * 34, 36, 28);
@@ -217,11 +217,11 @@ static void paint_paint(app_t *a, surface_t *s)
     gfx_round_rect(s, 14, y, TOOLBAR_W - 28, 30, 8, p->color);
     gfx_round_outline(s, 14, y, TOOLBAR_W - 28, 30, 8, ALPHA(0xFFFFFF, 60));
     y += 44;
-    if (ui_button(u, R(12, y, 80, 32), "Undo", BTN_NORMAL)) undo(p);
-    if (ui_button(u, R(96, y, 80, 32), "Clear", BTN_NORMAL)) { snapshot(p); gfx_clear(p->canvas, 0xFFFFFFFFu); }
+    if (ui_button(u, R(12, y, 80, 32), tr("Undo"), BTN_NORMAL)) undo(p);
+    if (ui_button(u, R(96, y, 80, 32), tr("Clear"), BTN_NORMAL)) { snapshot(p); gfx_clear(p->canvas, 0xFFFFFFFFu); }
     y += 38;
-    if (ui_button(u, R(12, y, 80, 32), "Open", BTN_NORMAL)) { p->bar = 2; strlcpy(p->input, p->path, sizeof(p->input)); }
-    if (ui_button(u, R(96, y, 80, 32), "Save", BTN_PRIMARY)) { p->bar = 1; strlcpy(p->input, p->path, sizeof(p->input)); }
+    if (ui_button(u, R(12, y, 80, 32), tr("Open"), BTN_NORMAL)) { p->bar = 2; strlcpy(p->input, p->path, sizeof(p->input)); }
+    if (ui_button(u, R(96, y, 80, 32), tr("Save"), BTN_PRIMARY)) { p->bar = 1; strlcpy(p->input, p->path, sizeof(p->input)); }
 
     /* canvas */
     int avail_w = W - TOOLBAR_W - 32, avail_h = H - 32 - (p->bar ? 50 : 0);
@@ -242,14 +242,14 @@ static void paint_paint(app_t *a, surface_t *s)
     if (p->bar) {
         int by = H - 50;
         gfx_fill(s, TOOLBAR_W + 1, by, W - TOOLBAR_W, 50, theme.panel);
-        gfx_text(s, font_ui_md, TOOLBAR_W + 16, by + 16, p->bar == 1 ? "Save as" : "Open", theme.text_dim);
+        gfx_text(s, font_ui_md, TOOLBAR_W + 16, by + 16, p->bar == 1 ? tr("Save as") : tr("Open"), theme.text_dim);
         rect_t ir = R(TOOLBAR_W + 90, by + 8, W - TOOLBAR_W - 300, 34);
         u->focus = ui_id(ir);
         bool enter = ui_textbox(u, ir, p->input, sizeof(p->input), NULL);
-        if (ui_button(u, R(W - 200, by + 8, 90, 34), "Cancel", BTN_NORMAL)) p->bar = 0;
-        if (ui_button(u, R(W - 104, by + 8, 90, 34), p->bar == 1 ? "Save" : "Open", BTN_PRIMARY) || enter) {
+        if (ui_button(u, R(W - 200, by + 8, 90, 34), tr("Cancel"), BTN_NORMAL)) p->bar = 0;
+        if (ui_button(u, R(W - 104, by + 8, 90, 34), p->bar == 1 ? tr("Save") : tr("Open"), BTN_PRIMARY) || enter) {
             if (p->bar == 1) {
-                if (bmp_save(p->input, p->canvas)) { strlcpy(p->path, p->input, sizeof(p->path)); wm_notify("Picture saved", p->path, ICON_PAINT); }
+                if (bmp_save(p->input, p->canvas)) { strlcpy(p->path, p->input, sizeof(p->path)); wm_notify(tr("Picture saved"), p->path, ICON_PAINT); }
             } else {
                 surface_t *img = bmp_load(p->input);
                 if (img) {
@@ -326,7 +326,7 @@ int paint_main(void *arg)
     }
     app_t a = { 0 };
     a.data = p;
-    a.win = wm_create("Paint", 1000, 650, WF_RESIZABLE);
+    a.win = wm_create(N_("Paint"), 1000, 650, WF_RESIZABLE);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_PAINT);
     wm_set_min_size(a.win, 640, 640);

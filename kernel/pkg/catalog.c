@@ -144,7 +144,7 @@ void catalog_verdict(const struct pkg_brief *b, struct pkg_verdict *v)
     for (int i = 0; i < plan.n; i++)
         if (!strcmp(plan.steps[i].name, "snapd")) {
             v->code = PV_MISSING_DEP;
-            strlcpy(v->text, "This archive only has a placeholder for it (it wants the \"snap\" service of that system).",
+            strlcpy(v->text, tr("This archive only has a placeholder for it (it wants the snap service of that system)."),
                     sizeof(v->text));
             deb_plan_free(&plan);
             return;
@@ -156,15 +156,15 @@ void catalog_verdict(const struct pkg_brief *b, struct pkg_verdict *v)
     uint64_t need = v->installed + v->download / 2;              /* the archives are deleted once unpacked */
     if (room && need > room) {
         v->code = PV_NO_FEATURE;
-        snprintf(v->text, sizeof(v->text), "needs %lu MB of space, only %lu MB are free",
+        snprintf(v->text, sizeof(v->text), tr("needs %lu MB of space, only %lu MB are free"),
                  (unsigned long)((need + 0xFFFFF) >> 20), (unsigned long)(room >> 20));
     } else if (plan.n > 1) {
         v->code = PV_NEEDS_DEPS;
-        snprintf(v->text, sizeof(v->text), "installs %d more package%s it needs, then checks that it can run",
-                 plan.n - 1, plan.n == 2 ? "" : "s");
+        snprintf(v->text, sizeof(v->text), trn(plan.n - 1, "installs %d more package it needs, then checks that it can run",
+                                               "installs %d more packages it needs, then checks that it can run"), plan.n - 1);
     } else {
         v->code = PV_OK;
-        snprintf(v->text, sizeof(v->text), "%s", plan.n ? "ready to install" : "already installed");
+        strlcpy(v->text, plan.n ? tr("ready to install") : tr("already installed"), sizeof(v->text));
     }
     deb_plan_free(&plan);
 }

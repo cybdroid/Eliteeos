@@ -6,6 +6,7 @@
  * a scrollback; text is selected with the mouse and copied. The shell runs on
  * its own thread and talks through a tty.
  */
+#include <sys.h>
 #include <wm.h>
 #include <tty.h>
 #include <sched.h>
@@ -740,7 +741,7 @@ int terminal_main(void *arg)
     reset_state(t);
     ensure_lines(t);
     int W = t->cw * 92 + 2 * PAD, H = t->chh * 28 + 2 * PAD;
-    t->win = wm_create("Terminal", W, H, WF_RESIZABLE | WF_TRANSLUCENT);
+    t->win = wm_create(N_("Terminal"), W, H, WF_RESIZABLE | WF_TRANSLUCENT);
     if (!t->win) { kfree(t->buf); kfree(t->alt); kfree(t); return 1; }
     wm_set_icon(t->win, ICON_TERMINAL);
     wm_set_min_size(t->win, 320, 160);

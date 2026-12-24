@@ -1,6 +1,6 @@
 #name=Deutsch
 #date=dmy.
-# English text <TAB> German text
+# English text <TAB> Deutsch
 Home	Home
 Desktop	Schreibtisch
 Documents	Dokumente
@@ -144,7 +144,7 @@ Slide and merge the tiles	Kacheln schieben und verschmelzen
 About this computer	Über diesen Computer
 Zenith Web	Zenith Web
 Browse the web over HTTP	Im Web surfen (HTTP und HTTPS)
-Calculator	Taschenrechner
+Calculator	Rechner
 Scientific calculator	Wissenschaftlicher Taschenrechner
 Chess	Schach
 Play against a multi-core engine	Gegen eine Mehrkern-Engine spielen
@@ -182,3 +182,395 @@ Blocks	Blöcke
 Falling-blocks puzzle game	Puzzlespiel mit fallenden Blöcken
 Welcome	Willkommen
 Tour of ZenithOS	Rundgang durch ZenithOS
+No network adapter	Kein Netzwerkadapter
+Getting an address (DHCP)...	Adresse wird bezogen (DHCP) ...
+Failed	Fehlgeschlagen
+Secure  ·  %s  ·  HTTP %d  ·  %lu bytes	Sicher  ·  %s  ·  HTTP %d  ·  %lu Bytes
+Done  ·  HTTP %d  ·  %lu bytes (not encrypted)	Fertig  ·  HTTP %d  ·  %lu Bytes (unverschlüsselt)
+Local file  ·  %lu bytes	Lokale Datei  ·  %lu Bytes
+Search or enter an address	Suchen oder Adresse eingeben
+History	Verlauf
+Results appear here.	Hier erscheinen die Ergebnisse.
+Checkmate - %s wins	Schachmatt - %s gewinnt
+Black	Schwarz
+White	Weiß
+Stalemate - draw	Patt - unentschieden
+Draw by the fifty-move rule	Remis nach der 50-Züge-Regel
+White to move - check!	Weiß am Zug - Schach!
+White to move	Weiß am Zug
+Black to move - check!	Schwarz am Zug - Schach!
+Black to move	Schwarz am Zug
+thinking on %d cores...	rechnet auf %d Kernen ...
+depth %d · mate · %lu kn/s	Tiefe %d · Matt · %lu kn/s
+depth %d · eval %+d.%02d · %lu kn/s	Tiefe %d · Wertung %+d.%02d · %lu kn/s
+Difficulty	Stufe
+Easy	Leicht
+Medium	Mittel
+Hard	Schwer
+New (White)	Neu (Weiß)
+New (Black)	Neu (Schwarz)
+Undo	Zurück
+Flip board	Brett drehen
+January	Januar
+February	Februar
+March	März
+April	April
+May	Mai
+June	Juni
+July	Juli
+August	August
+September	September
+October	Oktober
+November	November
+December	Dezember
+Sunday	Sonntag
+Monday	Montag
+Tuesday	Dienstag
+Wednesday	Mittwoch
+Thursday	Donnerstag
+Friday	Freitag
+Saturday	Samstag
+Stopwatch	Stoppuhr
+Timer	Timer
+Calendar	Kalender
+%s, %d %s %d	%s, %d. %s %d
+Stop	Stopp
+Start	Start
+Lap	Runde
+Reset	Zurücksetzen
+Lap %d	Runde %d
+Timer finished	Timer abgelaufen
+Your countdown is over.	Die Zeit ist um.
+Mo	Mo
+Tu	Di
+We	Mi
+Th	Do
+Fr	Fr
+Sa	Sa
+Su	So
+Torus knot	Torusknoten
+Sphere	Kugel
+Cube	Würfel
+%d fps  ·  %lu ms/frame	%d B/s  ·  %lu ms/Bild
+%d triangles on %d cores	%d Dreiecke auf %d Kernen
+drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause	ziehen: drehen  ·  Rad: Zoom  ·  1-4: Modell  ·  W: Drahtgitter  ·  Leertaste: Pause
+New	Neu
+Open	Öffnen
+Save as	Speichern unter
+Find	Suchen
+Ln %d, Col %d	Z. %d, Sp. %d
+Plain text	Reiner Text
+%d line	%d Zeile
+%d lines	%d Zeilen
+Rename	Umbenennen
+Duplicate	Duplizieren
+Delete	Löschen
+Copy path	Pfad kopieren
+New folder	Neuer Ordner
+New text file	Neue Textdatei
+Open terminal here	Terminal hier öffnen
+Refresh	Aktualisieren
+Duplicated	Dupliziert
+Deleted	Gelöscht
+Path copied to the clipboard	Pfad in die Zwischenablage kopiert
+That did not work (name taken?)	Das ging nicht (Name vergeben?)
+Done	Fertig
+Drives	Laufwerke
+RAM disk	RAM-Disk
+Icons	Symbole
+List	Liste
+Name	Name
+Size	Größe
+Modified	Geändert
+This folder is empty	Dieser Ordner ist leer
+OK	OK
+%d item	%d Element
+%d items	%d Elemente
+NEXT	NÄCHSTER
+HOLD  (C)	HALTEN (C)
+SCORE	PUNKTE
+LINES	REIHEN
+LEVEL	STUFE
+Best %d	Rekord %d
+arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause	Pfeile: bewegen · oben: drehen · Leertaste: fallen · P: Pause
+Game over	Spiel vorbei
+Paused	Pause
+Press Enter to play again	Eingabetaste für ein neues Spiel
+Press P to continue	P zum Weiterspielen
+Score %d	Punkte %d
+Use the arrow keys  ·  Enter to start	Pfeiltasten steuern · Eingabetaste startet
+volume	Lautstärke
+Partitions without a FAT32 file system	Partitionen ohne FAT32-Dateisystem
+Empty disk	Leerer Datenträger
+The user name may use lower-case letters, digits, - and _	Der Benutzername darf Kleinbuchstaben, Ziffern, - und _ enthalten
+The computer name may use lower-case letters, digits and -	Der Computername darf Kleinbuchstaben, Ziffern und - enthalten
+The two passwords are not the same	Die beiden Passwörter sind nicht gleich
+Install	Installieren
+Account	Konto
+Graphics	Grafik
+Put ZenithOS on this computer	ZenithOS auf diesen Computer bringen
+The installer copies the running system to a disk, sets it up for you and makes the firmware start it. Afterwards the computer starts ZenithOS straight from that disk, without the USB stick.	Das Installationsprogramm kopiert das laufende System auf einen Datenträger, richtet es für dich ein und lässt die Firmware es starten. Danach startet der Computer ZenithOS direkt von diesem Datenträger, ohne USB-Stick.
+Your account	Dein Konto
+Language, keyboard, time zone, name and password	Sprache, Tastatur, Zeitzone, Name und Passwort
+Keep your files, or start fresh	Dateien behalten oder neu anfangen
+Add to a FAT32 volume or erase the disk	Zu einem FAT32-Volume hinzufügen oder den Datenträger löschen
+The UEFI display, or the driver for your graphics card	Die UEFI-Anzeige oder der Treiber für deine Grafikkarte
+No disks found. ZenithOS supports SATA (AHCI) disks.	Keine Datenträger gefunden. ZenithOS unterstützt SATA-Datenträger (AHCI).
+Language and keyboard	Sprache und Tastatur
+Try the keyboard here:	Tastatur hier ausprobieren:
+Where are you?	Wo bist du?
+Selected	Ausgewählt
+Who are you?	Wer bist du?
+Your name	Dein Name
+User name	Benutzername
+Short: use a longer password if you can	Kurz: nimm wenn möglich ein längeres Passwort
+Good	Gut
+Sign in automatically at start	Beim Start automatisch anmelden
+Where should ZenithOS go?	Wohin soll ZenithOS?
+Erase the disk and install	Datenträger löschen und installieren
+Install next to the files on the FAT32 volume	Neben die Dateien auf dem FAT32-Volume installieren
+Looking for a driver for your graphics card ...	Treiber für deine Grafikkarte wird gesucht ...
+no driver available yet	noch kein Treiber verfügbar
+no network, the driver cannot be looked up now	kein Netzwerk, der Treiber kann jetzt nicht gesucht werden
+the driver list could not be read	die Treiberliste konnte nicht gelesen werden
+No graphics adapter found	Keine Grafikkarte gefunden
+This computer's graphics adapter	Die Grafikkarte dieses Computers
+Use the graphics driver if there is one	Grafiktreiber verwenden, falls vorhanden
+Full resolution and the monitor's full refresh rate. Downloaded once now and kept on the disk. Falls back to UEFI GOP if there is no driver.	Volle Auflösung und die volle Bildwiederholrate des Monitors. Wird jetzt einmal geladen und bleibt auf dem Datenträger. Ohne Treiber wird UEFI GOP verwendet.
+Use the UEFI display (GOP)	UEFI-Anzeige (GOP) verwenden
+Works on every computer; the resolution is what the firmware chose.	Funktioniert auf jedem Computer; die Auflösung ist die von der Firmware gewählte.
+Ready to install	Bereit zur Installation
+Keyboard	Tastatur
+, signs in automatically	, meldet sich automatisch an
+Graphics driver if available, else UEFI GOP	Grafiktreiber falls vorhanden, sonst UEFI GOP
+UEFI display (GOP)	UEFI-Anzeige (GOP)
+Everything on %s will be deleted. It gets a new partition table with one FAT32 EFI System Partition.	Alles auf %s wird gelöscht. Der Datenträger bekommt eine neue Partitionstabelle mit einer FAT32-EFI-Systempartition.
+Your files on the FAT32 volume are kept; ZenithOS is added next to them.	Deine Dateien auf dem FAT32-Volume bleiben; ZenithOS kommt daneben.
+Installing...	Wird installiert ...
+Installation failed	Installation fehlgeschlagen
+All done!	Alles fertig!
+Preparing the disk	Datenträger wird vorbereitet
+Boot loader	Bootloader
+System image	Systemabbild
+Account and settings	Konto und Einstellungen
+Graphics driver	Grafiktreiber
+Firmware boot entry	Firmware-Starteintrag
+Writing to disk	Wird auf den Datenträger geschrieben
+Restarting into ZenithOS in %d s. The installation medium can be removed.	Neustart in ZenithOS in %d s. Das Installationsmedium kann entfernt werden.
+Remove the installation medium, then restart.	Installationsmedium entfernen, dann neu starten.
+Restart now	Jetzt neu starten
+Stay	Bleiben
+Back	Zurück
+Erase and install	Löschen und installieren
+Next	Weiter
+Rendered in %lu ms on %d cores	In %lu ms auf %d Kernen berechnet
+zoom %.1fx  ·  %d iterations	Zoom %.1fx · %d Iterationen
+click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset	Klick: vergrößern · Rechtsklick: verkleinern · ziehen: verschieben · +/-: Iterationen · P: Palette · R: zurück
+Could not open this picture	Dieses Bild konnte nicht geöffnet werden
+No pictures yet - press Print Screen to take one!	Noch keine Bilder - drücke „Druck“, um eines aufzunehmen!
+Fit	Einpassen
+Edit	Bearbeiten
+Filter...	Filtern ...
+Follow	Folgen
+%lu bytes	%lu Bytes
+Link up	Verbunden
+Link down	Keine Verbindung
+no address	keine Adresse
+No driver found a network card in this computer.	Kein Treiber hat eine Netzwerkkarte in diesem Computer gefunden.
+Get address	Adresse holen
+Get an address from the router or ping a host: the result appears here.	Adresse vom Router holen oder einen Host anpingen: Das Ergebnis erscheint hier.
+Connect a network card to get started.	Schließe eine Netzwerkkarte an, um zu beginnen.
+working ...	läuft ...
+Brush	Pinsel
+Eraser	Radierer
+Line	Linie
+Rect	Rechteck
+Ellipse	Ellipse
+Fill	Füllen
+Picker	Pipette
+Tools	Werkzeuge
+Filled shapes	Gefüllte Formen
+Colour	Farbe
+Clear	Leeren
+Picture saved	Bild gespeichert
+Instrument	Instrument
+Octave	Oktave
+Play (%d notes)	Abspielen (%d Noten)
+No sound card found - ZenithOS drives Intel HD Audio.	Keine Soundkarte gefunden - ZenithOS unterstützt Intel HD Audio.
+Beginner	Anfänger
+Intermediate	Fortgeschritten
+Expert	Experte
+Left click opens, right click flags, click a number to open around it	Linksklick öffnet, Rechtsklick setzt eine Flagge, Klick auf eine Zahl öffnet die Nachbarn
+New game	Neues Spiel
+BEST	BESTE
+You made 2048!	Du hast 2048 geschafft!
+Keep going	Weiterspielen
+Arrow keys, WASD or drag with the mouse	Pfeiltasten, WASD oder mit der Maus ziehen
+Store	Store
+This program has no window of its own: start it by name in the terminal	Dieses Programm hat kein eigenes Fenster: Starte es mit seinem Namen im Terminal
+This package has no program to open	Dieses Paket enthält kein Programm zum Öffnen
+Refreshing the package lists	Paketlisten werden aktualisiert
+Installing	Installation läuft
+Removing	Wird entfernt
+Remove	Entfernen
+Update	Aktualisieren
+Needs	Benötigt
+Checked against the archive's checksums. Its signature is not verified.	Gegen die Prüfsummen des Archivs geprüft. Die Signatur wird nicht geprüft.
+This source is not signed by a trusted key.	Diese Quelle ist nicht mit einem vertrauenswürdigen Schlüssel signiert.
+What are you looking for?	Wonach suchst du?
+Nothing matches your search	Keine Treffer für deine Suche
+Reading the package lists ...	Paketlisten werden gelesen ...
+The package sources could not be reached	Die Paketquellen waren nicht erreichbar
+No package lists yet	Noch keine Paketlisten
+Type the name of a program into the search box above.	Gib oben im Suchfeld den Namen eines Programms ein.
+Try another name, or a part of it.	Versuche einen anderen Namen oder einen Teil davon.
+This takes a moment.	Das dauert einen Moment.
+Check the network connection and try again.	Prüfe die Netzwerkverbindung und versuche es erneut.
+Press Refresh to read the lists from the sources.	Mit „Aktualisieren“ werden die Listen von den Quellen gelesen.
+Try again	Erneut versuchen
+Installed	Installiert
+Get	Laden
+Search apps, games and drivers	Apps, Spiele und Treiber suchen
+Refresh the lists	Listen aktualisieren
+Discover	Entdecken
+Categories	Kategorien
+Sources	Quellen
+Results for	Ergebnisse für
+%d cores  ·  %lu MHz	%d Kerne  ·  %lu MHz
+of %lu MiB	von %lu MiB
+%lu switches/s	%lu Wechsel/s
+compositor %u fps	Compositor %u fps
+CPU usage per core	CPU-Auslastung je Kern
+last 45 seconds	letzte 45 Sekunden
+Memory	Speicher
+State	Zustand
+Core	Kern
+%d threads  ·  %d user processes	%d Threads  ·  %d Benutzerprozesse
+End process	Prozess beenden
+Select a user process to end it	Wähle einen Benutzerprozess zum Beenden
+Windows key: start menu	Windows-Taste: Startmenü
+Ctrl+Alt+T: terminal	Strg+Alt+T: Terminal
+Get started	Los geht's
+%d online  ·  %lu MHz	%d aktiv  ·  %lu MHz
+%lu MiB total  ·  %lu MiB free	%lu MiB gesamt  ·  %lu MiB frei
+%d threads  ·  %lu context switches	%d Threads  ·  %lu Kontextwechsel
+Everything above the firmware is part of ZenithOS: the UEFI bootloader, the kernel, memory management, SMP scheduler, drivers, the compositor and all applications.	Alles oberhalb der Firmware gehört zu ZenithOS: der UEFI-Bootloader, der Kernel, die Speicherverwaltung, der SMP-Scheduler, die Treiber, der Compositor und alle Anwendungen.
+Sine	Sinus
+Square	Rechteck
+Saw	Sägezahn
+Triangle	Dreieck
+Bell	Glocke
+Organ	Orgel
+Pluck	Gezupft
+This archive only has a placeholder for it (it wants the snap service of that system).	Dieses Archiv hat nur einen Platzhalter dafür (er verlangt den Snap-Dienst jenes Systems).
+needs %lu MB of space, only %lu MB are free	braucht %lu MB Platz, nur %lu MB sind frei
+ready to install	bereit zur Installation
+already installed	bereits installiert
+installs %d more package it needs, then checks that it can run	installiert %d weiteres benötigtes Paket und prüft dann, ob es läuft
+installs %d more packages it needs, then checks that it can run	installiert %d weitere benötigte Pakete und prüft dann, ob es läuft
+Could not start Plasma	Plasma konnte nicht gestartet werden
+/bin/plasma is missing	/bin/plasma fehlt
+Open clock and timers	Uhr und Timer öffnen
+No driver found a network card	Kein Treiber hat eine Netzwerkkarte gefunden
+Cable unplugged	Kabel nicht angeschlossen
+Waiting for an address	Warten auf eine Adresse
+Quick settings	Schnelleinstellungen
+No sound card found	Keine Soundkarte gefunden
+Muted	Stumm
+All settings	Alle Einstellungen
+Screenshot saved	Bildschirmfoto gespeichert
+Screenshot failed	Bildschirmfoto fehlgeschlagen
+Find and install apps and drivers	Apps und Treiber finden und installieren
+Untitled	Unbenannt
+Reload	Neu laden
+Nothing to undo	Nichts rückgängig zu machen
+Could not save the file	Die Datei konnte nicht gespeichert werden
+Saved %s	%s gespeichert
+No such file	Keine solche Datei
+Not found	Nicht gefunden
+Not saved yet	Noch nicht gespeichert
+Rename to	Umbenennen in
+Folder name	Ordnername
+File name	Dateiname
+The boot files are not available (was ZenithOS started by its own loader?)	Die Startdateien sind nicht verfügbar (wurde ZenithOS vom eigenen Loader gestartet?)
+The user name is not valid	Der Benutzername ist ungültig
+The computer name is not valid	Der Computername ist ungültig
+Unmounting the disk	Datenträger wird ausgehängt
+Could not unmount the disk	Der Datenträger konnte nicht ausgehängt werden
+Creating the partition table (GPT)	Partitionstabelle (GPT) wird angelegt
+Could not write the partition table	Die Partitionstabelle konnte nicht geschrieben werden
+The new partition did not show up	Die neue Partition ist nicht erschienen
+Formatting the EFI System Partition (FAT32)	EFI-Systempartition wird formatiert (FAT32)
+Formatting failed (is the disk at least 64 MiB?)	Formatieren fehlgeschlagen (hat der Datenträger mindestens 64 MiB?)
+Could not mount the new file system	Das neue Dateisystem konnte nicht eingehängt werden
+Looking for a FAT32 volume	FAT32-Volume wird gesucht
+There is no FAT32 volume on this disk; choose \"Erase\" instead	Auf diesem Datenträger gibt es kein FAT32-Volume; wähle stattdessen „Löschen“
+Could not mount the volume	Das Volume konnte nicht eingehängt werden
+Could not update the partition table	Die Partitionstabelle konnte nicht geändert werden
+Copying the boot loader	Bootloader wird kopiert
+Could not write the boot loader	Der Bootloader konnte nicht geschrieben werden
+Copying the kernel	Kernel wird kopiert
+Could not write the kernel	Der Kernel konnte nicht geschrieben werden
+Copying the system image	Systemabbild wird kopiert
+Could not write the system image	Das Systemabbild konnte nicht geschrieben werden
+Setting up the account and the settings	Konto und Einstellungen werden eingerichtet
+Could not write the settings	Die Einstellungen konnten nicht geschrieben werden
+Downloading the graphics driver	Grafiktreiber wird geladen
+Graphics: UEFI GOP, no driver	Grafik: UEFI GOP, kein Treiber
+The graphics driver %s could not be installed (%s). It is tried again at the first start.	Der Grafiktreiber %s konnte nicht installiert werden (%s). Er wird beim ersten Start erneut versucht.
+out of memory	nicht genug Speicher
+Graphics driver %s %s installed for %s.	Grafiktreiber %s %s für %s installiert.
+There is no driver for %s in the package sources; the UEFI GOP display is used.	In den Paketquellen gibt es keinen Treiber für %s; die UEFI-GOP-Anzeige wird verwendet.
+No network: the graphics driver is downloaded at the first start that has a connection.	Kein Netzwerk: Der Grafiktreiber wird beim ersten Start mit Verbindung geladen.
+The driver list could not be read; the driver is fetched at the first start instead.	Die Treiberliste konnte nicht gelesen werden; der Treiber wird stattdessen beim ersten Start geholt.
+Making the firmware start ZenithOS	Firmware wird auf ZenithOS eingestellt
+ The firmware could not be given a boot entry; it will find the loader on the disk by itself.	 Die Firmware nahm keinen Starteintrag an; sie findet den Loader selbst auf dem Datenträger.
+Writing everything to the disk	Alles wird auf den Datenträger geschrieben
+Writing to the disk failed	Schreiben auf den Datenträger fehlgeschlagen
+ZenithOS is installed on %s (%s, %s)	ZenithOS ist auf %s installiert (%s, %s)
+Requesting an address via DHCP...	Adresse wird per DHCP angefragt...
+Got address %s	Adresse %s erhalten
+No DHCP answer.	Keine DHCP-Antwort.
+Resolving %s...	%s wird aufgelöst...
+Could not resolve %s	%s konnte nicht aufgelöst werden
+Reply from %s: seq=%d time=%d ms	Antwort von %s: seq=%d Zeit=%d ms
+Request to %s timed out	Zeitüberschreitung bei %s
+Ode to Joy	Ode an die Freude
+Stop recording	Aufnahme beenden
+Record	Aufnehmen
+Cleared! Well done.	Geschafft! Gut gemacht.
+Boom. Try again?	Bumm. Noch einmal?
+Games	Spiele
+Multimedia	Multimedia
+Development	Entwicklung
+Utilities	Dienstprogramme
+Office	Büro
+Drivers	Treiber
+Processor	Prozessor
+Uptime	Laufzeit
+Running	Läuft
+Ready	Bereit
+Waiting	Wartet
+Exited	Beendet
+Performance	Leistung
+Processes	Prozesse
+Welcome to ZenithOS	Willkommen bei ZenithOS
+True multi-core	Echtes Multicore
+Preemptive scheduler on every core	Präemptiver Scheduler auf jedem Kern
+Blur, shadows, fades and animations	Weichzeichnen, Schatten, Überblendungen und Animationen
+Own bootloader	Eigener Bootloader
+UEFI loader and kernel from scratch	UEFI-Loader und Kernel von Grund auf neu
+Parallel apps	Parallele Apps
+3D and fractals on all cores	3D und Fraktale auf allen Kernen
+Ring-3 programs	Ring-3-Programme
+Isolated processes with syscalls	Getrennte Prozesse mit Systemaufrufen
+TCP/IP stack	TCP/IP-Stack
+DHCP, DNS, ping and HTTPS	DHCP, DNS, Ping und HTTPS
+Full desktop	Kompletter Desktop
+Files, editor, paint and more	Dateien, Editor, Malen und mehr
+Blocks, Snake, chess and more	Blöcke, Snake, Schach und mehr
+A 64-bit operating system built from scratch	Ein 64-Bit-Betriebssystem, von Grund auf neu gebaut
+Kernel build	Kernel-Stand
+Cores	Kerne
+running on %d CPU core	läuft auf %d CPU-Kern
+running on %d CPU cores	läuft auf %d CPU-Kernen

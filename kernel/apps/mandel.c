@@ -3,6 +3,7 @@
  * smooth (continuous) colouring; click to zoom in, right-click to zoom out,
  * drag to pan, wheel to zoom at the cursor.
  */
+#include <sys.h>
 #include <wm.h>
 #include <mm.h>
 #include <cpu.h>
@@ -109,15 +110,15 @@ static void md_paint(app_t *a, surface_t *s)
     render(m, s);
     char l[128];
     gfx_round_rect(s, 12, 12, 300, 70, 10, ALPHA(0x000000, 130));
-    snprintf(l, sizeof(l), "Rendered in %lu ms on %d cores", m->ms, parallel_workers());
+    snprintf(l, sizeof(l), tr("Rendered in %lu ms on %d cores"), m->ms, parallel_workers());
     gfx_text(s, font_ui_bold, 24, 20, l, 0xFFFFFFFFu);
     double zoom = 3.0 / (m->scale * (double)m->W);
-    snprintf(l, sizeof(l), "zoom %.1fx  ·  %d iterations", zoom, m->maxit);
+    snprintf(l, sizeof(l), tr("zoom %.1fx  ·  %d iterations"), zoom, m->maxit);
     gfx_text(s, font_ui, 24, 42, l, HEX(0xC8CCF0));
     snprintf(l, sizeof(l), "%.8f %+.8fi", m->cx, -m->cy);
     gfx_text(s, font_ui, 24, 60, l, HEX(0x8A90B8));
     gfx_text_right(s, font_ui, s->w - 14, s->h - 24,
-                   "click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset",
+                   tr("click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset"),
                    ALPHA(0xFFFFFF, 170));
 }
 

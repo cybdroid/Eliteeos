@@ -710,13 +710,13 @@ static int fetch_thread(void *arg)
     strlcpy(url, b->pending_url, sizeof(url));
     struct net_info ni;
     if (!net_get_info(&ni)) {
-        set_status(b, "No network adapter");
+        set_status(b, tr("No network adapter"));
         b->loading = 0;
         notify_ui(b);
         return 0;
     }
     if (!ni.ip) {
-        set_status(b, "Getting an address (DHCP)...");
+        set_status(b, tr("Getting an address (DHCP)..."));
         notify_ui(b);
         net_dhcp(3000);
     }
@@ -749,7 +749,7 @@ static int fetch_thread(void *arg)
             b->pending_body = msg;
             b->pending_len = strlen(msg);
             b->pending_plain = false;
-            set_status(b, r->error[0] ? r->error : "Failed");
+            set_status(b, r->error[0] ? r->error : tr("Failed"));
             kfree(r->body);
         } else {
             char *body = r->body;
@@ -760,8 +760,8 @@ static int fetch_thread(void *arg)
             /* treat bodies without tags as plain text */
             b->pending_plain = body && !strstr_ci(r->content_type, "html") && !strstr_ci(body, "<html") &&
                                !strstr_ci(body, "<body") && !strstr_ci(body, "<p") && !strstr_ci(body, "<a ");
-            if (r->tls[0]) snprintf(status, sizeof(status), "Secure  ·  %s  ·  HTTP %d  ·  %lu bytes", r->tls, code, len);
-            else snprintf(status, sizeof(status), "Done  ·  HTTP %d  ·  %lu bytes (not encrypted)", code, len);
+            if (r->tls[0]) snprintf(status, sizeof(status), tr("Secure  ·  %s  ·  HTTP %d  ·  %lu bytes"), r->tls, code, len);
+            else snprintf(status, sizeof(status), tr("Done  ·  HTTP %d  ·  %lu bytes (not encrypted)"), code, len);
             set_status(b, status);
         }
         break;
@@ -891,7 +891,7 @@ static void load_file(struct browser *b, const char *url, const char *path)
     b->pending_tls[0] = 0;
     strlcpy(b->pending_url, url, sizeof(b->pending_url));
     char status[96];
-    snprintf(status, sizeof(status), "Local file  ·  %lu bytes", len);
+    snprintf(status, sizeof(status), tr("Local file  ·  %lu bytes"), len);
     set_status(b, status);
     b->loading = 2;
     notify_ui(b);
@@ -943,7 +943,7 @@ static void navigate(struct browser *b, const char *target, bool record)
         kfree(home);
         mutex_unlock(&b->img_lock);
         b->scroll = 0;
-        set_status(b, "Home");
+        set_status(b, tr("Home"));
         b->tls[0] = 0;
         if (b->app->win) wm_set_title(b->app->win, "Zenith Web");
         return;
@@ -1061,8 +1061,8 @@ static void br_paint(app_t *a, surface_t *s)
     gfx_fill(s, 0, BAR_H - 1, W, 1, ALPHA(0xFFFFFF, 14));
     if (ui_button(u, R(10, 10, 34, 32), "←", BTN_FLAT) && b->hpos > 0) { b->hpos--; navigate(b, b->history[b->hpos], false); }
     if (ui_button(u, R(48, 10, 34, 32), "→", BTN_FLAT) && b->hpos + 1 < b->hlen) { b->hpos++; navigate(b, b->history[b->hpos], false); }
-    if (ui_icon_button(u, R(86, 10, 34, 32), ICON_RESTART, "Reload")) navigate(b, b->addr, false);
-    if (ui_icon_button(u, R(124, 10, 34, 32), ICON_HOME, "Home")) navigate(b, "about:home", true);
+    if (ui_icon_button(u, R(86, 10, 34, 32), ICON_RESTART, tr("Reload"))) navigate(b, b->addr, false);
+    if (ui_icon_button(u, R(124, 10, 34, 32), ICON_HOME, tr("Home"))) navigate(b, "about:home", true);
     rect_t ar = R(166, 9, W - 176, 34);
     bool secure = b->tls[0] && !strncasecmp(b->addr, "https://", 8) && !u->focus;
     if (secure) {
@@ -1073,7 +1073,7 @@ static void br_paint(app_t *a, surface_t *s)
         ar.x += 22;
         ar.w -= 22;
     }
-    if (ui_textbox(u, ar, b->addr, sizeof(b->addr), "Search or enter an address")) {
+    if (ui_textbox(u, ar, b->addr, sizeof(b->addr), tr("Search or enter an address"))) {
         char t[512];
         strlcpy(t, b->addr, sizeof(t));
         navigate(b, t, true);

@@ -1,4 +1,5 @@
 /* Calculator with scientific functions and a history tape. */
+#include <sys.h>
 #include <wm.h>
 #include <tty.h>
 #include <mm.h>
@@ -129,7 +130,7 @@ static void calc_paint(app_t *a, surface_t *s)
     if (W > kw + 40) {
         int hx = kw + 4;
         gfx_fill(s, hx - 4, 0, 1, H, ALPHA(0xFFFFFF, 12));
-        gfx_text(s, font_ui_bold, hx + 12, 16, "History", theme.text);
+        gfx_text(s, font_ui_bold, hx + 12, 16, tr("History"), theme.text);
         for (int i = 0; i < c->nhist; i++) {
             int y = 46 + (c->nhist - 1 - i) * 38;
             rect_t r = R(hx + 6, y, W - hx - 16, 34);
@@ -141,7 +142,7 @@ static void calc_paint(app_t *a, surface_t *s)
             hs.clip = rect_intersect(s->clip, r);
             gfx_text_ellipsis(&hs, font_ui, r.x + 8, r.y + 9, r.w - 16, c->hist[i], theme.text_dim);
         }
-        if (!c->nhist) gfx_text(s, font_ui, hx + 12, 46, "Results appear here.", theme.text_faint);
+        if (!c->nhist) gfx_text(s, font_ui, hx + 12, 46, tr("Results appear here."), theme.text_faint);
         if (ui_button(u, R(hx + 8, H - 52, W - hx - 20, 40), "=", BTN_PRIMARY)) evaluate(c);
     }
 }
@@ -177,7 +178,7 @@ int calc_main(void *arg)
     c->pressed_key = -1;
     app_t a = { 0 };
     a.data = c;
-    a.win = wm_create("Calculator", 620, 520, 0);
+    a.win = wm_create(N_("Calculator"), 620, 520, 0);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_CALC);
     a.on_paint = calc_paint;

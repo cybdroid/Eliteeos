@@ -80,8 +80,8 @@ static void human(uint64_t b, char *buf, size_t n)
     else snprintf(buf, n, "%lu.%lu MB", b >> 20, ((b >> 10) % 1024) * 10 / 1024);
 }
 
-static const char *menu_items_file[] = { "Open", "Rename", "Duplicate", "Delete", "Copy path" };
-static const char *menu_items_bg[] = { "New folder", "New text file", "Open terminal here", "Refresh" };
+static const char *menu_items_file[] = { N_("Open"), N_("Rename"), N_("Duplicate"), N_("Delete"), N_("Copy path") };
+static const char *menu_items_bg[] = { N_("New folder"), N_("New text file"), N_("Open terminal here"), N_("Refresh") };
 
 static int menu_count(struct files *f) { return f->menu_target >= 0 ? 5 : 4; }
 static const char *menu_item(struct files *f, int i) { return f->menu_target >= 0 ? menu_items_file[i] : menu_items_bg[i]; }
@@ -103,22 +103,22 @@ static void menu_action(struct files *f, int i)
             snprintf(d, sizeof(d), "%s copy", p);
             vfs_copy(p, d);
             reload(f);
-            set_status(f, "Duplicated");
+            set_status(f, tr("Duplicated"));
             break;
         }
         case 3:
             vfs_unlink(p, true);
             reload(f);
-            set_status(f, "Deleted");
+            set_status(f, tr("Deleted"));
             break;
         case 4:
             clipboard_set(p, strlen(p));
-            set_status(f, "Path copied to the clipboard");
+            set_status(f, tr("Path copied to the clipboard"));
             break;
         }
     } else {
         switch (i) {
-        case 0: f->prompt = 2; strcpy(f->input, "New folder"); break;
+        case 0: f->prompt = 2; strlcpy(f->input, tr("New folder"), sizeof(f->input)); break;
         case 1: f->prompt = 3; strcpy(f->input, "notes.txt"); break;
         case 2: {
             extern int terminal_main(void *);
@@ -149,7 +149,7 @@ static void commit_prompt(struct files *f)
         vnode_t *v = vfs_open(p, true);
         if (v) vfs_close(v); else r = E_NOENT;
     }
-    set_status(f, r ? "That did not work (name taken?)" : "Done");
+    set_status(f, r ? tr("That did not work (name taken?)") : tr("Done"));
     f->prompt = 0;
     reload(f);
     for (int i = 0; i < f->n; i++)
@@ -226,7 +226,7 @@ static void files_paint(app_t *a, surface_t *s)
         if (!strncmp(f->path, m->path, pl) && (f->path[pl] == 0 || f->path[pl] == '/')) here = m;
     }
     if (vfs_mounts() && py + 60 < H - 70) {
-        gfx_text(s, font_ui_md, 18, py, "Drives", theme.text_faint);
+        gfx_text(s, font_ui_md, 18, py, tr("Drives"), theme.text_faint);
         py += 24;
         for (struct fs_mount *m = vfs_mounts(); m && py + 32 < H - 70; m = m->next, py += 36) {
             rect_t r = R(8, py, sbw - 16, 32);
@@ -253,7 +253,7 @@ static void files_paint(app_t *a, surface_t *s)
         gfx_round_rect(s, 18, H - 28, MAX(fill, 6), 6, 3, theme.accent);
     } else {
         human(vfs_total_bytes(), used, sizeof(used));
-        gfx_text(s, font_ui, 18, H - 52, "RAM disk", theme.text_faint);
+        gfx_text(s, font_ui, 18, H - 52, tr("RAM disk"), theme.text_faint);
         snprintf(line, sizeof(line), "%s used", used);
         gfx_text(s, font_ui, 18, H - 32, line, theme.text_dim);
     }
@@ -285,7 +285,7 @@ static void files_paint(app_t *a, surface_t *s)
         const char *p = f->path;
         surface_t sub = *s;
         sub.clip = rect_intersect(s->clip, bc);
-        if (!strcmp(p, "/")) gfx_text(&sub, font_ui_md, x, bc.y + 8, "Computer", theme.text);
+        if (!strcmp(p, "/")) gfx_text(&sub, font_ui_md, x, bc.y + 8, tr("Computer"), theme.text);
         while (*p) {
             while (*p == '/') p++;
             if (!*p) break;
@@ -305,11 +305,11 @@ static void files_paint(app_t *a, surface_t *s)
             p += n;
         }
     }
-    if (ui_button(u, R(W - 196, 10, 88, 32), "New folder", BTN_SUBTLE)) {
+    if (ui_button(u, R(W - 196, 10, 88, 32), tr("New folder"), BTN_SUBTLE)) {
         f->prompt = 2;
-        strcpy(f->input, "New folder");
+        strlcpy(f->input, tr("New folder"), sizeof(f->input));
     }
-    if (ui_button(u, R(W - 100, 10, 84, 32), f->list_view ? "Icons" : "List", BTN_SUBTLE)) {
+    if (ui_button(u, R(W - 100, 10, 84, 32), f->list_view ? tr("Icons") : tr("List"), BTN_SUBTLE)) {
         f->list_view = !f->list_view;
         f->scroll = 0;
     }
@@ -319,9 +319,9 @@ static void files_paint(app_t *a, surface_t *s)
     int bottom = f->prompt ? 60 : 30;
     rect_t area = R(sbw + 16, 64, W - sbw - 24, H - 64 - bottom);
     if (f->list_view) {
-        gfx_text(s, font_ui_md, area.x + 44, area.y, "Name", theme.text_faint);
-        gfx_text(s, font_ui_md, area.x + area.w - 250, area.y, "Size", theme.text_faint);
-        gfx_text(s, font_ui_md, area.x + area.w - 160, area.y, "Modified", theme.text_faint);
+        gfx_text(s, font_ui_md, area.x + 44, area.y, tr("Name"), theme.text_faint);
+        gfx_text(s, font_ui_md, area.x + area.w - 250, area.y, tr("Size"), theme.text_faint);
+        gfx_text(s, font_ui_md, area.x + area.w - 160, area.y, tr("Modified"), theme.text_faint);
         area.y += 24;
         area.h -= 24;
     }
@@ -365,7 +365,7 @@ static void files_paint(app_t *a, surface_t *s)
         }
     }
     u->s = saved;
-    if (!f->n) gfx_text_center(s, font_ui_lg, area, "This folder is empty", theme.text_faint);
+    if (!f->n) gfx_text_center(s, font_ui_lg, area, tr("This folder is empty"), theme.text_faint);
     int maxs = MAX(0, content_h - area.h);
     if (u->wheel && ui_hover(u, area)) f->scroll = CLAMP(f->scroll - u->wheel * 40, 0, maxs);
     if (maxs) {
@@ -382,13 +382,13 @@ static void files_paint(app_t *a, surface_t *s)
     if (f->prompt) {
         int py = H - 52;
         gfx_fill(s, sbw + 1, py - 8, W - sbw, 60, theme.panel);
-        const char *lbl = f->prompt == 1 ? "Rename to" : f->prompt == 2 ? "Folder name" : "File name";
+        const char *lbl = f->prompt == 1 ? tr("Rename to") : f->prompt == 2 ? tr("Folder name") : tr("File name");
         gfx_text(s, font_ui_md, sbw + 16, py + 10, lbl, theme.text_dim);
         rect_t ir = R(sbw + 110, py, W - sbw - 330, 36);
         u->focus = ui_id(ir);
         bool enter = ui_textbox(u, ir, f->input, sizeof(f->input), NULL);
-        if (ui_button(u, R(W - 210, py, 90, 36), "Cancel", BTN_NORMAL)) f->prompt = 0;
-        if (ui_button(u, R(W - 110, py, 94, 36), "OK", BTN_PRIMARY) || enter) commit_prompt(f);
+        if (ui_button(u, R(W - 210, py, 90, 36), tr("Cancel"), BTN_NORMAL)) f->prompt = 0;
+        if (ui_button(u, R(W - 110, py, 94, 36), tr("OK"), BTN_PRIMARY) || enter) commit_prompt(f);
     } else {
         char st[128];
         if (f->status[0] && uptime_ms() - f->status_t < 3000) strlcpy(st, f->status, sizeof(st));
@@ -415,7 +415,7 @@ static void files_paint(app_t *a, surface_t *s)
             bool hov = ui_hover(u, r);
             if (hov) gfx_round_rect(s, r.x, r.y, r.w, r.h, 6, ALPHA(theme.accent, 110));
             const char *it = menu_item(f, i);
-            gfx_text(s, font_ui, r.x + 12, r.y + 7, it, !strcmp(it, "Delete") && !hov ? theme.danger : theme.text);
+            gfx_text(s, font_ui, r.x + 12, r.y + 7, tr(it), !strcmp(it, "Delete") && !hov ? theme.danger : theme.text);
             if (hov && u->mreleased) { f->menu = false; menu_action(f, i); u->want_repaint = true; }
         }
         if (u->mpressed && !ui_hover(u, m)) f->menu = false;
@@ -470,7 +470,7 @@ int files_main(void *arg)
     reload(f);
     app_t a = { 0 };
     a.data = f;
-    a.win = wm_create("Files", 900, 580, WF_RESIZABLE);
+    a.win = wm_create(N_("Files"), 900, 580, WF_RESIZABLE);
     if (!a.win) { kfree(f); return 1; }
     wm_set_icon(a.win, ICON_FILES);
     wm_set_min_size(a.win, 560, 360);

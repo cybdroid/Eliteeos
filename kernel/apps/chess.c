@@ -6,6 +6,7 @@
  * quiescence search, MVV-LVA and killer move ordering, check extension,
  * and root splitting over parallel_for() with a shared alpha bound.
  */
+#include <sys.h>
 #include <wm.h>
 #include <audio.h>
 #include <sched.h>
@@ -545,11 +546,11 @@ static void update_status(struct chess *g)
     uint32_t tmp[MAX_MOVES];
     int n = legal_moves(&g->pos, tmp);
     bool check = in_check(&g->pos, g->pos.side);
-    const char *who = g->pos.side == WHITE ? "White" : "Black";
-    if (!n && check) snprintf(g->status, sizeof(g->status), "Checkmate - %s wins", g->pos.side == WHITE ? "Black" : "White");
-    else if (!n) strlcpy(g->status, "Stalemate - draw", sizeof(g->status));
-    else if (g->pos.half >= 100) strlcpy(g->status, "Draw by the fifty-move rule", sizeof(g->status));
-    else snprintf(g->status, sizeof(g->status), "%s to move%s", who, check ? " - check!" : "");
+    if (!n && check) snprintf(g->status, sizeof(g->status), tr("Checkmate - %s wins"), g->pos.side == WHITE ? tr("Black") : tr("White"));
+    else if (!n) strlcpy(g->status, tr("Stalemate - draw"), sizeof(g->status));
+    else if (g->pos.half >= 100) strlcpy(g->status, tr("Draw by the fifty-move rule"), sizeof(g->status));
+    else strlcpy(g->status, g->pos.side == WHITE ? (check ? tr("White to move - check!") : tr("White to move"))
+                                                 : (check ? tr("Black to move - check!") : tr("Black to move")), sizeof(g->status));
 }
 
 static bool game_over(struct chess *g)
@@ -744,7 +745,7 @@ static void chess_paint(app_t *a, surface_t *s)
 
     /* side panel */
     int px = board.x + board.w + 28, pw = W - px - 20;
-    gfx_text(s, font_bold_lg, px, board.y, "Chess", theme.text);
+    gfx_text(s, font_bold_lg, px, board.y, tr("Chess"), theme.text);
     gfx_text_ellipsis(s, font_ui_md, px, board.y + 34, pw, g->status, game_over(g) ? theme.warning : theme.text_dim);
     int y = board.y + 70;
     if (g->thinking) {
@@ -754,15 +755,15 @@ static void chess_paint(app_t *a, surface_t *s)
             gfx_circle(s, (float)px + 6 + (float)i * 16, (float)y + 8, 4 + 2 * k, ALPHA(0x7C5CFF, (int)(120 + 135 * k)));
         }
         char b[64];
-        snprintf(b, sizeof(b), "thinking on %d cores...", parallel_workers());
+        snprintf(b, sizeof(b), tr("thinking on %d cores..."), parallel_workers());
         gfx_text(s, font_ui, px + 56, y + 1, b, theme.text_dim);
         u->want_repaint = true;
     } else if (g->ai.depth) {
         char b[96];
         uint64_t nps = g->ai.ms ? g->ai.nodes * 1000 / g->ai.ms : 0;
         int sc = g->ai.score;
-        if (sc > MATE - 100) snprintf(b, sizeof(b), "depth %d · mate · %lu kn/s", g->ai.depth, nps / 1000);
-        else snprintf(b, sizeof(b), "depth %d · eval %+d.%02d · %lu kn/s", g->ai.depth, sc / 100, (sc < 0 ? -sc : sc) % 100,
+        if (sc > MATE - 100) snprintf(b, sizeof(b), tr("depth %d · mate · %lu kn/s"), g->ai.depth, nps / 1000);
+        else snprintf(b, sizeof(b), tr("depth %d · eval %+d.%02d · %lu kn/s"), g->ai.depth, sc / 100, (sc < 0 ? -sc : sc) % 100,
                       nps / 1000);
         gfx_text_ellipsis(s, font_ui, px, y + 1, pw, b, theme.text_faint);
     }
@@ -787,16 +788,16 @@ static void chess_paint(app_t *a, surface_t *s)
     }
     /* controls */
     int by = board.y + board.h - 140;
-    gfx_text(s, font_ui_bold, px, by, "Difficulty", theme.text_faint);
-    static const char *lv[3] = { "Easy", "Medium", "Hard" };
+    gfx_text(s, font_ui_bold, px, by, tr("Difficulty"), theme.text_faint);
+    static const char *lv[3] = { N_("Easy"), N_("Medium"), N_("Hard") };
     for (int i = 0; i < 3; i++) {
         rect_t r = R(px + i * (pw / 3), by + 22, pw / 3 - 6, 30);
         if (ui_list_item(u, r, g->level == i)) g->level = i;
-        gfx_text_center(s, font_ui_md, r, lv[i], g->level == i ? theme.text : theme.text_dim);
+        gfx_text_center(s, font_ui_md, r, tr(lv[i]), g->level == i ? theme.text : theme.text_dim);
     }
-    if (ui_button(u, R(px, by + 64, pw / 2 - 4, 34), "New (White)", BTN_PRIMARY)) new_game(g, WHITE);
-    if (ui_button(u, R(px + pw / 2 + 4, by + 64, pw / 2 - 4, 34), "New (Black)", BTN_NORMAL)) new_game(g, BLACK);
-    if (ui_button(u, R(px, by + 106, pw / 2 - 4, 34), "Undo", BTN_NORMAL) && !g->thinking && g->nhist) {
+    if (ui_button(u, R(px, by + 64, pw / 2 - 4, 34), tr("New (White)"), BTN_PRIMARY)) new_game(g, WHITE);
+    if (ui_button(u, R(px + pw / 2 + 4, by + 64, pw / 2 - 4, 34), tr("New (Black)"), BTN_NORMAL)) new_game(g, BLACK);
+    if (ui_button(u, R(px, by + 106, pw / 2 - 4, 34), tr("Undo"), BTN_NORMAL) && !g->thinking && g->nhist) {
         /* take back the AI's reply and our move */
         int back = g->nhist >= 2 && g->pos.side == g->human ? 2 : 1;
         g->nhist -= back;
@@ -807,7 +808,7 @@ static void chess_paint(app_t *a, surface_t *s)
         g->anim_move = 0;
         update_status(g);
     }
-    if (ui_button(u, R(px + pw / 2 + 4, by + 106, pw / 2 - 4, 34), "Flip board", BTN_NORMAL)) g->flipped = !g->flipped;
+    if (ui_button(u, R(px + pw / 2 + 4, by + 106, pw / 2 - 4, 34), tr("Flip board"), BTN_NORMAL)) g->flipped = !g->flipped;
 
     /* input */
     if (u->mpressed && !g->thinking && g->pos.side == g->human && !game_over(g)) {
@@ -868,7 +869,7 @@ int chess_main(void *arg)
     g->app = &a;
     a.data = g;
     g->level = 1;
-    a.win = wm_create("Chess", 900, 620, WF_RESIZABLE);
+    a.win = wm_create(N_("Chess"), 900, 620, WF_RESIZABLE);
     if (!a.win) { kfree(g); return 1; }
     wm_set_icon(a.win, ICON_CHESS);
     wm_set_min_size(a.win, 760, 520);

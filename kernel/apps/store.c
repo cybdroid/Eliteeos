@@ -119,6 +119,12 @@ static void refresh(struct store *st)
     if (st->detail) refresh_current(st);                /* an open page follows what was installed or removed */
 }
 
+/* the categories package lists commonly use, so that the catalogs have them */
+static const char *const known_categories[] __attribute__((unused)) = {
+    N_("Games"), N_("Internet"), N_("Graphics"), N_("Multimedia"), N_("Development"), N_("System"), N_("Utilities"),
+    N_("Office"), N_("Tools"), N_("Drivers"),
+};
+
 static int cat_icon(const char *cat, const char *type)
 {
     if (!strcmp(type, "driver")) return ICON_MONITOR;
@@ -158,8 +164,8 @@ static void open_package(const struct pkg_brief *b)
         const struct launcher *l = launcher_get(i);
         if (b->deb ? !strncmp(l->id, id, strlen(id)) : !strncmp(l->exec, prefix, strlen(prefix))) { launcher_run(l); return; }
     }
-    wm_notify("Store", b->deb ? "This program has no window of its own: start it by name in the terminal"
-                              : "This package has no program to open", ICON_STORE);
+    wm_notify(tr("Store"), b->deb ? tr("This program has no window of its own: start it by name in the terminal")
+                              : tr("This package has no program to open"), ICON_STORE);
 }
 
 static color_t verdict_color(int code)
@@ -403,7 +409,7 @@ static void store_paint(app_t *a, surface_t *s)
     for (int i = 0; i < st->ncats; i++) {
         rect_t r = R(10, y, sw - 20, 32);
         if (ui_list_item(u, r, !strcasecmp(st->category, st->cats[i]) && !st->detail)) { strlcpy(st->category, st->cats[i], sizeof(st->category)); st->detail = false; }
-        gfx_text(s, font_ui_md, r.x + 14, r.y + 7, st->cats[i], theme.text);
+        gfx_text(s, font_ui_md, r.x + 14, r.y + 7, tr(st->cats[i]), theme.text);
         char c[12];
         snprintf(c, sizeof(c), "%d", st->ccount[i]);
         gfx_text_right(s, font_ui, r.x + r.w - 12, r.y + 8, c, theme.text_faint);
@@ -457,7 +463,7 @@ int store_main(void *arg)
     st->res = kzalloc(MAX_RES * sizeof(*st->res));
     app_t a = { 0 };
     a.data = st;
-    a.win = wm_create(tr("Store"), 1040, 680, WF_CENTER | WF_RESIZABLE);
+    a.win = wm_create(N_("Store"), 1040, 680, WF_CENTER | WF_RESIZABLE);
     if (!a.win) { kfree(st->res); kfree(st); return 1; }
     wm_set_icon(a.win, ICON_STORE);
     wm_set_min_size(a.win, 760, 480);

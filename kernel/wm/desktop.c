@@ -515,7 +515,7 @@ static void draw_osd(surface_t *s, rect_t clip)
     int v = audio_muted() ? 0 : audio_volume();
     gfx_round_rect(s, bx, r.y + 27, MAX(6, bw * v / 100), 6, 3, theme.accent);
     char t[16];
-    if (audio_muted()) strcpy(t, "Muted");
+    if (audio_muted()) strlcpy(t, tr("Muted"), sizeof(t));
     else snprintf(t, sizeof(t), "%d%%", v);
     gfx_text(s, font_ui_md, bx + bw + 12, r.y + 21, t, theme.text);
 }
@@ -774,7 +774,7 @@ void desktop_toggle_start(void) { sm_set(!sm_open); }
 
 static rect_t sm_tile_rect(rect_t m, int i)
 {
-    int cols = 6, tw = 96, th = 90;
+    int cols = 6, tw = 100, th = 90;
     int gx = m.x + (SM_W - cols * tw) / 2;
     return R(gx + (i % cols) * tw, m.y + 118 + (i / cols - sm_scroll) * th, tw, th);
 }
@@ -829,7 +829,7 @@ static void draw_start_menu(surface_t *s, rect_t clip)
             icon_draw(s, l->icon, t.x + (t.w - 40) / 2, t.y + 10, 40);
             surface_t sub = *s;
             sub.clip = rect_intersect(s->clip, R(t.x + 4, t.y, t.w - 8, t.h));
-            draw_caption(&sub, t.x + t.w / 2, t.y + 56, t.w - 12, tr(l->name), theme.text, 0);
+            draw_caption(&sub, t.x + t.w / 2, t.y + 56, t.w - 4, tr(l->name), theme.text, 0);
         }
         int rows = (sm_ntiles + 5) / 6;
         if (rows > SM_ROWS) {
@@ -1099,8 +1099,8 @@ static void draw_alt_tab(surface_t *s, rect_t clip)
         icon_draw(s, at_list[i]->icon ? at_list[i]->icon : ICON_APP, c.x + (c.w - 56) / 2, c.y + 22, 56);
         surface_t sub = *s;
         sub.clip = rect_intersect(s->clip, R(c.x + 6, c.y, c.w - 12, c.h));
-        int tw = font_text_width(font_ui, at_list[i]->title);
-        gfx_text_ellipsis(&sub, font_ui, c.x + MAX(8, (c.w - tw) / 2), c.y + 100, c.w - 16, at_list[i]->title,
+        int tw = font_text_width(font_ui, tr(at_list[i]->title));
+        gfx_text_ellipsis(&sub, font_ui, c.x + MAX(8, (c.w - tw) / 2), c.y + 100, c.w - 16, tr(at_list[i]->title),
                           theme.text);
     }
 }
@@ -1114,7 +1114,7 @@ static rect_t tooltip_rect(const char *text, rect_t anchor)
 static const char *tb_label(int i)
 {
     if (i < 0 || i >= ntb) return NULL;
-    if (tb[i].win) return tb[i].win->title;
+    if (tb[i].win) return tr(tb[i].win->title);
     return tb[i].app ? tr(tb[i].app->name) : NULL;
 }
 
@@ -1520,6 +1520,14 @@ static int session_boot(void *arg)
     audio_sound(SND_STARTUP);
     if (!settings_welcome_seen()) app_launch("welcome");
     return 0;
+}
+
+/* another language: the names under the icons and in the start menu are translated anew */
+void desktop_language_changed(void)
+{
+    launchers_reload();
+    load_desktop_icons();
+    wm_invalidate_all();
 }
 
 /* a user signed in (login screen, or automatically): their settings, their desktop */

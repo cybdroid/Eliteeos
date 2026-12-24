@@ -111,8 +111,7 @@ static void apply_language(const char *id)
     if (!i18n_set(id)) return;
     conf_set(&sysconf, "language", id);
     sys_save_conf();
-    launchers_reload();
-    wm_invalidate_all();
+    desktop_language_changed();
 }
 
 static void apply_keyboard(const char *id)
@@ -140,12 +139,13 @@ static int page_region(struct settings *st, ui_t *u, surface_t *s, int x, int y,
     /* language */
     gfx_text(s, font_ui_bold, x, y, tr("Language"), theme.text);
     if (!st->nlangs) st->nlangs = i18n_languages(st->langs, 16);
+    int lrows = (st->nlangs + 1) / 2, lw = (colw - 18) / 2;            /* two columns */
     for (int i = 0; i < st->nlangs; i++) {
-        rect_t r = R(x, y + 26 + i * 36, colw - 10, 32);
+        rect_t r = R(x + (i / lrows) * (lw + 8), y + 26 + (i % lrows) * 36, lw, 32);
         if (ui_list_item(u, r, !strcmp(st->langs[i].id, i18n_current()))) apply_language(st->langs[i].id);
         gfx_text(s, font_ui_md, r.x + 12, r.y + 7, st->langs[i].name, theme.text);
     }
-    int ly = y + 26 + st->nlangs * 36;
+    int ly = y + 26 + lrows * 36;
 
     /* keyboard */
     int kx = x + colw;
@@ -601,7 +601,7 @@ int settings_main(void *arg)
     struct settings *st = kzalloc(sizeof(*st));
     app_t a = { 0 };
     a.data = st;
-    a.win = wm_create(tr("Settings"), 980, 680, WF_RESIZABLE);
+    a.win = wm_create(N_("Settings"), 980, 680, WF_RESIZABLE);
     if (!a.win) return 1;
     wm_set_min_size(a.win, 760, 520);
     wm_set_icon(a.win, ICON_SETTINGS);

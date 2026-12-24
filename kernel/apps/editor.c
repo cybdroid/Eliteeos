@@ -139,7 +139,7 @@ static void push_undo(struct editor *e, bool force)
 
 static void do_undo(struct editor *e)
 {
-    if (!e->nundo) { status(e, "Nothing to undo"); return; }
+    if (!e->nundo) { status(e, tr("Nothing to undo")); return; }
     struct snapshot *s = &e->undo[--e->nundo];
     set_text(e, s->text);
     kfree(s->text);
@@ -172,10 +172,10 @@ static bool save(struct editor *e)
     char *t = get_text(e, &len);
     int r = vfs_write_file(e->path, t, len);
     kfree(t);
-    if (r) { status(e, "Could not save the file"); return false; }
+    if (r) { status(e, tr("Could not save the file")); return false; }
     e->modified = false;
     char m[140];
-    snprintf(m, sizeof(m), "Saved %s", e->path);
+    snprintf(m, sizeof(m), tr("Saved %s"), e->path);
     status(e, m);
     return true;
 }
@@ -362,18 +362,18 @@ static void ed_paint(app_t *a, surface_t *s)
     /* toolbar */
     gfx_fill(s, 0, 0, W, TOOL_H, theme.panel);
     gfx_fill(s, 0, TOOL_H - 1, W, 1, ALPHA(0xFFFFFF, 14));
-    if (ui_button(u, R(10, 8, 64, 32), "New", BTN_FLAT)) {
+    if (ui_button(u, R(10, 8, 64, 32), tr("New"), BTN_FLAT)) {
         push_undo(e, true);
         set_text(e, "");
         e->path[0] = 0;
         e->modified = false;
     }
-    if (ui_button(u, R(78, 8, 64, 32), "Open", BTN_FLAT)) { e->bar = 2; strlcpy(e->input, e->path[0] ? e->path : session_home(), sizeof(e->input)); }
-    if (ui_button(u, R(146, 8, 64, 32), "Save", BTN_FLAT)) save(e);
-    if (ui_button(u, R(214, 8, 80, 32), "Save as", BTN_FLAT)) { e->bar = 1; if (e->path[0]) strlcpy(e->input, e->path, sizeof(e->input)); else session_path("Documents/untitled.txt", e->input, sizeof(e->input)); }
-    if (ui_button(u, R(298, 8, 64, 32), "Find", BTN_FLAT)) { e->bar = 3; }
+    if (ui_button(u, R(78, 8, 64, 32), tr("Open"), BTN_FLAT)) { e->bar = 2; strlcpy(e->input, e->path[0] ? e->path : session_home(), sizeof(e->input)); }
+    if (ui_button(u, R(146, 8, 64, 32), tr("Save"), BTN_FLAT)) save(e);
+    if (ui_button(u, R(214, 8, 80, 32), tr("Save as"), BTN_FLAT)) { e->bar = 1; if (e->path[0]) strlcpy(e->input, e->path, sizeof(e->input)); else session_path("Documents/untitled.txt", e->input, sizeof(e->input)); }
+    if (ui_button(u, R(298, 8, 64, 32), tr("Find"), BTN_FLAT)) { e->bar = 3; }
     char title[160];
-    snprintf(title, sizeof(title), "%s%s", e->path[0] ? vfs_basename(e->path) : "Untitled", e->modified ? "  ●" : "");
+    snprintf(title, sizeof(title), "%s%s", e->path[0] ? vfs_basename(e->path) : tr("Untitled"), e->modified ? "  ●" : "");
     gfx_text_right(s, font_ui_md, W - 16, 16, title, e->modified ? theme.warning : theme.text_dim);
 
     int bar_h = e->bar ? 48 : 0;
@@ -452,15 +452,15 @@ static void ed_paint(app_t *a, surface_t *s)
         int by = H - STATUS_H - bar_h;
         gfx_fill(s, 0, by, W, bar_h, theme.panel);
         gfx_fill(s, 0, by, W, 1, ALPHA(0xFFFFFF, 14));
-        const char *lbl = e->bar == 1 ? "Save as" : e->bar == 2 ? "Open" : "Find";
+        const char *lbl = e->bar == 1 ? tr("Save as") : e->bar == 2 ? tr("Open") : tr("Find");
         gfx_text(s, font_ui_md, 16, by + 16, lbl, theme.text_dim);
         rect_t ir = R(80, by + 7, W - 290, 34);
         u->focus = ui_id(ir);
         char *buf = e->bar == 3 ? e->find : e->input;
         size_t cap = e->bar == 3 ? sizeof(e->find) : sizeof(e->input);
         bool enter = ui_textbox(u, ir, buf, cap, NULL);
-        if (ui_button(u, R(W - 200, by + 7, 90, 34), "Cancel", BTN_NORMAL)) { e->bar = 0; e->find[0] = 0; }
-        const char *ok = e->bar == 3 ? "Next" : e->bar == 1 ? "Save" : "Open";
+        if (ui_button(u, R(W - 200, by + 7, 90, 34), tr("Cancel"), BTN_NORMAL)) { e->bar = 0; e->find[0] = 0; }
+        const char *ok = e->bar == 3 ? tr("Next") : e->bar == 1 ? tr("Save") : tr("Open");
         if (ui_button(u, R(W - 104, by + 7, 90, 34), ok, BTN_PRIMARY) || enter) {
             if (e->bar == 1) {
                 strlcpy(e->path, e->input, sizeof(e->path));
@@ -471,7 +471,7 @@ static void ed_paint(app_t *a, surface_t *s)
                 if (!vfs_stat(e->input, &st) && st.type == VN_FILE) {
                     load(e, e->input);
                     e->bar = 0;
-                } else status(e, "No such file");
+                } else status(e, tr("No such file"));
             } else if (e->find[0]) {
                 /* next match after the cursor */
                 bool found = false;
@@ -487,7 +487,7 @@ static void ed_paint(app_t *a, surface_t *s)
                         found = true;
                     }
                 }
-                if (!found) status(e, "Not found");
+                if (!found) status(e, tr("Not found"));
                 ensure_visible(e, view_lines, view_w);
             }
         }
@@ -498,7 +498,7 @@ static void ed_paint(app_t *a, surface_t *s)
     gfx_fill(s, 0, sy, W, STATUS_H, theme.panel);
     char st[160];
     if (e->status[0] && uptime_ms() - e->status_t < 3000) strlcpy(st, e->status, sizeof(st));
-    else snprintf(st, sizeof(st), "%s", e->path[0] ? e->path : "Not saved yet");
+    else snprintf(st, sizeof(st), "%s", e->path[0] ? e->path : tr("Not saved yet"));
     gfx_text(s, font_ui, 12, sy + 6, st, theme.text_dim);
     int col = 1;
     for (int i = 0; i < e->cx; i++) if (((uint8_t)e->lines[e->cy].s[i] & 0xC0) != 0x80) col++;
@@ -689,7 +689,7 @@ int editor_main(void *arg)
     app_t a = { 0 };
     a.data = e;
     char title[96];
-    snprintf(title, sizeof(title), "%s - Text Editor", e->path[0] ? vfs_basename(e->path) : "Untitled");
+    snprintf(title, sizeof(title), "%s - %s", e->path[0] ? vfs_basename(e->path) : tr("Untitled"), tr("Text Editor"));
     a.win = wm_create(title, 860, 600, WF_RESIZABLE);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_EDITOR);

@@ -1,4 +1,5 @@
 /* Minesweeper and 2048. */
+#include <sys.h>
 #include <wm.h>
 #include <audio.h>
 #include <input.h>
@@ -24,7 +25,7 @@ struct mines {
 };
 
 static const struct { const char *name; int w, h, m; } mlevels[3] = {
-    { "Beginner", 9, 9, 10 }, { "Intermediate", 16, 16, 40 }, { "Expert", 30, 16, 99 },
+    { N_("Beginner"), 9, 9, 10 }, { N_("Intermediate"), 16, 16, 40 }, { N_("Expert"), 30, 16, 99 },
 };
 
 static void mines_reset(struct mines *g, int level)
@@ -153,7 +154,7 @@ static void mines_paint(app_t *a, surface_t *s)
     for (int i = 0; i < 3; i++) {
         rect_t r = R(14 + i * 120, 12, 112, 32);
         if (ui_list_item(u, r, g->level == i)) mines_reset(g, i);
-        gfx_text_center(s, font_ui_md, r, mlevels[i].name, g->level == i ? theme.text : theme.text_dim);
+        gfx_text_center(s, font_ui_md, r, tr(mlevels[i].name), g->level == i ? theme.text : theme.text_dim);
     }
     char b[48];
     snprintf(b, sizeof(b), "%d", g->count - g->flags);
@@ -203,12 +204,12 @@ static void mines_paint(app_t *a, surface_t *s)
         }
     int by = fy + g->h * cs + 14;
     if (g->over) {
-        const char *msg = g->won ? "Cleared! Well done." : "Boom. Try again?";
+        const char *msg = g->won ? tr("Cleared! Well done.") : tr("Boom. Try again?");
         gfx_text(s, font_ui_bold, fx, by + 8, msg, g->won ? theme.success : theme.danger);
     } else {
-        gfx_text(s, font_ui, fx, by + 8, "Left click opens, right click flags, click a number to open around it", theme.text_faint);
+        gfx_text(s, font_ui, fx, by + 8, tr("Left click opens, right click flags, click a number to open around it"), theme.text_faint);
     }
-    if (ui_button(u, R(fx + cs * g->w - 110, by, 110, 34), "New game", BTN_PRIMARY)) mines_reset(g, g->level);
+    if (ui_button(u, R(fx + cs * g->w - 110, by, 110, 34), tr("New game"), BTN_PRIMARY)) mines_reset(g, g->level);
 }
 
 static int mines_event(app_t *a, struct gui_event *ev)
@@ -225,7 +226,7 @@ int mines_main(void *arg)
     mines_reset(g, 1);
     app_t a = { 0 };
     a.data = g;
-    a.win = wm_create("Minesweeper", 680, 700, WF_RESIZABLE);
+    a.win = wm_create(N_("Minesweeper"), 680, 700, WF_RESIZABLE);
     if (!a.win) { kfree(g); return 1; }
     wm_set_icon(a.win, ICON_MINES);
     wm_set_min_size(a.win, 420, 400);
@@ -384,7 +385,7 @@ static void g2048_paint(app_t *a, surface_t *s)
     for (int k = 0; k < 2; k++) {
         rect_t r = R(W - 24 - (2 - k) * 110 + 10, 18, 100, 56);
         gfx_round_rect(s, r.x, r.y, r.w, r.h, 10, HEX(0x2C2F48));
-        gfx_text_center(s, font_ui, R(r.x, r.y + 6, r.w, 16), k ? "BEST" : "SCORE", theme.text_faint);
+        gfx_text_center(s, font_ui, R(r.x, r.y + 6, r.w, 16), k ? tr("BEST") : tr("SCORE"), theme.text_faint);
         snprintf(b, sizeof(b), "%d", k ? g->best : g->score);
         gfx_text_center(s, font_bold_lg, R(r.x, r.y + 24, r.w, 26), b, theme.text);
     }
@@ -424,13 +425,13 @@ static void g2048_paint(app_t *a, surface_t *s)
     }
     if (g->over || (g->won && !g->keep_going)) {
         gfx_round_rect(s, bx, by, bs, bs, 12, ALPHA(0x1A1C2C, 170));
-        gfx_text_center(s, font_light, R(bx, by + bs / 2 - 60, bs, 40), g->won ? "You made 2048!" : "Game over", theme.text);
-        if (g->won && !g->over && ui_button(u, R(bx + bs / 2 - 160, by + bs / 2, 150, 40), "Keep going", BTN_NORMAL))
+        gfx_text_center(s, font_light, R(bx, by + bs / 2 - 60, bs, 40), g->won ? tr("You made 2048!") : tr("Game over"), theme.text);
+        if (g->won && !g->over && ui_button(u, R(bx + bs / 2 - 160, by + bs / 2, 150, 40), tr("Keep going"), BTN_NORMAL))
             g->keep_going = true;
-        if (ui_button(u, R(bx + bs / 2 + (g->won && !g->over ? 10 : -75), by + bs / 2, 150, 40), "New game", BTN_PRIMARY))
+        if (ui_button(u, R(bx + bs / 2 + (g->won && !g->over ? 10 : -75), by + bs / 2, 150, 40), tr("New game"), BTN_PRIMARY))
             g2048_reset(g);
     }
-    gfx_text_center(s, font_ui, R(0, by + bs + 14, W, 20), "Arrow keys, WASD or drag with the mouse", theme.text_faint);
+    gfx_text_center(s, font_ui, R(0, by + bs + 14, W, 20), tr("Arrow keys, WASD or drag with the mouse"), theme.text_faint);
     /* mouse swipes */
     if (u->mpressed && rect_has(R(bx, by, bs, bs), u->mx, u->my)) { g->dragging = true; g->drag_x = u->mx; g->drag_y = u->my; }
     if (u->mreleased && g->dragging) {

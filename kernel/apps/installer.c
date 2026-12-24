@@ -155,30 +155,30 @@ int zenith_install(const struct install_opts *o, struct install_progress *p)
     p->note[0] = 0;
     p->boot_entry = false;
     if (!boot_info->loader_file_size || !boot_info->kernel_file_size || !boot_info->initrd_size)
-        return fail(p, "The boot files are not available (was ZenithOS started by its own loader?)");
-    if (!users_valid_name(o->user)) return fail(p, "The user name is not valid");
-    if (!valid_hostname(o->hostname)) return fail(p, "The computer name is not valid");
+        return fail(p, tr("The boot files are not available (was ZenithOS started by its own loader?)"));
+    if (!users_valid_name(o->user)) return fail(p, tr("The user name is not valid"));
+    if (!valid_hostname(o->hostname)) return fail(p, tr("The computer name is not valid"));
     if (disk->parent) disk = disk->parent;
     char root[64] = "";
     struct blockdev *target = NULL;
 
     if (o->erase) {
-        step(p, 1, "Unmounting the disk");
+        step(p, 1, tr("Unmounting the disk"));
         for (struct fs_mount *m; (m = mount_on(disk));) {
             char path[64];
             strlcpy(path, m->path, sizeof(path));
-            if (vfs_umount(path)) return fail(p, "Could not unmount the disk");
+            if (vfs_umount(path)) return fail(p, tr("Could not unmount the disk"));
         }
-        step(p, 1, "Creating the partition table (GPT)");
-        if (gpt_create_single(disk, "ZenithOS", true)) return fail(p, "Could not write the partition table");
+        step(p, 1, tr("Creating the partition table (GPT)"));
+        if (gpt_create_single(disk, "ZenithOS", true)) return fail(p, tr("Could not write the partition table"));
         for (int i = 0; i < blk_count(); i++)
             if (blk_get(i)->parent == disk) target = blk_get(i);
-        if (!target) return fail(p, "The new partition did not show up");
-        step(p, 1, "Formatting the EFI System Partition (FAT32)");
-        if (fat_mkfs(target, "ZENITHOS")) return fail(p, "Formatting failed (is the disk at least 64 MiB?)");
-        if (mount_somewhere(target, root, sizeof(root))) return fail(p, "Could not mount the new file system");
+        if (!target) return fail(p, tr("The new partition did not show up"));
+        step(p, 1, tr("Formatting the EFI System Partition (FAT32)"));
+        if (fat_mkfs(target, "ZENITHOS")) return fail(p, tr("Formatting failed (is the disk at least 64 MiB?)"));
+        if (mount_somewhere(target, root, sizeof(root))) return fail(p, tr("Could not mount the new file system"));
     } else {
-        step(p, 1, "Looking for a FAT32 volume");
+        step(p, 1, tr("Looking for a FAT32 volume"));
         struct fs_mount *m = mount_on(disk);
         if (m) {
             target = blk_find(m->dev);
@@ -188,31 +188,31 @@ int zenith_install(const struct install_opts *o, struct install_progress *p)
                 struct blockdev *d = blk_get(i);
                 if (on_disk(d, disk) && fat_probe(d, NULL, 0)) target = d;
             }
-            if (!target) return fail(p, "There is no FAT32 volume on this disk; choose \"Erase\" instead");
-            if (mount_somewhere(target, root, sizeof(root))) return fail(p, "Could not mount the volume");
+            if (!target) return fail(p, tr("There is no FAT32 volume on this disk; choose \"Erase\" instead"));
+            if (mount_somewhere(target, root, sizeof(root))) return fail(p, tr("Could not mount the volume"));
         }
-        if (part_make_bootable(target)) return fail(p, "Could not update the partition table");
+        if (part_make_bootable(target)) return fail(p, tr("Could not update the partition table"));
     }
 
     char path[VFS_PATH_MAX];
-    step(p, 2, "Copying the boot loader");
+    step(p, 2, tr("Copying the boot loader"));
     snprintf(path, sizeof(path), "%s/EFI/BOOT/BOOTX64.EFI", root);
-    if (copy_blob(path, boot_info->loader_file_phys, boot_info->loader_file_size)) return fail(p, "Could not write the boot loader");
-    step(p, 3, "Copying the kernel");
+    if (copy_blob(path, boot_info->loader_file_phys, boot_info->loader_file_size)) return fail(p, tr("Could not write the boot loader"));
+    step(p, 3, tr("Copying the kernel"));
     snprintf(path, sizeof(path), "%s/zenith/kernel.elf", root);
-    if (copy_blob(path, boot_info->kernel_file_phys, boot_info->kernel_file_size)) return fail(p, "Could not write the kernel");
-    step(p, 4, "Copying the system image");
+    if (copy_blob(path, boot_info->kernel_file_phys, boot_info->kernel_file_size)) return fail(p, tr("Could not write the kernel"));
+    step(p, 4, tr("Copying the system image"));
     snprintf(path, sizeof(path), "%s/zenith/initrd.tar", root);
-    if (copy_blob(path, boot_info->initrd_phys, boot_info->initrd_size)) return fail(p, "Could not write the system image");
+    if (copy_blob(path, boot_info->initrd_phys, boot_info->initrd_size)) return fail(p, tr("Could not write the system image"));
     char cfg[64];
     int n = snprintf(cfg, sizeof(cfg), "resolution=%ux%u\n", boot_info->fb.width, boot_info->fb.height);
     snprintf(path, sizeof(path), "%s/zenith/boot.cfg", root);
     vfs_write_file(path, cfg, (size_t)n);
 
-    step(p, 5, "Setting up the account and the settings");
-    if (write_settings(o, root, p)) return fail(p, "Could not write the settings");
+    step(p, 5, tr("Setting up the account and the settings"));
+    if (write_settings(o, root, p)) return fail(p, tr("Could not write the settings"));
 
-    step(p, 6, o->gpu_driver ? "Downloading the graphics driver" : "Graphics: UEFI GOP, no driver");
+    step(p, 6, o->gpu_driver ? tr("Downloading the graphics driver") : tr("Graphics: UEFI GOP, no driver"));
     if (o->gpu_driver) {
         struct gpu_offer offer;
         gpu_find_driver(&offer);
@@ -221,20 +221,20 @@ int zenith_install(const struct install_opts *o, struct install_progress *p)
             char zdir[96];
             snprintf(zdir, sizeof(zdir), "%s/zenith", root);
             int r = job ? gpu_install_for_target(&offer, zdir, job) : E_NOMEM;
-            if (r) snprintf(p->note, sizeof(p->note), "The graphics driver %s could not be installed (%s). It is tried again at the first start.",
-                            offer.package, job ? job->error : "out of memory");
-            else snprintf(p->note, sizeof(p->note), "Graphics driver %s %s installed for %s.", offer.package, offer.version, offer.adapter);
+            if (r) snprintf(p->note, sizeof(p->note), tr("The graphics driver %s could not be installed (%s). It is tried again at the first start."),
+                            offer.package, job ? job->error : tr("out of memory"));
+            else snprintf(p->note, sizeof(p->note), tr("Graphics driver %s %s installed for %s."), offer.package, offer.version, offer.adapter);
             kfree(job);
         } else if (offer.state == GPU_OFFER_UNSUPPORTED) {
-            snprintf(p->note, sizeof(p->note), "There is no driver for %s in the package sources; the UEFI GOP display is used.", offer.adapter);
+            snprintf(p->note, sizeof(p->note), tr("There is no driver for %s in the package sources; the UEFI GOP display is used."), offer.adapter);
         } else if (offer.state == GPU_OFFER_NO_NETWORK) {
-            snprintf(p->note, sizeof(p->note), "No network: the graphics driver is downloaded at the first start that has a connection.");
+            strlcpy(p->note, tr("No network: the graphics driver is downloaded at the first start that has a connection."), sizeof(p->note));
         } else if (offer.state == GPU_OFFER_NO_LIST) {
-            snprintf(p->note, sizeof(p->note), "The driver list could not be read; the driver is fetched at the first start instead.");
+            strlcpy(p->note, tr("The driver list could not be read; the driver is fetched at the first start instead."), sizeof(p->note));
         }
     }
 
-    step(p, 7, "Making the firmware start ZenithOS");
+    step(p, 7, tr("Making the firmware start ZenithOS"));
     if (target->parent) {
         int num = -1;
         int r = uefi_add_boot_entry("ZenithOS", target, "\\EFI\\BOOT\\BOOTX64.EFI", &num);
@@ -242,16 +242,16 @@ int zenith_install(const struct install_opts *o, struct install_progress *p)
             p->boot_entry = true;
             klog("install: boot entry Boot%04X is first in the boot order", num);
         } else {
-            const char *add = " The firmware could not be given a boot entry; it will find the loader on the disk by itself.";
+            const char *add = tr(" The firmware could not be given a boot entry; it will find the loader on the disk by itself.");
             strlcat(p->note, add, sizeof(p->note));
         }
     }
 
-    step(p, 8, "Writing everything to the disk");
-    if (vfs_sync()) return fail(p, "Writing to the disk failed");
+    step(p, 8, tr("Writing everything to the disk"));
+    if (vfs_sync()) return fail(p, tr("Writing to the disk failed"));
     char sz[24];
     blk_format_size(disk->sectors * SECTOR_SIZE, sz, sizeof(sz));
-    snprintf(p->msg, sizeof(p->msg), "ZenithOS is installed on %s (%s, %s)", disk->name, disk->model, sz);
+    snprintf(p->msg, sizeof(p->msg), tr("ZenithOS is installed on %s (%s, %s)"), disk->name, disk->model, sz);
     klog("install: %s", p->msg);
     p->pct = 100;
     p->done = true;
@@ -404,8 +404,7 @@ static void inst_paint(app_t *a, surface_t *s)
     gfx_vgradient(s, 0, 0, bw, H, color_lerp(theme.accent, HEX(0x101328), 70), HEX(0x151827));
     gfx_circle(s, 40, (float)H - 20, 110, ALPHA(0xFFFFFF, 8));
     logo_draw(s, 28, 32, 64, false);
-    gfx_text(s, font_title, 28, 112, tr("Install"), 0xFFFFFFFFu);
-    gfx_text(s, font_title, 28, 142, "ZenithOS", 0xFFFFFFFFu);
+    gfx_text_wrap(s, font_title, R(28, 112, bw - 36, 76), tr("Install ZenithOS"), 0xFFFFFFFFu, 0);
     static const char *stages[] = { N_("Welcome"), N_("Language"), N_("Time zone"), N_("Account"), N_("Disk"), N_("Graphics"), N_("Install") };
     int stage = in->page >= PG_CONFIRM ? 6 : in->page;
     for (int i = 0; i < 7; i++) {
@@ -453,12 +452,13 @@ static void inst_paint(app_t *a, surface_t *s)
         int colw = (cw - 16) / 2;
         gfx_text(s, font_ui_bold, x, y, tr("Language"), theme.text);
         if (!in->nlangs) in->nlangs = i18n_languages(in->langs, 16);
-        for (int i = 0; i < in->nlangs && i < 9; i++) {
-            rect_t r = R(x, y + 26 + i * 36, colw, 32);
+        int lrows = (in->nlangs + 1) / 2, lw = (colw - 8) / 2;     /* two columns: all of them fit */
+        for (int i = 0; i < in->nlangs; i++) {
+            rect_t r = R(x + (i / lrows) * (lw + 8), y + 26 + (i % lrows) * 36, lw, 32);
             if (ui_list_item(u, r, !strcmp(in->langs[i].id, o->language))) {
                 strlcpy(o->language, in->langs[i].id, sizeof(o->language));
                 i18n_set(o->language);
-                wm_invalidate_all();
+                desktop_language_changed();
             }
             gfx_text(s, font_ui_md, r.x + 12, r.y + 7, in->langs[i].name, theme.text);
         }
@@ -728,7 +728,7 @@ int installer_main(void *arg)
     install_defaults(&in->opts);
     app_t a = { 0 };
     a.data = in;
-    a.win = wm_create(tr("Install ZenithOS"), 900, 600, WF_CENTER);
+    a.win = wm_create(N_("Install ZenithOS"), 900, 600, WF_CENTER);
     if (!a.win) { kfree(in); return 1; }
     wm_set_icon(a.win, ICON_INSTALL);
     a.on_paint = inst_paint;

@@ -1,4 +1,5 @@
 /* System Monitor: per-core CPU graphs, memory, threads and processes. */
+#include <sys.h>
 #include <wm.h>
 #include <cpu.h>
 #include <mm.h>
@@ -94,23 +95,23 @@ static void perf_tab(struct sysmon *m, surface_t *s, rect_t area)
     int cw = (area.w - 3 * 12) / 4;
     int tot = m->total_hist[HISTN - 1];
     snprintf(v, sizeof(v), "%d%%", tot);
-    snprintf(sub, sizeof(sub), "%d cores  ·  %lu MHz", ncpus, cpu_info.tsc_hz / 1000000);
-    card(s, R(area.x, area.y, cw, 80), "Processor", v, sub, theme.accent);
+    snprintf(sub, sizeof(sub), tr("%d cores  ·  %lu MHz"), ncpus, cpu_info.tsc_hz / 1000000);
+    card(s, R(area.x, area.y, cw, 80), tr("Processor"), v, sub, theme.accent);
     uint64_t t = pmm_total_pages() * PAGE_SIZE, f = pmm_free_pages() * PAGE_SIZE;
     snprintf(v, sizeof(v), "%lu MiB", (t - f) >> 20);
-    snprintf(sub, sizeof(sub), "of %lu MiB", t >> 20);
-    card(s, R(area.x + (cw + 12), area.y, cw, 80), "Memory", v, sub, theme.success);
+    snprintf(sub, sizeof(sub), tr("of %lu MiB"), t >> 20);
+    card(s, R(area.x + (cw + 12), area.y, cw, 80), tr("Memory"), v, sub, theme.success);
     snprintf(v, sizeof(v), "%d", sched_thread_count());
-    snprintf(sub, sizeof(sub), "%lu switches/s", m->switch_rate);
-    card(s, R(area.x + 2 * (cw + 12), area.y, cw, 80), "Threads", v, sub, theme.warning);
+    snprintf(sub, sizeof(sub), tr("%lu switches/s"), m->switch_rate);
+    card(s, R(area.x + 2 * (cw + 12), area.y, cw, 80), tr("Threads"), v, sub, theme.warning);
     uint64_t up = uptime_ms() / 1000;
     snprintf(v, sizeof(v), "%lu:%02lu:%02lu", up / 3600, (up / 60) % 60, up % 60);
-    snprintf(sub, sizeof(sub), "compositor %u fps", wm_fps());
-    card(s, R(area.x + 3 * (cw + 12), area.y, cw, 80), "Uptime", v, sub, theme.danger);
+    snprintf(sub, sizeof(sub), tr("compositor %u fps"), wm_fps());
+    card(s, R(area.x + 3 * (cw + 12), area.y, cw, 80), tr("Uptime"), v, sub, theme.danger);
 
     int y = area.y + 96;
-    gfx_text(s, font_ui_bold, area.x, y, "CPU usage per core", theme.text);
-    gfx_text_right(s, font_ui, area.x + area.w, y + 2, "last 45 seconds", theme.text_faint);
+    gfx_text(s, font_ui_bold, area.x, y, tr("CPU usage per core"), theme.text);
+    gfx_text_right(s, font_ui, area.x + area.w, y + 2, tr("last 45 seconds"), theme.text_faint);
     y += 26;
     int cols = ncpus > 4 ? 4 : ncpus > 1 ? 2 : 1;
     int rows = (ncpus + cols - 1) / cols;
@@ -128,7 +129,7 @@ static void perf_tab(struct sysmon *m, surface_t *s, rect_t area)
         gfx_text_right(s, font_ui_md, r.x + r.w - 10, r.y + 8, l, c);
     }
     y += rows * (gh + 10) + 6;
-    gfx_text(s, font_ui_bold, area.x, y, "Memory", theme.text);
+    gfx_text(s, font_ui_bold, area.x, y, tr("Memory"), theme.text);
     y += 24;
     graph(s, R(area.x, y, area.w, area.y + area.h - y), m->mem_hist, theme.success, true);
 }
@@ -150,7 +151,7 @@ static void proc_tab(struct sysmon *m, ui_t *u, surface_t *s, rect_t area)
         while (j >= 0 && cmp_snap(m, &m->snap[j], &t) > 0) { m->snap[j + 1] = m->snap[j]; j--; }
         m->snap[j + 1] = t;
     }
-    static const char *cols[] = { "Name", "TID", "PID", "CPU", "State", "Core", "Memory" };
+    static const char *cols[] = { N_("Name"), N_("TID"), N_("PID"), N_("CPU"), N_("State"), N_("Core"), N_("Memory") };
     int cx[] = { 14, 250, 310, 370, 440, 520, 580 };
     rect_t hdr = R(area.x, area.y, area.w, 30);
     gfx_round_rect(s, hdr.x, hdr.y, hdr.w, hdr.h, 8, theme.panel);
@@ -159,7 +160,7 @@ static void proc_tab(struct sysmon *m, ui_t *u, surface_t *s, rect_t area)
         int si = i == 0 ? 1 : i == 1 ? 2 : 0;
         rect_t hr = R(area.x + cx[i] - 6, area.y, 70, 30);
         if (sortable && ui_list_item(u, hr, false)) { m->sort = si; u->want_repaint = true; }
-        gfx_text(s, font_ui_md, area.x + cx[i], area.y + 7, cols[i], m->sort == si && sortable ? theme.accent2 : theme.text_dim);
+        gfx_text(s, font_ui_md, area.x + cx[i], area.y + 7, tr(cols[i]), m->sort == si && sortable ? theme.accent2 : theme.text_dim);
     }
     int rh = 28, y0 = area.y + 36;
     int view = (area.h - 36 - 50) / rh;
@@ -184,7 +185,7 @@ static void proc_tab(struct sysmon *m, ui_t *u, surface_t *s, rect_t area)
         gfx_text(&sub, font_ui, r.x + cx[2], ty, b, theme.text_dim);
         snprintf(b, sizeof(b), "%u.%u%%", t->cpu_pct / 10, t->cpu_pct % 10);
         gfx_text(&sub, font_ui_md, r.x + cx[3], ty, b, t->cpu_pct > 300 ? theme.warning : theme.text);
-        const char *st = t->state == T_RUNNING ? "Running" : t->state == T_READY ? "Ready" : t->state == T_BLOCKED ? "Waiting" : "Exited";
+        const char *st = t->state == T_RUNNING ? tr("Running") : t->state == T_READY ? tr("Ready") : t->state == T_BLOCKED ? tr("Waiting") : tr("Exited");
         gfx_text(&sub, font_ui, r.x + cx[4], ty, st, t->state == T_RUNNING ? theme.success : theme.text_dim);
         snprintf(b, sizeof(b), "%d", t->cpu);
         gfx_text(&sub, font_ui, r.x + cx[5], ty, t->cpu >= 0 ? b : "-", theme.text_dim);
@@ -198,17 +199,17 @@ static void proc_tab(struct sysmon *m, ui_t *u, surface_t *s, rect_t area)
     char info[96];
     int users = 0;
     for (int i = 0; i < m->nsnap; i++) users += m->snap[i].user;
-    snprintf(info, sizeof(info), "%d threads  ·  %d user processes", m->nsnap, users);
+    snprintf(info, sizeof(info), tr("%d threads  ·  %d user processes"), m->nsnap, users);
     gfx_text(s, font_ui, area.x, fy + 10, info, theme.text_faint);
     struct thread_snapshot *sel = NULL;
     for (int i = 0; i < m->nsnap; i++) if (m->snap[i].tid == m->sel_tid) sel = &m->snap[i];
     if (sel && sel->user) {
-        if (ui_button(u, R(area.x + area.w - 130, fy, 130, 36), "End process", BTN_DANGER)) {
+        if (ui_button(u, R(area.x + area.w - 130, fy, 130, 36), tr("End process"), BTN_DANGER)) {
             proc_kill(sel->pid);
             m->sel_tid = 0;
         }
     } else {
-        gfx_text_right(s, font_ui, area.x + area.w, fy + 10, "Select a user process to end it", theme.text_faint);
+        gfx_text_right(s, font_ui, area.x + area.w, fy + 10, tr("Select a user process to end it"), theme.text_faint);
     }
 }
 
@@ -219,8 +220,8 @@ static void sm_paint(app_t *a, surface_t *s)
     gfx_clear(s, theme.bg);
     gfx_fill(s, 0, 0, s->w, 52, theme.panel);
     gfx_fill(s, 0, 52, s->w, 1, ALPHA(0xFFFFFF, 14));
-    if (ui_tab(u, R(16, 10, 130, 32), "Performance", m->tab == 0)) m->tab = 0;
-    if (ui_tab(u, R(152, 10, 130, 32), "Processes", m->tab == 1)) m->tab = 1;
+    if (ui_tab(u, R(16, 10, 130, 32), tr("Performance"), m->tab == 0)) m->tab = 0;
+    if (ui_tab(u, R(152, 10, 130, 32), tr("Processes"), m->tab == 1)) m->tab = 1;
     rect_t area = R(20, 68, s->w - 40, s->h - 84);
     if (m->tab == 0) perf_tab(m, s, area);
     else proc_tab(m, u, s, area);
@@ -240,7 +241,7 @@ int sysmon_main(void *arg)
     struct sysmon *m = kzalloc(sizeof(*m));
     app_t a = { 0 };
     a.data = m;
-    a.win = wm_create("System Monitor", 860, 620, WF_RESIZABLE);
+    a.win = wm_create(N_("System Monitor"), 860, 620, WF_RESIZABLE);
     if (!a.win) { kfree(m); return 1; }
     wm_set_icon(a.win, ICON_MONITOR);
     wm_set_min_size(a.win, 640, 460);

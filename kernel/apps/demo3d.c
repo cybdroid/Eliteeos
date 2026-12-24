@@ -3,6 +3,7 @@
  * specular highlights) that renders each frame in horizontal bands spread
  * over all CPU cores.
  */
+#include <sys.h>
 #include <wm.h>
 #include <mm.h>
 #include <cpu.h>
@@ -306,17 +307,17 @@ static void d3_paint(app_t *a, surface_t *s)
 
     /* HUD */
     struct mesh *m = &sc->meshes[sc->cur];
-    static const char *names[] = { "Torus knot", "Torus", "Sphere", "Cube" };
+    static const char *names[] = { N_("Torus knot"), N_("Torus"), N_("Sphere"), N_("Cube") };
     gfx_round_rect(s, 14, 14, 250, 92, 12, ALPHA(0x000000, 110));
     char l[96];
-    gfx_text(s, font_ui_bold, 28, 22, names[sc->cur], 0xFFFFFFFFu);
-    snprintf(l, sizeof(l), "%d fps  ·  %lu ms/frame", sc->fps, sc->render_ms);
+    gfx_text(s, font_ui_bold, 28, 22, tr(names[sc->cur]), 0xFFFFFFFFu);
+    snprintf(l, sizeof(l), tr("%d fps  ·  %lu ms/frame"), sc->fps, sc->render_ms);
     gfx_text(s, font_ui, 28, 44, l, HEX(0xC8CCF0));
-    snprintf(l, sizeof(l), "%d triangles on %d cores", m->nt, parallel_workers());
+    snprintf(l, sizeof(l), tr("%d triangles on %d cores"), m->nt, parallel_workers());
     gfx_text(s, font_ui, 28, 62, l, HEX(0xC8CCF0));
     snprintf(l, sizeof(l), "%dx%d  ·  z-buffer  ·  Gouraud", W, H);
     gfx_text(s, font_ui, 28, 80, l, HEX(0x8A90B8));
-    gfx_text_right(s, font_ui, W - 16, H - 26, "drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause",
+    gfx_text_right(s, font_ui, W - 16, H - 26, tr("drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause"),
                    ALPHA(0xFFFFFF, 150));
 
     sc->frames++;

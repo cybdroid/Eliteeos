@@ -1,0 +1,581 @@
+#name=Русский
+#date=dmy.
+# English text <TAB> Русский
+No network adapter	Нет сетевого адаптера
+Getting an address (DHCP)...	Получение адреса (DHCP)...
+Failed	Ошибка
+Secure  ·  %s  ·  HTTP %d  ·  %lu bytes	Защищено  ·  %s  ·  HTTP %d  ·  %lu байт
+Done  ·  HTTP %d  ·  %lu bytes (not encrypted)	Готово  ·  HTTP %d  ·  %lu байт (без шифрования)
+Local file  ·  %lu bytes	Локальный файл  ·  %lu байт
+Home	Домой
+Search or enter an address	Поиск или адрес
+History	История
+Results appear here.	Здесь появятся результаты.
+Calculator	Калькулятор
+Checkmate - %s wins	Мат - побеждают %s
+Black	чёрные
+White	белые
+Stalemate - draw	Пат - ничья
+Draw by the fifty-move rule	Ничья по правилу 50 ходов
+White to move - check!	Ход белых - шах!
+White to move	Ход белых
+Black to move - check!	Ход чёрных - шах!
+Black to move	Ход чёрных
+Chess	Шахматы
+thinking on %d cores...	думает на %d ядрах...
+depth %d · mate · %lu kn/s	глубина %d · мат · %lu тыс. уз./с
+depth %d · eval %+d.%02d · %lu kn/s	глубина %d · оценка %+d.%02d · %lu тыс. уз./с
+Difficulty	Сложность
+Easy	Легко
+Medium	Средне
+Hard	Трудно
+New (White)	Новая (белые)
+New (Black)	Новая (чёрные)
+Undo	Отменить
+Flip board	Перевернуть
+January	январь
+February	февраль
+March	март
+April	апрель
+May	май
+June	июнь
+July	июль
+August	август
+September	сентябрь
+October	октябрь
+November	ноябрь
+December	декабрь
+Sunday	воскресенье
+Monday	понедельник
+Tuesday	вторник
+Wednesday	среда
+Thursday	четверг
+Friday	пятница
+Saturday	суббота
+Clock	Часы
+Stopwatch	Секундомер
+Timer	Таймер
+Calendar	Календарь
+%s, %d %s %d	%s, %d %s %d
+Stop	Стоп
+Start	Старт
+Lap	Круг
+Reset	Сброс
+Lap %d	Круг %d
+Timer finished	Таймер сработал
+Your countdown is over.	Обратный отсчёт завершён.
+Cancel	Отмена
+Mo	Пн
+Tu	Вт
+We	Ср
+Th	Чт
+Fr	Пт
+Sa	Сб
+Su	Вс
+Torus knot	Тороидальный узел
+Torus	Тор
+Sphere	Сфера
+Cube	Куб
+%d fps  ·  %lu ms/frame	%d кадр/с  ·  %lu мс/кадр
+%d triangles on %d cores	%d треугольников на %d ядрах
+drag: rotate  ·  wheel: zoom  ·  1-4: model  ·  W: wireframe  ·  space: pause	тяните: вращение  ·  колесо: масштаб  ·  1-4: модель  ·  W: каркас  ·  пробел: пауза
+New	Новый
+Open	Открыть
+Save	Сохранить
+Save as	Сохранить как
+Find	Найти
+Ln %d, Col %d	Стр. %d, стб. %d
+Plain text	Обычный текст
+%d line	%d строка
+%d lines	Строк: %d
+Rename	Переименовать
+Duplicate	Дублировать
+Delete	Удалить
+Copy path	Копировать путь
+New folder	Новая папка
+New text file	Новый текстовый файл
+Open terminal here	Открыть терминал здесь
+Refresh	Обновить
+Duplicated	Скопировано
+Deleted	Удалено
+Path copied to the clipboard	Путь скопирован в буфер обмена
+That did not work (name taken?)	Не получилось (имя занято?)
+Done	Готово
+Desktop	Рабочий стол
+Documents	Документы
+Pictures	Изображения
+Downloads	Загрузки
+Programs	Программы
+Devices	Устройства
+Computer	Компьютер
+Places	Места
+Drives	Диски
+RAM disk	RAM-диск
+Icons	Значки
+List	Список
+Name	Имя
+Size	Размер
+Modified	Изменён
+This folder is empty	Эта папка пуста
+OK	ОК
+Files	Файлы
+%d item	%d объект
+%d items	Объектов: %d
+NEXT	ДАЛЕЕ
+HOLD  (C)	ЗАПАС (C)
+SCORE	СЧЁТ
+LINES	ЛИНИИ
+LEVEL	УРОВЕНЬ
+Best %d	Рекорд %d
+arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause	стрелки: движение · вверх: поворот · пробел: сброс · P: пауза
+Game over	Игра окончена
+Paused	Пауза
+Press Enter to play again	Нажмите Enter, чтобы сыграть снова
+Press P to continue	Нажмите P, чтобы продолжить
+Blocks	Блоки
+Score %d	Счёт %d
+Snake	Змейка
+Use the arrow keys  ·  Enter to start	Управление стрелками · Enter — начать
+volume	громкость
+Partitions without a FAT32 file system	Разделы без файловой системы FAT32
+Empty disk	Пустой диск
+The user name may use lower-case letters, digits, - and _	В имени пользователя допустимы строчные буквы, цифры, - и _
+The computer name may use lower-case letters, digits and -	В имени компьютера допустимы строчные буквы, цифры и -
+Choose a password	Придумайте пароль
+The two passwords are not the same	Пароли не совпадают
+Install	Установить
+Welcome	Добро пожаловать
+Language	Язык
+Time zone	Часовой пояс
+Account	Учётная запись
+Disk	Диск
+Graphics	Графика
+Put ZenithOS on this computer	Установите ZenithOS на этот компьютер
+The installer copies the running system to a disk, sets it up for you and makes the firmware start it. Afterwards the computer starts ZenithOS straight from that disk, without the USB stick.	Программа установки копирует работающую систему на диск, настраивает её и указывает прошивке запускать её. После этого компьютер загружает ZenithOS прямо с этого диска, без флешки.
+Your account	Ваша учётная запись
+Language, keyboard, time zone, name and password	Язык, клавиатура, часовой пояс, имя и пароль
+Keep your files, or start fresh	Сохранить файлы или начать заново
+Add to a FAT32 volume or erase the disk	Добавить на том FAT32 или стереть диск
+The UEFI display, or the driver for your graphics card	Вывод UEFI или драйвер вашей видеокарты
+No disks found. ZenithOS supports SATA (AHCI) disks.	Диски не найдены. ZenithOS поддерживает диски SATA (AHCI).
+Language and keyboard	Язык и клавиатура
+Keyboard layout	Раскладка клавиатуры
+Try the keyboard here:	Проверьте клавиатуру здесь:
+Where are you?	Где вы находитесь?
+Search a city or country	Поиск города или страны
+Selected	Выбрано
+Who are you?	Кто вы?
+Your name	Ваше имя
+User name	Имя пользователя
+Computer name	Имя компьютера
+Password	Пароль
+Repeat the password	Повторите пароль
+Short: use a longer password if you can	Короткий: по возможности возьмите длиннее
+Good	Хороший
+Sign in automatically at start	Входить автоматически при запуске
+Where should ZenithOS go?	Куда установить ZenithOS?
+Erase the disk and install	Стереть диск и установить
+Install next to the files on the FAT32 volume	Установить рядом с файлами на томе FAT32
+Looking for a driver for your graphics card ...	Поиск драйвера для вашей видеокарты...
+no driver available yet	драйвера пока нет
+no network, the driver cannot be looked up now	нет сети, найти драйвер сейчас нельзя
+the driver list could not be read	не удалось прочитать список драйверов
+No graphics adapter found	Видеокарта не найдена
+This computer's graphics adapter	Видеокарта этого компьютера
+Use the graphics driver if there is one	Использовать драйвер видеокарты, если он есть
+Full resolution and the monitor's full refresh rate. Downloaded once now and kept on the disk. Falls back to UEFI GOP if there is no driver.	Полное разрешение и максимальная частота монитора. Скачивается сейчас один раз и остаётся на диске. Без драйвера используется UEFI GOP.
+Use the UEFI display (GOP)	Использовать вывод UEFI (GOP)
+Works on every computer; the resolution is what the firmware chose.	Работает на любом компьютере; разрешение выбирает прошивка.
+Ready to install	Всё готово к установке
+Keyboard	Клавиатура
+, signs in automatically	, вход автоматически
+Graphics driver if available, else UEFI GOP	Драйвер видеокарты, если есть, иначе UEFI GOP
+UEFI display (GOP)	Вывод UEFI (GOP)
+Everything on %s will be deleted. It gets a new partition table with one FAT32 EFI System Partition.	Всё на %s будет удалено. Будет создана новая таблица разделов с одним системным разделом EFI (FAT32).
+Your files on the FAT32 volume are kept; ZenithOS is added next to them.	Ваши файлы на томе FAT32 сохранятся; ZenithOS будет добавлена рядом.
+Installing...	Установка...
+Installation failed	Установка не удалась
+All done!	Всё готово!
+Preparing the disk	Подготовка диска
+Boot loader	Загрузчик
+Kernel	Ядро
+System image	Образ системы
+Account and settings	Учётная запись и настройки
+Graphics driver	Драйвер видеокарты
+Firmware boot entry	Запись загрузки в прошивке
+Writing to disk	Запись на диск
+Restarting into ZenithOS in %d s. The installation medium can be removed.	Перезагрузка в ZenithOS через %d с. Установочный носитель можно извлечь.
+Remove the installation medium, then restart.	Извлеките установочный носитель и перезагрузите.
+Restart now	Перезагрузить сейчас
+Stay	Остаться
+Back	Назад
+Erase and install	Стереть и установить
+Next	Далее
+Install ZenithOS	Установить ZenithOS
+Rendered in %lu ms on %d cores	Расчёт за %lu мс на %d ядрах
+zoom %.1fx  ·  %d iterations	масштаб %.1fx · итераций: %d
+click: zoom in  ·  right click: out  ·  drag: pan  ·  +/-: iterations  ·  P: palette  ·  R: reset	щелчок: ближе · правый щелчок: дальше · тянуть: двигать · +/-: итерации · P: палитра · R: сброс
+Could not open this picture	Не удалось открыть это изображение
+No pictures yet - press Print Screen to take one!	Изображений пока нет — нажмите Print Screen, чтобы сделать снимок!
+Fit	Вписать
+Edit	Изменить
+Images	Изображения
+Filter...	Фильтр...
+Follow	Следить
+%lu bytes	%lu байт
+System Log	Системный журнал
+Link up	Связь есть
+Link down	Нет связи
+no address	нет адреса
+received	получено
+sent	отправлено
+No driver found a network card in this computer.	Ни один драйвер не нашёл сетевую карту в этом компьютере.
+Get address	Получить адрес
+host to ping	узел для ping
+Get an address from the router or ping a host: the result appears here.	Получите адрес от маршрутизатора или выполните ping: результат появится здесь.
+Connect a network card to get started.	Подключите сетевую карту, чтобы начать.
+working ...	выполняется...
+Network	Сеть
+Brush	Кисть
+Eraser	Ластик
+Line	Линия
+Rect	Прямоуг.
+Ellipse	Эллипс
+Fill	Заливка
+Picker	Пипетка
+Tools	Инструменты
+Filled shapes	Заливать фигуры
+Colour	Цвет
+Clear	Очистить
+Picture saved	Изображение сохранено
+Paint	Рисование
+Instrument	Инструмент
+Octave	Октава
+Play (%d notes)	Играть (нот: %d)
+No sound card found - ZenithOS drives Intel HD Audio.	Звуковая карта не найдена — ZenithOS поддерживает Intel HD Audio.
+Piano	Пианино
+Beginner	Новичок
+Intermediate	Любитель
+Expert	Эксперт
+Left click opens, right click flags, click a number to open around it	Левый щелчок открывает, правый ставит флажок, щелчок по числу открывает соседей
+New game	Новая игра
+Minesweeper	Сапёр
+BEST	РЕКОРД
+You made 2048!	Вы собрали 2048!
+Keep going	Играть дальше
+Arrow keys, WASD or drag with the mouse	Стрелки, WASD или перетаскивание мышью
+Wallpaper	Обои
+Generated live by the compositor	Рисуется композитором на лету
+Accent colour	Цвет акцента
+Transparency effects	Эффекты прозрачности
+Animations	Анимация
+Language & region	Язык и регион
+Language, keyboard, time zone and clock	Язык, клавиатура, часовой пояс и часы
+Switch layouts with Win+Space or from the taskbar	Переключайте раскладки по Win+Пробел или с панели задач
+Set the time automatically	Устанавливать время автоматически
+Network time is off	Сетевое время выключено
+Synchronised with	Синхронизировано с
+Waiting to contact	Ожидание связи с
+Sync now	Синхронизировать
+Hardware clock keeps local time	Аппаратные часы идут по местному времени
+Switch this on when Windows is installed next to ZenithOS.	Включите, если рядом с ZenithOS установлена Windows.
+Users	Пользователи
+Accounts on this computer	Учётные записи на этом компьютере
+Administrator	Администратор
+Standard user	Обычный пользователь
+  ·  you	  ·  вы
+Add a user	Добавить пользователя
+New user	Новый пользователь
+Full name	Полное имя
+User name (lower case letters, digits)	Имя пользователя (строчные буквы, цифры)
+Create	Создать
+The user name may only use a-z, 0-9, - and _	В имени пользователя можно только a-z, 0-9, - и _
+The passwords are not the same	Пароли не совпадают
+That user name is taken	Это имя пользователя занято
+Could not save the account	Не удалось сохранить учётную запись
+User created	Пользователь создан
+Protected by a password	Защищено паролем
+No password: anyone can sign in	Без пароля: войти может любой
+Change the password	Изменить пароль
+Current password	Текущий пароль
+New password (empty = none)	Новый пароль (пусто = без пароля)
+The current password is wrong	Текущий пароль неверен
+Password changed	Пароль изменён
+Remove this account	Удалить эту учётную запись
+Account removed (its files stay in the home folder)	Учётная запись удалена (файлы остаются в домашней папке)
+No supported network adapter found.	Поддерживаемый сетевой адаптер не найден.
+ZenithOS drives Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware and USB adapters	ZenithOS поддерживает адаптеры Intel, Realtek, AMD, NE2000, Tulip, virtio, VMware и USB
+(type netcards in the Terminal). No Wi-Fi yet: plug in a phone and turn on USB tethering.	(введите netcards в Терминале). Wi-Fi пока нет: подключите телефон и включите USB-модем.
+Adapter	Адаптер
+MAC address	MAC-адрес
+Link	Связь
+IP address	IP-адрес
+Subnet mask	Маска подсети
+Gateway	Шлюз
+Connected	Подключено
+Disconnected	Отключено
+Not configured	Не настроено
+Renew address (DHCP)	Обновить адрес (DHCP)
+All adapters	Все адаптеры
+disconnected	отключён
+configuring...	настройка...
+  (default)	  (по умолчанию)
+Display	Экран
+Current mode	Текущий режим
+Graphics adapters	Видеокарты
+No graphics adapter found on the PCI bus.	На шине PCI видеокарта не найдена.
+Sound	Звук
+No sound card found (ZenithOS drives Intel HD Audio)	Звуковой карты нет (ZenithOS поддерживает Intel HD Audio)
+Volume	Громкость
+Mute	Без звука
+Try it	Проверка
+Startup	Запуск
+Notification	Уведомление
+Success	Успех
+Error	Ошибка
+Open Piano	Открыть пианино
+Apps	Приложения
+Everything in the start menu	Всё из меню «Пуск»
+Open the App Store	Открыть магазин приложений
+built in	встроенное
+System	Система
+cores	ядер
+host name	имя узла
+Apply	Применить
+Use letters, digits and - only	Только буквы, цифры и -
+Saved. It is used for new network connections.	Сохранено. Действует для новых подключений.
+Storage	Хранилище
+installed system, files are kept	установленная система, файлы сохраняются
+live session, nothing is kept after a restart	live-сеанс, после перезагрузки ничего не сохранится
+About	О системе
+Sign out	Выйти
+Restart	Перезагрузить
+Shut down	Выключить
+Personalization	Персонализация
+Settings	Настройки
+Store	Магазин
+This program has no window of its own: start it by name in the terminal	У этой программы нет своего окна: запустите её по имени в терминале
+This package has no program to open	В этом пакете нет программы для запуска
+Refreshing the package lists	Обновление списков пакетов
+Installing	Установка
+Removing	Удаление
+Remove	Удалить
+Update	Обновить
+Needs	Требует
+Checked against the archive's checksums. Its signature is not verified.	Проверено по контрольным суммам архива. Подпись не проверяется.
+This source is not signed by a trusted key.	Этот источник не подписан доверенным ключом.
+What are you looking for?	Что вы ищете?
+Nothing matches your search	По вашему запросу ничего нет
+Reading the package lists ...	Чтение списков пакетов...
+The package sources could not be reached	Источники пакетов недоступны
+No package lists yet	Списков пакетов пока нет
+Type the name of a program into the search box above.	Введите название программы в строке поиска выше.
+Try another name, or a part of it.	Попробуйте другое название или его часть.
+This takes a moment.	Это займёт немного времени.
+Check the network connection and try again.	Проверьте подключение к сети и повторите.
+Press Refresh to read the lists from the sources.	Нажмите «Обновить», чтобы получить списки из источников.
+Try again	Повторить
+Installed	Установленные
+Get	Получить
+Search apps, games and drivers	Поиск приложений, игр и драйверов
+Refresh the lists	Обновить списки
+Discover	Обзор
+Categories	Категории
+Sources	Источники
+Results for	Результаты по запросу
+%d cores  ·  %lu MHz	Ядер: %d  ·  %lu МГц
+of %lu MiB	из %lu МиБ
+%lu switches/s	%lu перекл./с
+compositor %u fps	композитор %u кадр/с
+CPU usage per core	Загрузка ЦП по ядрам
+last 45 seconds	за 45 секунд
+Memory	Память
+CPU	ЦП
+State	Состояние
+Core	Ядро
+%d threads  ·  %d user processes	Потоков: %d  ·  процессов пользователя: %d
+End process	Завершить процесс
+Select a user process to end it	Выберите процесс пользователя для завершения
+System Monitor	Системный монитор
+Terminal	Терминал
+Windows key: start menu	Клавиша Windows: меню «Пуск»
+Ctrl+Alt+T: terminal	Ctrl+Alt+T: терминал
+Get started	Начать
+%d online  ·  %lu MHz	активно: %d  ·  %lu МГц
+%lu MiB total  ·  %lu MiB free	всего %lu МиБ  ·  свободно %lu МиБ
+%lu h %lu min %lu s	%lu ч %lu мин %lu с
+%d threads  ·  %lu context switches	Потоков: %d  ·  переключений контекста: %lu
+Everything above the firmware is part of ZenithOS: the UEFI bootloader, the kernel, memory management, SMP scheduler, drivers, the compositor and all applications.	Всё выше прошивки — часть ZenithOS: загрузчик UEFI, ядро, управление памятью, планировщик SMP, драйверы, композитор и все приложения.
+About ZenithOS	О ZenithOS
+Sine	Синус
+Square	Меандр
+Saw	Пила
+Triangle	Треугольник
+Bell	Колокол
+Organ	Орган
+Pluck	Щипок
+This archive only has a placeholder for it (it wants the snap service of that system).	В этом архиве есть только заглушка (ей нужна служба snap той системы).
+needs %lu MB of space, only %lu MB are free	нужно %lu МБ, свободно только %lu МБ
+ready to install	готово к установке
+already installed	уже установлено
+installs %d more package it needs, then checks that it can run	установит ещё %d нужный пакет и проверит, что программа работает
+installs %d more packages it needs, then checks that it can run	установит ещё нужные пакеты (%d) и проверит, что программа работает
+Could not start Plasma	Не удалось запустить Plasma
+/bin/plasma is missing	нет файла /bin/plasma
+Aurora	Аврора
+Nebula	Туманность
+Sunset	Закат
+Ocean	Океан
+Graphite	Графит
+Search apps, settings and files	Поиск приложений, настроек и файлов
+All apps	Все приложения
+Pinned	Закреплённые
+CPU cores	Ядра ЦП
+up	работает
+Best matches	Лучшие совпадения
+No results	Ничего не найдено
+Lock	Блокировать
+Open Terminal	Открыть терминал
+Next wallpaper	Следующие обои
+Refresh desktop	Обновить рабочий стол
+Wrong password	Неверный пароль
+No user accounts	Нет учётных записей
+Checking...	Проверка...
+Unlock	Разблокировать
+Sign in	Войти
+Open clock and timers	Открыть часы и таймеры
+No driver found a network card	Ни один драйвер не нашёл сетевую карту
+Cable unplugged	Кабель не подключён
+Waiting for an address	Ожидание адреса
+Quick settings	Быстрые настройки
+No sound card found	Звуковая карта не найдена
+Muted	Звук выключен
+All settings	Все настройки
+Screenshot saved	Снимок экрана сохранён
+Screenshot failed	Не удалось сделать снимок
+Slide and merge the tiles	Двигайте и объединяйте плитки
+About this computer	Об этом компьютере
+Browse the web over HTTP	Просмотр веб-страниц по HTTP
+Scientific calculator	Инженерный калькулятор
+Play against a multi-core engine	Игра против многоядерного движка
+Clock, calendar and stopwatch	Часы, календарь и секундомер
+Real-time software 3D renderer	Программный 3D-рендер в реальном времени
+Text Editor	Текстовый редактор
+Write notes and code	Заметки и код
+Browse and manage your files	Просмотр и управление файлами
+View pictures and screenshots	Просмотр картинок и снимков экрана
+Copy the system to a disk	Копирование системы на диск
+Kernel messages	Сообщения ядра
+Mandelbrot	Мандельброт
+Fractal explorer on all CPU cores	Исследование фракталов на всех ядрах
+Clear the field without a bang	Очистите поле без взрыва
+Network status and tools	Состояние сети и инструменты
+Draw with brushes and colors	Рисование кистями и красками
+Play music on eight instruments	Музыка на восьми инструментах
+Ring-3 user program demo	Демонстрация пользовательской программы (ring 3)
+Personalize ZenithOS	Настройка ZenithOS под себя
+The classic snake game	Классическая «змейка»
+Find and install apps and drivers	Поиск и установка приложений и драйверов
+Per-core CPU, memory, processes	ЦП по ядрам, память, процессы
+Command line shell	Командная строка
+Falling-blocks puzzle game	Головоломка с падающими блоками
+Tour of ZenithOS	Знакомство с ZenithOS
+Untitled	Без имени
+Reload	Обновить
+Nothing to undo	Отменять нечего
+Could not save the file	Не удалось сохранить файл
+Saved %s	Сохранено: %s
+No such file	Нет такого файла
+Not found	Не найдено
+Not saved yet	Ещё не сохранено
+Rename to	Переименовать в
+Folder name	Имя папки
+File name	Имя файла
+The boot files are not available (was ZenithOS started by its own loader?)	Загрузочные файлы недоступны (ZenithOS запущена своим загрузчиком?)
+The user name is not valid	Недопустимое имя пользователя
+The computer name is not valid	Недопустимое имя компьютера
+Unmounting the disk	Отключение диска
+Could not unmount the disk	Не удалось отключить диск
+Creating the partition table (GPT)	Создание таблицы разделов (GPT)
+Could not write the partition table	Не удалось записать таблицу разделов
+The new partition did not show up	Новый раздел не появился
+Formatting the EFI System Partition (FAT32)	Форматирование системного раздела EFI (FAT32)
+Formatting failed (is the disk at least 64 MiB?)	Не удалось отформатировать (диск не меньше 64 МиБ?)
+Could not mount the new file system	Не удалось смонтировать новую файловую систему
+Looking for a FAT32 volume	Поиск тома FAT32
+There is no FAT32 volume on this disk; choose \"Erase\" instead	На этом диске нет тома FAT32; выберите «Стереть»
+Could not mount the volume	Не удалось смонтировать том
+Could not update the partition table	Не удалось обновить таблицу разделов
+Copying the boot loader	Копирование загрузчика
+Could not write the boot loader	Не удалось записать загрузчик
+Copying the kernel	Копирование ядра
+Could not write the kernel	Не удалось записать ядро
+Copying the system image	Копирование образа системы
+Could not write the system image	Не удалось записать образ системы
+Setting up the account and the settings	Настройка учётной записи и параметров
+Could not write the settings	Не удалось записать параметры
+Downloading the graphics driver	Загрузка драйвера видеокарты
+Graphics: UEFI GOP, no driver	Графика: UEFI GOP, без драйвера
+The graphics driver %s could not be installed (%s). It is tried again at the first start.	Не удалось установить драйвер %s (%s). Повторная попытка при первом запуске.
+out of memory	недостаточно памяти
+Graphics driver %s %s installed for %s.	Драйвер %s %s установлен для %s.
+There is no driver for %s in the package sources; the UEFI GOP display is used.	В источниках нет драйвера для %s; используется вывод UEFI GOP.
+No network: the graphics driver is downloaded at the first start that has a connection.	Нет сети: драйвер будет загружен при первом запуске с подключением.
+The driver list could not be read; the driver is fetched at the first start instead.	Не удалось прочитать список драйверов; драйвер будет получен при первом запуске.
+Making the firmware start ZenithOS	Настройка прошивки на запуск ZenithOS
+ The firmware could not be given a boot entry; it will find the loader on the disk by itself.	 Прошивка не приняла запись загрузки; она сама найдёт загрузчик на диске.
+Writing everything to the disk	Запись всех данных на диск
+Writing to the disk failed	Ошибка записи на диск
+ZenithOS is installed on %s (%s, %s)	ZenithOS установлена на %s (%s, %s)
+Requesting an address via DHCP...	Запрос адреса по DHCP...
+Got address %s	Получен адрес %s
+No DHCP answer.	Нет ответа DHCP.
+Resolving %s...	Определение адреса %s...
+Could not resolve %s	Не удалось определить адрес %s
+Reply from %s: seq=%d time=%d ms	Ответ от %s: seq=%d время=%d мс
+Request to %s timed out	Превышено время ожидания от %s
+Ode to Joy	Ода к радости
+Stop recording	Остановить запись
+Record	Запись
+Cleared! Well done.	Поле очищено! Отлично.
+Boom. Try again?	Бум. Ещё раз?
+Games	Игры
+Internet	Интернет
+Multimedia	Мультимедиа
+Development	Разработка
+Utilities	Утилиты
+Office	Офис
+Drivers	Драйверы
+Processor	Процессор
+Threads	Потоки
+Uptime	Время работы
+Running	Выполняется
+Ready	Готов
+Waiting	Ожидает
+Exited	Завершён
+Performance	Быстродействие
+Processes	Процессы
+Welcome to ZenithOS	Добро пожаловать в ZenithOS
+True multi-core	Настоящая многоядерность
+Preemptive scheduler on every core	Вытесняющий планировщик на каждом ядре
+Compositor	Композитор
+Blur, shadows, fades and animations	Размытие, тени, плавные переходы и анимация
+Own bootloader	Собственный загрузчик
+UEFI loader and kernel from scratch	UEFI-загрузчик и ядро, написанные с нуля
+Parallel apps	Параллельные программы
+3D and fractals on all cores	3D и фракталы на всех ядрах
+Ring-3 programs	Программы в ring 3
+Isolated processes with syscalls	Изолированные процессы с системными вызовами
+TCP/IP stack	Стек TCP/IP
+DHCP, DNS, ping and HTTPS	DHCP, DNS, ping и HTTPS
+Full desktop	Полноценный рабочий стол
+Files, editor, paint and more	Файлы, редактор, рисование и не только
+Blocks, Snake, chess and more	Блоки, змейка, шахматы и другое
+A 64-bit operating system built from scratch	64-разрядная операционная система, написанная с нуля
+Version	Версия
+Kernel build	Сборка ядра
+Cores	Ядра
+Firmware	Прошивка
+Scheduler	Планировщик
+running on %d CPU core	работает на %d ядре ЦП
+running on %d CPU cores	работает на %d ядрах ЦП

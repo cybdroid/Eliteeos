@@ -81,7 +81,7 @@ int user_app_main(void *arg)
     UNUSED(arg);
     char *argv[] = { "/bin/plasma", NULL };
     if (!proc_spawn("/bin/plasma", 1, argv, NULL, session_home()))
-        wm_notify("Could not start Plasma", "/bin/plasma is missing", ICON_PLASMA);
+        wm_notify(tr("Could not start Plasma"), tr("/bin/plasma is missing"), ICON_PLASMA);
     return 0;
 }
 

@@ -5,6 +5,7 @@
  * It mixes up to 32 voices: PCM clips (WAV files, 48 kHz stereo after
  * conversion) and synthesized notes with per-instrument envelopes.
  */
+#include <sys.h>
 #include <audio.h>
 #include <sched.h>
 #include <mm.h>
@@ -39,7 +40,7 @@ struct voice {
     float vol;
 };
 
-const char *wave_names[WAVE_COUNT] = { "Sine", "Square", "Saw", "Triangle", "Piano", "Bell", "Organ", "Pluck" };
+const char *wave_names[WAVE_COUNT] = { N_("Sine"), N_("Square"), N_("Saw"), N_("Triangle"), N_("Piano"), N_("Bell"), N_("Organ"), N_("Pluck") };
 
 struct instr { float attack_ms, decay_ms, sustain, release_ms; };
 static const struct instr instr[WAVE_COUNT] = {

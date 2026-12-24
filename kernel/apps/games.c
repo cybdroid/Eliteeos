@@ -1,4 +1,5 @@
 /* Games: Blocks (falling-blocks puzzle) and Snake. */
+#include <sys.h>
 #include <wm.h>
 #include <audio.h>
 #include <mm.h>
@@ -185,31 +186,31 @@ static void blocks_paint(app_t *a, surface_t *s)
     /* side panel */
     int px = gx + gw + 32;
     int ms = MAX(14, sz * 2 / 3);
-    gfx_text(s, font_ui_md, px, gy, "NEXT", theme.text_dim);
+    gfx_text(s, font_ui_md, px, gy, tr("NEXT"), theme.text_dim);
     gfx_round_rect(s, px, gy + 22, ms * 4 + 16, ms * 3 + 16, 10, ALPHA(0xFFFFFF, 10));
     draw_mini(s, b->next, px + 8, gy + 30, ms);
-    gfx_text(s, font_ui_md, px, gy + 40 + ms * 3 + 20, "HOLD  (C)", theme.text_dim);
+    gfx_text(s, font_ui_md, px, gy + 40 + ms * 3 + 20, tr("HOLD  (C)"), theme.text_dim);
     gfx_round_rect(s, px, gy + 62 + ms * 3 + 20, ms * 4 + 16, ms * 3 + 16, 10, ALPHA(0xFFFFFF, 10));
     draw_mini(s, b->hold, px + 8, gy + 70 + ms * 3 + 20, ms);
     char buf[32];
     int ty = gy + 110 + ms * 6 + 40;
-    gfx_text(s, font_ui, px, ty, "SCORE", theme.text_dim);
+    gfx_text(s, font_ui, px, ty, tr("SCORE"), theme.text_dim);
     snprintf(buf, sizeof(buf), "%d", b->score);
     gfx_text(s, font_bold_lg, px, ty + 18, buf, theme.text);
-    gfx_text(s, font_ui, px, ty + 52, "LINES", theme.text_dim);
+    gfx_text(s, font_ui, px, ty + 52, tr("LINES"), theme.text_dim);
     snprintf(buf, sizeof(buf), "%d", b->lines);
     gfx_text(s, font_ui_bold, px, ty + 70, buf, theme.text);
-    gfx_text(s, font_ui, px + 80, ty + 52, "LEVEL", theme.text_dim);
+    gfx_text(s, font_ui, px + 80, ty + 52, tr("LEVEL"), theme.text_dim);
     snprintf(buf, sizeof(buf), "%d", b->level);
     gfx_text(s, font_ui_bold, px + 80, ty + 70, buf, theme.text);
-    snprintf(buf, sizeof(buf), "Best %d", b->best);
+    snprintf(buf, sizeof(buf), tr("Best %d"), b->best);
     gfx_text(s, font_ui, px, ty + 100, buf, theme.text_faint);
-    gfx_text(s, font_ui, 16, H - 26, "arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause", theme.text_faint);
+    gfx_text(s, font_ui, 16, H - 26, tr("arrows: move  ·  up: rotate  ·  space: drop  ·  P: pause"), theme.text_faint);
 
     if (b->over || b->paused) {
         gfx_fill(s, gx - 8, gy - 8, gw + 16, gh + 16, ALPHA(0x05060F, 180));
-        gfx_text_center(s, font_light, R(gx, gy + gh / 2 - 50, gw, 40), b->over ? "Game over" : "Paused", 0xFFFFFFFFu);
-        gfx_text_center(s, font_ui, R(gx, gy + gh / 2, gw, 20), b->over ? "Press Enter to play again" : "Press P to continue",
+        gfx_text_center(s, font_light, R(gx, gy + gh / 2 - 50, gw, 40), b->over ? tr("Game over") : tr("Paused"), 0xFFFFFFFFu);
+        gfx_text_center(s, font_ui, R(gx, gy + gh / 2, gw, 20), b->over ? tr("Press Enter to play again") : tr("Press P to continue"),
                         theme.text_dim);
     }
 }
@@ -274,7 +275,7 @@ int tetris_main(void *arg)
     reset_blocks(b);
     app_t a = { 0 };
     a.data = b;
-    a.win = wm_create("Blocks", 560, 640, 0);
+    a.win = wm_create(N_("Blocks"), 560, 640, 0);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_TETRIS);
     wm_set_timer(a.win, 30);
@@ -361,15 +362,15 @@ static void snake_paint(app_t *a, surface_t *sf)
     gfx_circle(sf, hx + ex - ox, hy + ey - oy, 2.2f, HEX(0x0A1410));
 
     char b[48];
-    snprintf(b, sizeof(b), "Score %d", s->score);
+    snprintf(b, sizeof(b), tr("Score %d"), s->score);
     gfx_text(sf, font_bold_lg, gx, 18, b, theme.text);
-    snprintf(b, sizeof(b), "Best %d", s->best);
+    snprintf(b, sizeof(b), tr("Best %d"), s->best);
     gfx_text_right(sf, font_ui_md, gx + cs * SW_, 24, b, theme.text_dim);
     if (!s->started || s->over) {
         gfx_fill(sf, gx - 6, gy - 6, cs * SW_ + 12, cs * SH_ + 12, ALPHA(0x05060F, 150));
-        gfx_text_center(sf, font_light, R(gx, gy + cs * SH_ / 2 - 50, cs * SW_, 40), s->over ? "Game over" : "Snake",
+        gfx_text_center(sf, font_light, R(gx, gy + cs * SH_ / 2 - 50, cs * SW_, 40), s->over ? tr("Game over") : tr("Snake"),
                         0xFFFFFFFFu);
-        gfx_text_center(sf, font_ui, R(gx, gy + cs * SH_ / 2, cs * SW_, 20), "Use the arrow keys  ·  Enter to start",
+        gfx_text_center(sf, font_ui, R(gx, gy + cs * SH_ / 2, cs * SW_, 20), tr("Use the arrow keys  ·  Enter to start"),
                         theme.text_dim);
     }
 }
@@ -417,7 +418,7 @@ int snake_main(void *arg)
     reset_snake(s);
     app_t a = { 0 };
     a.data = s;
-    a.win = wm_create("Snake", 640, 520, 0);
+    a.win = wm_create(N_("Snake"), 640, 520, 0);
     if (!a.win) return 1;
     wm_set_icon(a.win, ICON_SNAKE);
     wm_set_timer(a.win, 20);
