@@ -159,6 +159,8 @@ def main():
            '-qmp', f'unix:{qmp_path},server,nowait',
            '-accel', 'tcg,thread=multi']
     nics = [n for n in args.nic.split(',') if n and n != 'none']
+    if not nics:
+        cmd += ['-nic', 'none']                     # otherwise QEMU adds a card (and a way out) by itself
     if any(n.startswith('usb-net') for n in nics):
         cmd += ['-device', 'qemu-xhci,id=xhci']
     for i, n in enumerate(nics):
