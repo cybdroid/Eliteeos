@@ -55,7 +55,7 @@ const struct app_info app_table[] = {
     { "images",   "Images",         "View pictures and screenshots",     ICON_IMAGE,    imageview_main, true },
     { "plasma",   "Plasma",         "Ring-3 user program demo",          ICON_PLASMA,   user_app_main,  true },
     { "logs",     "System Log",     "Kernel messages",                   ICON_LOG,      logview_main,   true },
-    { "browser",  "Zenith Web",     "Browse the web over HTTP",          ICON_BROWSER,  browser_main,   true },
+    { "browser",  "Zenith Web",     "Browse the web",          ICON_BROWSER,  browser_main,   true },
     { "netinfo",  "Network",        "Network status and tools",          ICON_NETWORK,  netinfo_main,   true },
     { "settings", "Settings",       "Personalize ZenithOS",              ICON_SETTINGS, settings_main,  true },
     { "store",    "Store",          "Find and install apps and drivers", ICON_STORE,    store_main,     true },

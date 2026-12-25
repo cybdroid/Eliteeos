@@ -575,3 +575,54 @@ Firmware	Donanım yazılımı
 Scheduler	Zamanlayıcı
 running on %d CPU core	%d CPU çekirdeğinde çalışıyor
 running on %d CPU cores	%d CPU çekirdeğinde çalışıyor
+No bookmarks yet. Ctrl+D keeps the page you are on.	Henüz yer imi yok. Ctrl+D açık sayfayı saklar.
+Nothing here yet.	Henüz bir şey yok.
+Clear history	Geçmişi temizle
+Bookmarks	Yer imleri
+Search the web	Web’de ara
+Search	Ara
+Recently visited	Son ziyaret edilenler
+Whole history	Tüm geçmiş
+On this computer	Bu bilgisayarda
+Your files	Dosyalarınız
+ZenithOS Handbook	ZenithOS El Kitabı
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Ctrl+T yeni sekme, Ctrl+W kapat, Ctrl+L adres, Ctrl+F bul, Ctrl+D yer imi, Ctrl+H geçmiş, Alt+oklar geri ve ileri.
+No such page	Böyle bir sayfa yok
+Zenith Web has no page of its own with this name.	Zenith Web’in bu adda kendi sayfası yok.
+the server redirected in a circle or to an unusable address	sunucu döngü hâlinde ya da kullanılamaz bir adrese yönlendiriyor
+File not found	Dosya bulunamadı
+There is no file with this name.	Bu adda bir dosya yok.
+Parent directory	Üst klasör
+Could not load the page	Sayfa yüklenemedi
+The file could not be read.	Dosya okunamadı.
+Downloading %s: %lu of %lu KB	%s indiriliyor: %lu / %lu KB
+Downloading %s: %lu KB	%s indiriliyor: %lu KB
+Saved to Downloads: %s	İndirilenler’e kaydedildi: %s
+Download failed: %s	İndirme başarısız: %s
+Download finished	İndirme tamamlandı
+Download failed	İndirme başarısız
+Loading %.100s ...	%.100s yükleniyor ...
+This connection is not private	Bu bağlantı gizli değil
+The server did not answer.	Sunucu yanıt vermedi.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	Sunucunun sertifikası güvenilen kök sertifikalarla yapılan denetimden geçemedi. Sayfa yüklenmedi; bu yüzden kimse gönderdiklerinizi okuyamadı ya da değiştiremedi.
+The server answered with error %d.	Sunucu %d hatasıyla yanıt verdi.
+Zenith Web cannot open this kind of address.	Zenith Web bu tür bir adresi açamaz.
+Bookmark added	Yer imi eklendi
+Bookmark removed	Yer imi kaldırıldı
+Loading...	Yükleniyor...
+New tab	Yeni sekme
+Stopped	Durduruldu
+Find on this page	Bu sayfada bul
+that is not a valid address	bu geçerli bir adres değil
+no network connection	ağ bağlantısı yok
+could not find the server '%s'	'%s' sunucusu bulunamadı
+%s did not accept a connection on port %u	%s, %u numaralı bağlantı noktasında bağlantı kabul etmedi
+sending the request failed	istek gönderilemedi
+the server took too long	sunucu çok uzun süre bekletti
+the server's answer was not HTTP	sunucunun yanıtı HTTP değildi
+the server sent nothing back	sunucu hiçbir şey göndermedi
+Browse the web	Web’de gezin
+could not find the time server	zaman sunucusu bulunamadı
+no answer from the time server	zaman sunucusundan yanıt yok
+the time server's answer was not valid	zaman sunucusunun yanıtı geçerli değildi
+the time server sent an impossible date	zaman sunucusu olanaksız bir tarih gönderdi

@@ -1,5 +1,5 @@
 name=Zenith Web
-comment=Browse the web over HTTP
+comment=Browse the web
 icon=browser
 exec=@browser
 category=Internet

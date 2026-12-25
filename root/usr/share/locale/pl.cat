@@ -569,3 +569,54 @@ Cores	Rdzenie
 Scheduler	Planista
 running on %d CPU core	działa na %d rdzeniu CPU
 running on %d CPU cores	działa na %d rdzeniach CPU
+No bookmarks yet. Ctrl+D keeps the page you are on.	Brak zakładek. Ctrl+D zapamiętuje bieżącą stronę.
+Nothing here yet.	Jeszcze nic tu nie ma.
+Clear history	Wyczyść historię
+Bookmarks	Zakładki
+Search the web	Szukaj w sieci
+Search	Szukaj
+Recently visited	Ostatnio odwiedzone
+Whole history	Cała historia
+On this computer	Na tym komputerze
+Your files	Twoje pliki
+ZenithOS Handbook	Podręcznik ZenithOS
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Ctrl+T nowa karta, Ctrl+W zamknij ją, Ctrl+L adres, Ctrl+F znajdź, Ctrl+D zakładka, Ctrl+H historia, Alt+strzałki wstecz i dalej.
+No such page	Nie ma takiej strony
+Zenith Web has no page of its own with this name.	Zenith Web nie ma własnej strony o tej nazwie.
+the server redirected in a circle or to an unusable address	serwer przekierowuje w kółko lub pod bezużyteczny adres
+File not found	Nie znaleziono pliku
+There is no file with this name.	Nie ma pliku o tej nazwie.
+Parent directory	Folder nadrzędny
+Could not load the page	Nie udało się wczytać strony
+The file could not be read.	Nie udało się odczytać pliku.
+Downloading %s: %lu of %lu KB	Pobieranie %s: %lu z %lu KB
+Downloading %s: %lu KB	Pobieranie %s: %lu KB
+Saved to Downloads: %s	Zapisano w Pobranych: %s
+Download failed: %s	Pobieranie nieudane: %s
+Download finished	Pobieranie zakończone
+Download failed	Pobieranie nieudane
+Loading %.100s ...	Wczytywanie %.100s ...
+This connection is not private	To połączenie nie jest prywatne
+The server did not answer.	Serwer nie odpowiedział.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	Certyfikat serwera nie przeszedł kontroli względem zaufanych certyfikatów głównych. Strona nie została wczytana, więc nikt nie mógł odczytać ani zmienić tego, co wysyłasz.
+The server answered with error %d.	Serwer odpowiedział błędem %d.
+Zenith Web cannot open this kind of address.	Zenith Web nie potrafi otworzyć takiego adresu.
+Bookmark added	Dodano zakładkę
+Bookmark removed	Usunięto zakładkę
+Loading...	Wczytywanie...
+New tab	Nowa karta
+Stopped	Zatrzymano
+Find on this page	Znajdź na tej stronie
+that is not a valid address	to nie jest prawidłowy adres
+no network connection	brak połączenia sieciowego
+could not find the server '%s'	nie znaleziono serwera '%s'
+%s did not accept a connection on port %u	%s nie przyjął połączenia na porcie %u
+sending the request failed	nie udało się wysłać żądania
+the server took too long	serwer odpowiadał zbyt długo
+the server's answer was not HTTP	odpowiedź serwera nie była HTTP
+the server sent nothing back	serwer nic nie odesłał
+Browse the web	Przeglądaj sieć
+could not find the time server	nie znaleziono serwera czasu
+no answer from the time server	brak odpowiedzi serwera czasu
+the time server's answer was not valid	odpowiedź serwera czasu była nieprawidłowa
+the time server sent an impossible date	serwer czasu przysłał niemożliwą datę

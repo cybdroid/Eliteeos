@@ -33,7 +33,7 @@ static bool query(const char *server)
 {
     uint32_t ip;
     if (!net_resolve(server, &ip, 4000)) {
-        snprintf(st.error, sizeof(st.error), "%s", "could not find the time server");
+        snprintf(st.error, sizeof(st.error), "%s", N_("could not find the time server"));
         return false;
     }
     uint8_t req[48] = { 0x23 }, resp[128];            /* LI 0, version 4, mode 3 (client) */
@@ -43,12 +43,12 @@ static bool query(const char *server)
     size_t n = sizeof(resp);
     uint64_t t0 = uptime_ms();
     if (!net_udp_request(ip, 123, req, sizeof(req), resp, &n, 3000)) {
-        snprintf(st.error, sizeof(st.error), "%s", "no answer from the time server");
+        snprintf(st.error, sizeof(st.error), "%s", N_("no answer from the time server"));
         return false;
     }
     uint64_t rtt = uptime_ms() - t0;
     if (n < 48 || (resp[0] & 7) != 4 || resp[1] == 0 || (resp[0] >> 6) == 3 || memcmp(resp + 24, nonce, 8)) {
-        snprintf(st.error, sizeof(st.error), "%s", "the time server's answer was not valid");
+        snprintf(st.error, sizeof(st.error), "%s", N_("the time server's answer was not valid"));
         return false;
     }
     uint64_t secs = (uint64_t)resp[40] << 24 | (uint64_t)resp[41] << 16 | (uint64_t)resp[42] << 8 | resp[43];
@@ -59,7 +59,7 @@ static bool query(const char *server)
     uint64_t ms = (uint64_t)frac * 1000 >> 32;
     int64_t now = unix_s + (int64_t)((ms + rtt / 2 + 500) / 1000);
     if (now < 1735689600) {                              /* before 2025: not a sensible answer */
-        snprintf(st.error, sizeof(st.error), "%s", "the time server sent an impossible date");
+        snprintf(st.error, sizeof(st.error), "%s", N_("the time server sent an impossible date"));
         return false;
     }
     int64_t off = now - rtc_epoch();

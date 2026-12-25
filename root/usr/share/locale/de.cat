@@ -574,3 +574,54 @@ Kernel build	Kernel-Stand
 Cores	Kerne
 running on %d CPU core	läuft auf %d CPU-Kern
 running on %d CPU cores	läuft auf %d CPU-Kernen
+No bookmarks yet. Ctrl+D keeps the page you are on.	Noch keine Lesezeichen. Strg+D merkt sich die Seite.
+Nothing here yet.	Noch nichts da.
+Clear history	Verlauf löschen
+Bookmarks	Lesezeichen
+Search the web	Im Web suchen
+Search	Suchen
+Recently visited	Zuletzt besucht
+Whole history	Ganzer Verlauf
+On this computer	Auf diesem Rechner
+Your files	Deine Dateien
+ZenithOS Handbook	ZenithOS-Handbuch
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Strg+T neuer Tab, Strg+W schließen, Strg+L Adresse, Strg+F suchen, Strg+D Lesezeichen, Strg+H Verlauf, Alt+Pfeile zurück und vor.
+No such page	Diese Seite gibt es nicht
+Zenith Web has no page of its own with this name.	Zenith Web hat keine eigene Seite mit diesem Namen.
+the server redirected in a circle or to an unusable address	der Server leitet im Kreis oder auf eine unbrauchbare Adresse weiter
+File not found	Datei nicht gefunden
+There is no file with this name.	Es gibt keine Datei mit diesem Namen.
+Parent directory	Übergeordneter Ordner
+Could not load the page	Seite konnte nicht geladen werden
+The file could not be read.	Die Datei konnte nicht gelesen werden.
+Downloading %s: %lu of %lu KB	Lade %s herunter: %lu von %lu KB
+Downloading %s: %lu KB	Lade %s herunter: %lu KB
+Saved to Downloads: %s	In Downloads gespeichert: %s
+Download failed: %s	Download fehlgeschlagen: %s
+Download finished	Download fertig
+Download failed	Download fehlgeschlagen
+Loading %.100s ...	Lade %.100s ...
+This connection is not private	Diese Verbindung ist nicht privat
+The server did not answer.	Der Server hat nicht geantwortet.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	Das Zertifikat des Servers hat die Prüfung gegen die vertrauenswürdigen Stammzertifikate nicht bestanden. Die Seite wurde nicht geladen, sodass niemand mitlesen oder ändern konnte, was du sendest.
+The server answered with error %d.	Der Server antwortete mit Fehler %d.
+Zenith Web cannot open this kind of address.	Zenith Web kann diese Art von Adresse nicht öffnen.
+Bookmark added	Lesezeichen hinzugefügt
+Bookmark removed	Lesezeichen entfernt
+Loading...	Lädt...
+New tab	Neuer Tab
+Stopped	Angehalten
+Find on this page	Auf dieser Seite suchen
+that is not a valid address	das ist keine gültige Adresse
+no network connection	keine Netzwerkverbindung
+could not find the server '%s'	der Server '%s' wurde nicht gefunden
+%s did not accept a connection on port %u	%s hat auf Port %u keine Verbindung angenommen
+sending the request failed	die Anfrage konnte nicht gesendet werden
+the server took too long	der Server hat zu lange gebraucht
+the server's answer was not HTTP	die Antwort des Servers war kein HTTP
+the server sent nothing back	der Server hat nichts zurückgeschickt
+Browse the web	Im Web surfen
+could not find the time server	der Zeitserver wurde nicht gefunden
+no answer from the time server	keine Antwort vom Zeitserver
+the time server's answer was not valid	die Antwort des Zeitservers war ungültig
+the time server sent an impossible date	der Zeitserver hat ein unmögliches Datum geschickt

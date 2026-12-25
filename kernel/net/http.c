@@ -9,6 +9,7 @@
 #include <dev.h>
 #include <archive.h>
 #include <vfs.h>
+#include <sys.h>
 
 #define BODY_MAX (16u << 20)
 
@@ -96,7 +97,38 @@ static uint8_t *gunzip(const uint8_t *d, size_t n, size_t *out_len)
     return gunzip_alloc(d, n, out_len, BODY_MAX);
 }
 
+static void cookies(const char *hdr, size_t hlen, const struct http_options *o)
+{
+    static const char name[] = "Set-Cookie:";
+    size_t nl = sizeof(name) - 1;
+    char *value = kmalloc(4096);
+    if (!value) return;
+    for (size_t i = 0; i + nl < hlen; i++) {
+        if ((i && hdr[i - 1] != '\n') || strncasecmp(hdr + i, name, nl)) continue;
+        size_t j = i + nl, k = 0;
+        while (j < hlen && (hdr[j] == ' ' || hdr[j] == '\t')) j++;
+        while (j < hlen && hdr[j] != '\r' && hdr[j] != '\n' && k < 4095) value[k++] = hdr[j++];
+        value[k] = 0;
+        o->cookie(o->ctx, value);
+    }
+    kfree(value);
+}
+
+/* the interface's language first, then English */
+static const char *accept_language(char *out, size_t n)
+{
+    const char *id = i18n_current();
+    if (!id || !*id || !strcmp(id, "en")) strlcpy(out, "en", n);
+    else snprintf(out, n, "%s,en;q=0.7", id);
+    return out;
+}
+
 int net_http_request(const char *url, struct http_result *r, int timeout_ms)
+{
+    return net_http_fetch(url, NULL, r, timeout_ms);
+}
+
+int net_http_fetch(const char *url, const struct http_options *o, struct http_result *r, int timeout_ms)
 {
     memset(r, 0, sizeof(*r));
     r->status = -1;
@@ -104,24 +136,24 @@ int net_http_request(const char *url, struct http_result *r, int timeout_ms)
     char host[128], path[1024];
     uint16_t port;
     if (!parse_url(url, &https, host, sizeof(host), &port, path, sizeof(path))) {
-        strlcpy(r->error, "that is not a valid address", sizeof(r->error));
+        strlcpy(r->error, tr("that is not a valid address"), sizeof(r->error));
         return -1;
     }
     struct net_info ni;
     if (!net_get_info(&ni) || !ni.ip) {
-        strlcpy(r->error, "no network connection", sizeof(r->error));
+        strlcpy(r->error, tr("no network connection"), sizeof(r->error));
         return -1;
     }
     uint32_t ip;
     if (!str_to_ip(host, &ip) && !net_resolve(host, &ip, 4000)) {
-        snprintf(r->error, sizeof(r->error), "could not find the server '%s'", host);
+        snprintf(r->error, sizeof(r->error), tr("could not find the server '%s'"), host);
         return -1;
     }
     uint64_t t0 = uptime_ms();
     struct conn c = { 0 };
     c.sock = tcp_connect(ip, port, MIN(timeout_ms, 8000));
     if (!c.sock) {
-        snprintf(r->error, sizeof(r->error), "%s did not accept a connection on port %u", host, port);
+        snprintf(r->error, sizeof(r->error), tr("%s did not accept a connection on port %u"), host, port);
         return -1;
     }
     if (https) {
@@ -132,24 +164,30 @@ int net_http_request(const char *url, struct http_result *r, int timeout_ms)
         }
         strlcpy(r->tls, tls_description(c.tls), sizeof(r->tls));
     }
-    char *req = kmalloc(2048);
+    size_t extra = o && o->headers ? strlen(o->headers) : 0;
+    size_t req_cap = 2048 + extra;
+    char *req = kmalloc(req_cap);
     char hostport[140];
     if ((https && port == 443) || (!https && port == 80)) strlcpy(hostport, host, sizeof(hostport));
     else snprintf(hostport, sizeof(hostport), "%s:%u", host, port);
-    int n = snprintf(req, 2048,
-                     "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: Mozilla/5.0 (ZenithOS " ZENITH_VERSION
-                     ") ZenithWeb/1.0\r\nAccept: text/html,application/xhtml+xml,text/plain,image/png,image/jpeg,*/*;q=0.8\r\n"
-                     "Accept-Encoding: gzip\r\nAccept-Language: de,en;q=0.8\r\nConnection: close\r\n\r\n",
-                     path, hostport);
+    bool post = o && o->post;
+    char lang[24], form[96] = "";
+    if (post) snprintf(form, sizeof(form), "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: %zu\r\n", o->post_len);
+    int n = snprintf(req, req_cap,
+                     "%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: Mozilla/5.0 (ZenithOS " ZENITH_VERSION
+                     ") ZenithWeb/2.0\r\nAccept: text/html,application/xhtml+xml,text/plain,image/png,image/jpeg,*/*;q=0.8\r\n"
+                     "Accept-Encoding: gzip\r\nAccept-Language: %s\r\n%s%sConnection: close\r\n\r\n",
+                     post ? "POST" : "GET", path, hostport, accept_language(lang, sizeof(lang)), form, extra ? o->headers : "");
     long sent = conn_send(&c, req, (size_t)n);
+    if (sent == n && post && o->post_len && conn_send(&c, o->post, o->post_len) != (long)o->post_len) sent = -1;
     kfree(req);
     if (sent != n) {
-        strlcpy(r->error, "sending the request failed", sizeof(r->error));
+        strlcpy(r->error, tr("sending the request failed"), sizeof(r->error));
         goto done;
     }
 
     size_t cap = 65536, len = 0, hdr_end = 0, want = 0;
-    bool chunked = false, have_len = false;
+    bool chunked = false, have_len = false, unwanted = false;
     uint8_t *buf = kmalloc(cap);
     uint64_t deadline = uptime_ms() + (uint64_t)timeout_ms;
     for (;;) {
@@ -162,7 +200,7 @@ int net_http_request(const char *url, struct http_result *r, int timeout_ms)
         }
         long got = conn_recv(&c, buf + len, cap - len - 1, 2000);
         if (got == -2) {
-            if (uptime_ms() > deadline) { strlcpy(r->error, "the server took too long", sizeof(r->error)); break; }
+            if (uptime_ms() > deadline) { strlcpy(r->error, tr("the server took too long"), sizeof(r->error)); break; }
             continue;
         }
         if (got <= 0) break;
@@ -174,6 +212,12 @@ int net_http_request(const char *url, struct http_result *r, int timeout_ms)
                 char v[64];
                 if (header((char *)buf, hdr_end, "Content-Length", v, sizeof(v))) { want = (size_t)atoi(v); have_len = true; }
                 if (header((char *)buf, hdr_end, "Transfer-Encoding", v, sizeof(v)) && strstr_ci(v, "chunked")) chunked = true;
+                if (o && o->want_body && len > 12 && !memcmp(buf, "HTTP/", 5)) {
+                    r->status = atoi((char *)buf + 9);
+                    header((char *)buf, hdr_end, "Content-Type", r->content_type, sizeof(r->content_type));
+                    header((char *)buf, hdr_end, "Content-Disposition", r->disposition, sizeof(r->disposition));
+                    if (!o->want_body(o->ctx, r)) { unwanted = true; break; }
+                }
             }
         }
         if (hdr_end && have_len && !chunked && len >= hdr_end + want) break;
@@ -185,7 +229,9 @@ int net_http_request(const char *url, struct http_result *r, int timeout_ms)
         if (!hdr_end) hdr_end = len;
         header((char *)buf, hdr_end, "Location", r->location, sizeof(r->location));
         header((char *)buf, hdr_end, "Content-Type", r->content_type, sizeof(r->content_type));
-        size_t bl = len - hdr_end;
+        header((char *)buf, hdr_end, "Content-Disposition", r->disposition, sizeof(r->disposition));
+        if (o && o->cookie) cookies((char *)buf, hdr_end, o);
+        size_t bl = unwanted ? 0 : len - hdr_end;
         uint8_t *body = buf + hdr_end;
         if (chunked) {
             size_t out;
@@ -206,12 +252,12 @@ int net_http_request(const char *url, struct http_result *r, int timeout_ms)
         r->body = (char *)final;
         r->len = fl;
     } else if (!r->error[0]) {
-        strlcpy(r->error, len ? "the server's answer was not HTTP" : "the server sent nothing back", sizeof(r->error));
+        strlcpy(r->error, len ? tr("the server's answer was not HTTP") : tr("the server sent nothing back"), sizeof(r->error));
     }
     kfree(buf);
     /* the log keeps the path but not the query string (search terms, tokens) */
     const char *q = strchr(path, '?');
-    klog("http: GET %s%s:%u%.*s -> %d, %zu bytes in %lu ms", https ? "https://" : "http://", host, port,
+    klog("http: %s %s%s:%u%.*s -> %d, %zu bytes in %lu ms", post ? "POST" : "GET", https ? "https://" : "http://", host, port,
          q ? (int)(q - path) : (int)strlen(path), path, r->status, r->len, uptime_ms() - t0);
 done:
     if (c.tls) tls_close(c.tls);

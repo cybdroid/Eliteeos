@@ -579,3 +579,54 @@ Firmware	Прошивка
 Scheduler	Планировщик
 running on %d CPU core	работает на %d ядре ЦП
 running on %d CPU cores	работает на %d ядрах ЦП
+No bookmarks yet. Ctrl+D keeps the page you are on.	Закладок пока нет. Ctrl+D сохраняет открытую страницу.
+Nothing here yet.	Пока пусто.
+Clear history	Очистить историю
+Bookmarks	Закладки
+Search the web	Поиск в интернете
+Search	Найти
+Recently visited	Недавно посещённые
+Whole history	Вся история
+On this computer	На этом компьютере
+Your files	Ваши файлы
+ZenithOS Handbook	Руководство по ZenithOS
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Ctrl+T — новая вкладка, Ctrl+W — закрыть, Ctrl+L — адрес, Ctrl+F — поиск, Ctrl+D — закладка, Ctrl+H — история, Alt+стрелки — назад и вперёд.
+No such page	Нет такой страницы
+Zenith Web has no page of its own with this name.	У Zenith Web нет собственной страницы с таким названием.
+the server redirected in a circle or to an unusable address	сервер перенаправляет по кругу или на непригодный адрес
+File not found	Файл не найден
+There is no file with this name.	Файла с таким именем нет.
+Parent directory	Папка уровнем выше
+Could not load the page	Не удалось загрузить страницу
+The file could not be read.	Не удалось прочитать файл.
+Downloading %s: %lu of %lu KB	Загрузка %s: %lu из %lu КБ
+Downloading %s: %lu KB	Загрузка %s: %lu КБ
+Saved to Downloads: %s	Сохранено в загрузках: %s
+Download failed: %s	Ошибка загрузки: %s
+Download finished	Загрузка завершена
+Download failed	Ошибка загрузки
+Loading %.100s ...	Загрузка %.100s ...
+This connection is not private	Это соединение не защищено
+The server did not answer.	Сервер не ответил.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	Сертификат сервера не прошёл проверку по доверенным корневым сертификатам. Страница не загружена, поэтому никто не смог прочитать или изменить то, что вы отправляете.
+The server answered with error %d.	Сервер вернул ошибку %d.
+Zenith Web cannot open this kind of address.	Zenith Web не умеет открывать такие адреса.
+Bookmark added	Закладка добавлена
+Bookmark removed	Закладка удалена
+Loading...	Загрузка...
+New tab	Новая вкладка
+Stopped	Остановлено
+Find on this page	Найти на странице
+that is not a valid address	это недопустимый адрес
+no network connection	нет подключения к сети
+could not find the server '%s'	сервер «%s» не найден
+%s did not accept a connection on port %u	%s не принял соединение на порту %u
+sending the request failed	не удалось отправить запрос
+the server took too long	сервер отвечал слишком долго
+the server's answer was not HTTP	ответ сервера не был HTTP
+the server sent nothing back	сервер ничего не прислал
+Browse the web	Просмотр веб-страниц
+could not find the time server	сервер времени не найден
+no answer from the time server	сервер времени не отвечает
+the time server's answer was not valid	неверный ответ сервера времени
+the time server sent an impossible date	сервер времени прислал невозможную дату

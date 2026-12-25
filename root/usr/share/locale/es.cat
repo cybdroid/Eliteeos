@@ -568,3 +568,54 @@ Cores	Núcleos
 Scheduler	Planificador
 running on %d CPU core	funciona en %d núcleo de CPU
 running on %d CPU cores	funciona en %d núcleos de CPU
+No bookmarks yet. Ctrl+D keeps the page you are on.	Aún no hay marcadores. Ctrl+D guarda la página actual.
+Nothing here yet.	Todavía no hay nada.
+Clear history	Borrar historial
+Bookmarks	Marcadores
+Search the web	Buscar en la web
+Search	Buscar
+Recently visited	Visitados recientemente
+Whole history	Todo el historial
+On this computer	En este equipo
+Your files	Tus archivos
+ZenithOS Handbook	Manual de ZenithOS
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Ctrl+T pestaña nueva, Ctrl+W cerrarla, Ctrl+L dirección, Ctrl+F buscar, Ctrl+D marcador, Ctrl+H historial, Alt+flechas atrás y adelante.
+No such page	No existe esa página
+Zenith Web has no page of its own with this name.	Zenith Web no tiene ninguna página propia con este nombre.
+the server redirected in a circle or to an unusable address	el servidor redirige en círculo o a una dirección inservible
+File not found	Archivo no encontrado
+There is no file with this name.	No hay ningún archivo con este nombre.
+Parent directory	Carpeta superior
+Could not load the page	No se pudo cargar la página
+The file could not be read.	No se pudo leer el archivo.
+Downloading %s: %lu of %lu KB	Descargando %s: %lu de %lu KB
+Downloading %s: %lu KB	Descargando %s: %lu KB
+Saved to Downloads: %s	Guardado en Descargas: %s
+Download failed: %s	Error en la descarga: %s
+Download finished	Descarga completada
+Download failed	Error en la descarga
+Loading %.100s ...	Cargando %.100s ...
+This connection is not private	La conexión no es privada
+The server did not answer.	El servidor no respondió.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	El certificado del servidor no superó la comprobación con los certificados raíz de confianza. La página no se cargó, así que nadie pudo leer ni cambiar lo que envías.
+The server answered with error %d.	El servidor respondió con el error %d.
+Zenith Web cannot open this kind of address.	Zenith Web no puede abrir este tipo de dirección.
+Bookmark added	Marcador añadido
+Bookmark removed	Marcador eliminado
+Loading...	Cargando...
+New tab	Pestaña nueva
+Stopped	Detenido
+Find on this page	Buscar en esta página
+that is not a valid address	esa no es una dirección válida
+no network connection	no hay conexión de red
+could not find the server '%s'	no se encontró el servidor '%s'
+%s did not accept a connection on port %u	%s no aceptó la conexión en el puerto %u
+sending the request failed	no se pudo enviar la solicitud
+the server took too long	el servidor tardó demasiado
+the server's answer was not HTTP	la respuesta del servidor no era HTTP
+the server sent nothing back	el servidor no devolvió nada
+Browse the web	Navegar por la web
+could not find the time server	no se encontró el servidor de hora
+no answer from the time server	sin respuesta del servidor de hora
+the time server's answer was not valid	la respuesta del servidor de hora no era válida
+the time server sent an impossible date	el servidor de hora envió una fecha imposible

@@ -228,7 +228,7 @@ static int page_region(struct settings *st, ui_t *u, surface_t *s, int x, int y,
     char sync[128];
     if (!ns.enabled) snprintf(sync, sizeof(sync), "%s", tr("Network time is off"));
     else if (ns.synced) snprintf(sync, sizeof(sync), "%s %s (%+ld s)", tr("Synchronised with"), ns.server, (long)ns.last_offset);
-    else if (ns.error[0]) snprintf(sync, sizeof(sync), "%s", ns.error);
+    else if (ns.error[0]) snprintf(sync, sizeof(sync), "%s", tr(ns.error));
     else snprintf(sync, sizeof(sync), "%s %s ...", tr("Waiting to contact"), ns.server);
     gfx_text_ellipsis(s, font_ui, cx, yy, colw - 20, sync, ns.error[0] && !ns.synced ? theme.warning : theme.text_dim);
     yy += 30;

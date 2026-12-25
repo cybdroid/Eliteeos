@@ -97,8 +97,20 @@ struct http_result {
     char content_type[96];
     char error[160];            /* human readable reason on failure */
     char tls[96];               /* e.g. "TLS 1.3, AES-128-GCM, X25519" when secure */
+    char disposition[192];      /* Content-Disposition */
 };
 int  net_http_request(const char *url, struct http_result *r, int timeout_ms);
+
+/* the same with more to say; every field may be 0 */
+struct http_options {
+    const char *post;           /* a form body: the request becomes a POST */
+    size_t post_len;
+    const char *headers;        /* further header lines, each ending in CR LF */
+    void (*cookie)(void *ctx, const char *value);           /* called for every Set-Cookie */
+    bool (*want_body)(void *ctx, const struct http_result *r);   /* headers are in; false: do not read on */
+    void *ctx;
+};
+int  net_http_fetch(const char *url, const struct http_options *o, struct http_result *r, int timeout_ms);
 
 /* download to a file, written as it arrives; 0 on success, -1 with a readable message in err */
 typedef void (*net_progress_fn)(void *ctx, uint64_t done, uint64_t total);   /* total 0 = unknown */

@@ -46,11 +46,11 @@ Some highlights:
   checked all the way to Mozilla's root certificates (built in), including
   host names, validity dates and CA constraints — a certificate from an
   untrusted authority is refused, not waved through.
-- **A web browser.** *Zenith Web* has its own HTML parser and layout engine
-  (headings, paragraphs, lists, links, preformatted text, entities, images),
-  follows redirects, keeps a history and also opens local `file://` pages and
-  folders. Its own PNG (with DEFLATE) and JPEG decoders also serve the image
-  viewer and Paint.
+- **A web browser.** *Zenith Web* has its own page engine: HTML parser, style
+  sheets (a practical subset of CSS), layout with tables and flex rows, and
+  forms. Around it: tabs, history, bookmarks, cookies, downloads, find on the
+  page, and local `file://` pages and folders. No JavaScript. Its own PNG
+  (with DEFLATE) and JPEG decoders also serve the image viewer and Paint.
 - **Disks that keep your files.** An AHCI (SATA) driver, GPT/MBR partitions
   and a read/write FAT32 file system with long file names. The first volume
   is mounted at `/disk`; files are loaded on demand and written back in the
@@ -291,8 +291,9 @@ Version 1.0 "Aurora". It boots, it is fun, and it is honest about its limits:
   LAN parts (I217–I219) have not been tried on real hardware yet. USB
   tethering covers RNDIS and CDC Ethernet, not the newer CDC NCM.
 - TLS 1.3 only: servers that still speak nothing newer than TLS 1.2 cannot
-  be reached. No IPv6 yet. Zenith Web renders HTML structure and pictures
-  (PNG, baseline JPEG) — no CSS or JavaScript.
+  be reached. No IPv6 yet. Zenith Web knows only part of CSS (no grid,
+  floats or positioning) and no JavaScript, so many modern sites look plain
+  or do not work; pictures are PNG, baseline JPEG or BMP.
 - Sound needs an Intel HD Audio controller; there is no audio input.
 
 ## Credits

@@ -557,3 +557,54 @@ Kernel build	Kernelbuild
 Cores	Kernen
 running on %d CPU core	draait op %d CPU-kern
 running on %d CPU cores	draait op %d CPU-kernen
+No bookmarks yet. Ctrl+D keeps the page you are on.	Nog geen bladwijzers. Ctrl+D bewaart de huidige pagina.
+Nothing here yet.	Nog niets.
+Clear history	Geschiedenis wissen
+Bookmarks	Bladwijzers
+Search the web	Zoeken op het web
+Search	Zoeken
+Recently visited	Onlangs bezocht
+Whole history	Volledige geschiedenis
+On this computer	Op deze computer
+Your files	Je bestanden
+ZenithOS Handbook	ZenithOS-handboek
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Ctrl+T nieuw tabblad, Ctrl+W sluiten, Ctrl+L adres, Ctrl+F zoeken, Ctrl+D bladwijzer, Ctrl+H geschiedenis, Alt+pijlen terug en vooruit.
+No such page	Deze pagina bestaat niet
+Zenith Web has no page of its own with this name.	Zenith Web heeft zelf geen pagina met deze naam.
+the server redirected in a circle or to an unusable address	de server stuurt in een kring door of naar een onbruikbaar adres
+File not found	Bestand niet gevonden
+There is no file with this name.	Er is geen bestand met deze naam.
+Parent directory	Bovenliggende map
+Could not load the page	De pagina kon niet worden geladen
+The file could not be read.	Het bestand kon niet worden gelezen.
+Downloading %s: %lu of %lu KB	%s downloaden: %lu van %lu KB
+Downloading %s: %lu KB	%s downloaden: %lu KB
+Saved to Downloads: %s	Opgeslagen in Downloads: %s
+Download failed: %s	Download mislukt: %s
+Download finished	Download voltooid
+Download failed	Download mislukt
+Loading %.100s ...	%.100s laden ...
+This connection is not private	Deze verbinding is niet privé
+The server did not answer.	De server antwoordde niet.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	Het certificaat van de server is niet goedgekeurd tegen de vertrouwde stamcertificaten. De pagina is niet geladen, dus niemand kon lezen of wijzigen wat je verstuurt.
+The server answered with error %d.	De server antwoordde met fout %d.
+Zenith Web cannot open this kind of address.	Zenith Web kan dit soort adres niet openen.
+Bookmark added	Bladwijzer toegevoegd
+Bookmark removed	Bladwijzer verwijderd
+Loading...	Laden...
+New tab	Nieuw tabblad
+Stopped	Gestopt
+Find on this page	Zoeken op deze pagina
+that is not a valid address	dat is geen geldig adres
+no network connection	geen netwerkverbinding
+could not find the server '%s'	de server '%s' is niet gevonden
+%s did not accept a connection on port %u	%s accepteerde geen verbinding op poort %u
+sending the request failed	het verzenden van het verzoek is mislukt
+the server took too long	de server deed er te lang over
+the server's answer was not HTTP	het antwoord van de server was geen HTTP
+the server sent nothing back	de server stuurde niets terug
+Browse the web	Op het web surfen
+could not find the time server	de tijdserver is niet gevonden
+no answer from the time server	geen antwoord van de tijdserver
+the time server's answer was not valid	het antwoord van de tijdserver was ongeldig
+the time server sent an impossible date	de tijdserver stuurde een onmogelijke datum

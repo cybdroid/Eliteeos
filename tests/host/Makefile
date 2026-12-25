@@ -39,7 +39,17 @@ $(OUT)/decomp_test: decomp_test.c $(K)/lib/decomp.c | $(OUT)
 $(OUT)/rtl_model: rtl_model.c $(OUT)/r8169_host.c rtlshim/*.h | $(OUT)
 	@gcc -O1 -g -w -Irtlshim -include stdint.h -o $@ rtl_model.c $(OUT)/r8169_host.c
 
-run: $(OUT)/crypto_vectors $(OUT)/pubkey $(OUT)/roots $(OUT)/x509_chain $(OUT)/rtl_model $(OUT)/decomp_test
+# the page engine of the browser with the real fonts; -Wa,-I lets fonts.S find them
+ENGINE  := $(K)/apps/web/dom.c $(K)/apps/web/css.c $(K)/apps/web/layout.c $(K)/gfx/gfx.c $(K)/gfx/font.c
+
+$(OUT)/web_test: web_test.c $(ENGINE) $(K)/apps/web/internal.h $(K)/apps/web/web.h $(K)/gfx/fonts.S | $(OUT)
+	@mkdir -p $(OUT)/web.o && for f in $(ENGINE); do \
+	    gcc -O1 -g -w -fsanitize=address,undefined -fno-builtin -I$(K)/include -include stdint.h -include stdbool.h \
+	        -include stddef.h -include strings.h -c $$f -o $(OUT)/web.o/$$(basename $$f .c).o || exit 1; done
+	@gcc -O1 -g -w -fsanitize=address,undefined -I$(K)/include -Wa,-I../.. -o $@ $< $(OUT)/web.o/*.o $(K)/gfx/fonts.S -lm
+
+run: $(OUT)/web_test $(OUT)/crypto_vectors $(OUT)/pubkey $(OUT)/roots $(OUT)/x509_chain $(OUT)/rtl_model $(OUT)/decomp_test
+	@echo "== page engine of the browser" && ASAN_OPTIONS=detect_leaks=0 $(OUT)/web_test
 	@echo "== symmetric crypto" && $(OUT)/crypto_vectors | tail -1
 	@echo "== public key crypto" && $(OUT)/pubkey | tail -1
 	@echo "== root certificates" && $(OUT)/roots ../../root/etc/ssl/certs/ca-bundle.pem | tail -1

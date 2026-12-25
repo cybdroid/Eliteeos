@@ -564,3 +564,54 @@ Kernel build	Build del kernel
 Cores	Core
 running on %d CPU core	in esecuzione su %d core CPU
 running on %d CPU cores	in esecuzione su %d core CPU
+No bookmarks yet. Ctrl+D keeps the page you are on.	Ancora nessun segnalibro. Ctrl+D salva la pagina aperta.
+Nothing here yet.	Ancora niente.
+Clear history	Cancella cronologia
+Bookmarks	Segnalibri
+Search the web	Cerca nel web
+Search	Cerca
+Recently visited	Visitati di recente
+Whole history	Tutta la cronologia
+On this computer	Su questo computer
+Your files	I tuoi file
+ZenithOS Handbook	Manuale di ZenithOS
+Ctrl+T new tab, Ctrl+W close it, Ctrl+L address, Ctrl+F find, Ctrl+D bookmark, Ctrl+H history, Alt+arrows back and forward.	Ctrl+T nuova scheda, Ctrl+W chiudila, Ctrl+L indirizzo, Ctrl+F trova, Ctrl+D segnalibro, Ctrl+H cronologia, Alt+frecce indietro e avanti.
+No such page	Pagina inesistente
+Zenith Web has no page of its own with this name.	Zenith Web non ha una pagina propria con questo nome.
+the server redirected in a circle or to an unusable address	il server reindirizza in circolo o a un indirizzo inutilizzabile
+File not found	File non trovato
+There is no file with this name.	Non esiste un file con questo nome.
+Parent directory	Cartella superiore
+Could not load the page	Impossibile caricare la pagina
+The file could not be read.	Impossibile leggere il file.
+Downloading %s: %lu of %lu KB	Scaricamento di %s: %lu di %lu KB
+Downloading %s: %lu KB	Scaricamento di %s: %lu KB
+Saved to Downloads: %s	Salvato in Download: %s
+Download failed: %s	Scaricamento non riuscito: %s
+Download finished	Scaricamento completato
+Download failed	Scaricamento non riuscito
+Loading %.100s ...	Caricamento di %.100s ...
+This connection is not private	Questa connessione non è privata
+The server did not answer.	Il server non ha risposto.
+The server's certificate did not pass the check against the trusted root certificates, so the page was not loaded and nobody could read or change what you send.	Il certificato del server non ha superato il controllo con i certificati radice attendibili. La pagina non è stata caricata: nessuno ha potuto leggere o modificare ciò che invii.
+The server answered with error %d.	Il server ha risposto con l’errore %d.
+Zenith Web cannot open this kind of address.	Zenith Web non può aprire questo tipo di indirizzo.
+Bookmark added	Segnalibro aggiunto
+Bookmark removed	Segnalibro rimosso
+Loading...	Caricamento...
+New tab	Nuova scheda
+Stopped	Interrotto
+Find on this page	Trova in questa pagina
+that is not a valid address	non è un indirizzo valido
+no network connection	nessuna connessione di rete
+could not find the server '%s'	impossibile trovare il server '%s'
+%s did not accept a connection on port %u	%s non ha accettato la connessione sulla porta %u
+sending the request failed	invio della richiesta non riuscito
+the server took too long	il server ha impiegato troppo tempo
+the server's answer was not HTTP	la risposta del server non era HTTP
+the server sent nothing back	il server non ha restituito nulla
+Browse the web	Navigare nel web
+could not find the time server	server orario non trovato
+no answer from the time server	nessuna risposta dal server orario
+the time server's answer was not valid	la risposta del server orario non era valida
+the time server sent an impossible date	il server orario ha inviato una data impossibile
